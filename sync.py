@@ -11,12 +11,17 @@ Blocks, by marker:
   KIT:v4      /*KIT:v4 start ... /*KIT:end*/            master: kit.css
   KIT-TABLE   /*KIT-TABLE:v2 start ... /*KIT-TABLE:end*/  master: kit-table.js
   KIT-HEAD    /*KIT-HEAD:v2 start ... /*KIT-HEAD:end*/    master: kit-head.js
+  HOME        <!--HOME:v1 start--> ... <!--HOME:end-->      master: home-button.html
+Also:
+    python3 sync.py --lint PAGE.html ...            # flags raw px sizes and hex colours outside the kit blocks
+New page: copy new-page.html, run sync on it, then follow README "New page checklist".
 """
 import re, sys, pathlib
 HERE = pathlib.Path(__file__).parent
 BLOCKS = [("KIT:v4", r"/\*KIT:v4 start.*?/\*KIT:end\*/", "kit.css"),
           ("KIT-TABLE", r"/\*KIT-TABLE:v2 start.*?/\*KIT-TABLE:end\*/", "kit-table.js"),
-          ("KIT-HEAD", r"/\*KIT-HEAD:v2 start.*?/\*KIT-HEAD:end\*/", "kit-head.js")]
+          ("KIT-HEAD", r"/\*KIT-HEAD:v2 start.*?/\*KIT-HEAD:end\*/", "kit-head.js"),
+          ("HOME", r"(?<=<!--HOME:v1 start-->).*?(?=<!--HOME:end-->)", "home-button.html")]
 
 def master(fname):
     return (HERE / fname).read_text().strip()
@@ -42,7 +47,31 @@ def run(paths, check):
         print(f"{p}: {', '.join(notes) or 'no kit blocks'}")
     return bad
 
+LINT = [("raw px size or space", r"(?:font-size|gap|padding(?:-[a-z]+)?|margin(?:-[a-z]+)?|border-radius)\s*:\s*[^;\"}]*?\b[1-9]\d*px"),
+        ("raw px in font shorthand", r"\bfont\s*:\s*(?:\d{3}\s+)?\d+px"),
+        ("raw hex colour", r"[:(,]\s*#[0-9a-fA-F]{3,8}\b")]
+SKIP = [r"var\(--[\w-]+,[^()]*(?:\([^()]*\))?[^()]*\)", r"env\([^)]*\)", r"<style>:root\{color-scheme.*?</style>"]
+
+def lint(paths):
+    bad = 0
+    for p in paths:
+        s = pathlib.Path(p).read_text()
+        for _, rx, _ in BLOCKS:
+            s = re.sub(rx, "", s, flags=re.S)
+        for rx in SKIP:
+            s = re.sub(rx, "", s, flags=re.S)
+        hits = []
+        for name, rx in LINT:
+            for m in re.finditer(rx, s):
+                hits.append(f"  {name}: ...{s[max(0, m.start()-30):m.end()+10]!r}")
+        bad += len(hits)
+        print(f"{p}: {'clean' if not hits else str(len(hits)) + ' raw values (use a KIT:v4 variable or add one to kit.css first)'}")
+        print("\n".join(hits[:20])) if hits else None
+    return bad
+
 if __name__ == "__main__":
+    if "--lint" in sys.argv:
+        sys.exit(1 if lint([x for x in sys.argv[1:] if x != "--lint"]) else 0)
     a = sys.argv[1:]
     check = "--check" in a
     files = [x for x in a if x != "--check"]

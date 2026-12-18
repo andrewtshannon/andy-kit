@@ -26,4 +26,5 @@ th{font-size:var(--min-fs);font-weight:600;text-transform:none;letter-spacing:0;
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 .wrap>p{margin:0}.card>p{margin:var(--s2) 0 0}
+claude-header.kh-host{display:flex;align-items:center;container-type:inline-size;overflow:visible}.in-strip{flex:1;min-width:0;margin:0!important;padding:0 var(--s2) 0 0!important;border:0!important;background:none!important;position:static!important}
 /*KIT:end*/

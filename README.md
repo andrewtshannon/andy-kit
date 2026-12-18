@@ -7,7 +7,7 @@ The one master copy of the shared code on Andy Shannon's Claude tool pages (Outr
 | kit.css | KIT:v4 (colours, sizes, spacing, buttons, table cell padding) |
 | kit-table.js | KIT-TABLE:v2 (sort, resize, reorder, hide, freeze) |
 | kit-head.js | KIT-HEAD:v2 (one-row table header) |
-| home-button.html | HOME:v1 (the Home button in claude.ai's top strip) |
+| home-button.html | HOME:v1 (the Home button in claude.ai's top strip; also hides the platform Comment button, Andy 18 Dec 2026: unused, cluttered the row) |
 | new-page.html | starter for every new tool page (all blocks as empty markers) |
 
 Why copies: the Claude page viewer only lets pages load shared code from npm packages on jsDelivr, not from GitHub (tested 18 Dec 2026), so each page carries a copy of each block it uses.

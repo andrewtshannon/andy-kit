@@ -12,6 +12,7 @@ Blocks, by marker:
   KIT-TABLE   /*KIT-TABLE:v2 start ... /*KIT-TABLE:end*/  master: kit-table.js
   KIT-HEAD    /*KIT-HEAD:v2 start ... /*KIT-HEAD:end*/    master: kit-head.js
   HOME        <!--HOME:v1 start--> ... <!--HOME:end-->      master: home-button.html
+  COMPOSE     /*COMPOSE:v1 start ... /*COMPOSE:end*/      master: compose.js (pages that send email: Outreach, People)
 Also:
     python3 sync.py --lint PAGE.html ...            # flags raw px sizes and hex colours outside the kit blocks
 New page: copy new-page.html, run sync on it, then follow README "New page checklist".
@@ -21,7 +22,8 @@ HERE = pathlib.Path(__file__).parent
 BLOCKS = [("KIT:v4", r"/\*KIT:v4 start.*?/\*KIT:end\*/", "kit.css"),
           ("KIT-TABLE", r"/\*KIT-TABLE:v2 start.*?/\*KIT-TABLE:end\*/", "kit-table.js"),
           ("KIT-HEAD", r"/\*KIT-HEAD:v2 start.*?/\*KIT-HEAD:end\*/", "kit-head.js"),
-          ("HOME", r"(?<=<!--HOME:v1 start-->).*?(?=<!--HOME:end-->)", "home-button.html")]
+          ("HOME", r"(?<=<!--HOME:v1 start-->).*?(?=<!--HOME:end-->)", "home-button.html"),
+          ("COMPOSE", r"/\*COMPOSE:v1 start.*?/\*COMPOSE:end\*/", "compose.js")]
 
 def master(fname):
     return (HERE / fname).read_text().strip()

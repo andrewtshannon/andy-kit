@@ -18,3 +18,17 @@ sql:INSERT OR IGNORE INTO enrolment_steps
 sql:INSERT OR IGNORE INTO reminders
 sql:INSERT INTO changes
 eval:!document.querySelector('[data-pbgo]')
+# Pause and Remove on the contact's line (Andy 20 Dec 2026)
+eval:document.querySelectorAll('[data-pbpause="en_t1"]').length===1
+click:[data-pbpause="en_t1"]
+wait:800
+sql:UPDATE enrolments SET status=.*WHERE id=\? AND status=\?
+sql:abs\(CASE WHEN changes
+sql:UPDATE reminders SET done_at=.*src='pipeline' AND src_id LIKE
+sql:INSERT INTO changes .*'enrolment'
+click:[data-pbrm="en_t1"]
+wait:300
+see:Remove?
+click:[data-pbrm="en_t1"]
+wait:800
+sql:stop_why='removed by Andy'

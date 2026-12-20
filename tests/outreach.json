@@ -37,6 +37,17 @@
     "outreached": true,
     "sentAt": "2026-12-10T10:00:00.000Z",
     "sentVia": "Email"
+   },
+   "c3": {
+    "name": "Pat Probe",
+    "firm": "Probe Partners",
+    "title": "CIO",
+    "email": "pat@probe.com",
+    "list": "nyc",
+    "rank": 3,
+    "method": "Personal email",
+    "draft": "Hi Pat",
+    "status": "approved"
    }
   }
  },
@@ -72,6 +83,13 @@
      "kind": "sent",
      "email": "alex@testcap.com",
      "thread_id": "tA"
+    },
+    {
+     "id": "gm_test3:pat@probe.com",
+     "at": "2026-12-19T10:00:00Z",
+     "kind": "sent",
+     "email": "pat@probe.com",
+     "thread_id": "tP"
     }
    ]
   ],

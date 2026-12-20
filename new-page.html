@@ -5,28 +5,259 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>New page</title>
 <style>
-/*KIT:v4 start*/ /*KIT:end*/
+/*KIT:v4 start. Design Guide s11: docs.google.com/document/d/1lNierpFx_GL0icGhRxsM42cXKBKIr2OQRWqEmsGVABg ; kit page: claude.ai/artifact/RqKqaz5d9CzfnfHeqPRYht. Identical block in every right-panel page: change it in the kit, then sweep all pages.*/
+:root{--bg:#fff;--fg:#1d1d1b;--mut:#6b6a65;--line:#e6e4dd;--card:#f7f6f2;--acc:#1f5fa8;--accbg:#e8f0fa;--warn:#8a5a00;--warnbg:#fbf1dc;--ok:#2f6b1f;--okbg:#e9f3df;--err:#a32d2d;--font:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;--mono:ui-monospace,Menlo,monospace;--fs:15px;--btn-h:32px;--btn-fs:14px;--ctl-fs:14px;--radius:8px;--radius-card:10px;--s1:4px;--s2:8px;--s3:16px;--li:20px;--panel:var(--card);--panel2:var(--card);--muted:var(--mut);--dim:var(--mut);--accent:var(--warn);--hi:var(--ok);--mod:var(--warn);--low:var(--err);--link:var(--acc);--sans:var(--font);color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#1c1c1b;--fg:#ecebe6;--mut:#a3a19a;--line:#3a3936;--card:#262624;--acc:#86b4ef;--accbg:#1f2c3d;--warn:#f0c46a;--warnbg:#3a2e14;--ok:#a5d38a;--okbg:#22321a;--err:#f09595}}
+body{font-family:var(--font);font-size:var(--fs)}
+a{color:var(--link)}
+.btn{height:var(--btn-h);min-height:var(--btn-h);font-size:var(--btn-fs);border-radius:var(--radius)}
+.btn:not(.ghost){background:var(--acc);color:var(--bg);border-color:var(--acc)}
+.btn.ghost{background:transparent;color:var(--mut);border:1px solid var(--line)}
+.tools .chip,.bar .chip{font-size:var(--ctl-fs)}
+#q,input.em,select:not(.stagesel){height:var(--btn-h);font-size:var(--ctl-fs);border-radius:var(--radius)}
+select:not(.stagesel){-webkit-appearance:none;appearance:none;padding-right:32px!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%236b6a65' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 12px center!important}
+@media(prefers-color-scheme:dark){select:not(.stagesel){background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23a3a19a' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")!important}}
+.li,.lib,.ic{width:var(--li);height:var(--li)}
+.wrap{gap:var(--s3)}
+.strip,.tools,.bar,.row2,.nav,.acts{gap:var(--s2)}
+.sub{margin-top:var(--s2)}
+.list,.tablewrap,.tbl,.addform{border-radius:var(--radius-card)}
+.stat{border-radius:var(--radius)}
+:root{--min-fs:14px;--h1:28px;--fs-lg:24px;--fs-md:16px;--fs-sub:13px;--fs-note:11px;--btn-px:12px;--tag-pad:2px 10px;--ic:16px;--ic-sm:12px;--radius-sm:4px;--radius-pill:999px;--scrim:rgba(0,0,0,.55);--shadow:0 8px 24px rgba(0,0,0,.45)}
+h1{font-size:var(--h1);font-weight:700;margin:0}
+th,td{padding:var(--s2) var(--s2) var(--s2) var(--s1)}th:first-child,td:first-child{padding-left:var(--s3)}
+th{font-size:var(--min-fs);font-weight:600;text-transform:none;letter-spacing:0;color:var(--mut);background:var(--card)}
+.saved,.title,.loc,.legend,.crm,.cell,.pm,.src,.foot,.bk,.tick small,.firm small,.stat span,.ch{font-size:var(--min-fs)}
+.empty{padding:calc(var(--s3)*2) var(--s3);text-align:center;color:var(--mut)}
+.copy.done,.cp.done{color:var(--ok)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.wrap>p{margin:0}.card>p{margin:var(--s2) 0 0}
+claude-header.kh-host{display:flex;align-items:center;container-type:inline-size;overflow:visible}.in-strip{flex:1;min-width:0;margin:0!important;padding:0 var(--s2) 0 0!important;border:0!important;background:none!important;position:static!important}
+/*KIT:end*/
 /* Page styles: variables only (var(--s1..s3), var(--fs-*), var(--radius*), colour variables). Run sync.py --lint before publishing. */
 </style>
 </head>
 <body>
-<!--HOME:v1 start--><!--HOME:end-->
+<!--HOME:v1 start--><claude-header style="--claude-background:var(--bg,#1c1c1b);--claude-color:var(--mut,#a3a19a);--claude-height:48px"><a class="hm" href="https://claude.ai/artifact/BQU9eSaim9PTdSg8hcdd8T" title="Home: every tool" aria-label="Home" style="margin:var(--s2);display:inline-flex;align-items:center;justify-content:center;height:var(--btn-h);width:var(--btn-h);padding:0;border:1px solid var(--line,#3a3936);border-radius:var(--radius);color:var(--mut,#a3a19a);text-decoration:none"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h5v-6h4v6h5V9.5"/></svg></a><claude-comment hidden style="display:none"></claude-comment></claude-header><script>/* HOME:v1 placement (Andy, 18 Dec 2026): Home sits top left, as a house icon since 20 Dec 2026 (Andy: "just the home icon to save some room", esp at 600px) of every page, and the page's own top row (marked data-strip) joins it on the same line. */(function(){var d=document,h=d.currentScript&&d.currentScript.previousElementSibling;if(!h||h.tagName!=="CLAUDE-HEADER")return;if(h.parentNode!==d.body)d.body.insertBefore(h,d.body.firstChild);h.classList.add("kh-host");var go=function(){var s=d.querySelector("[data-strip]");if(s&&!h.contains(s)){h.appendChild(s);s.classList.add("in-strip");}};if(d.readyState==="loading")d.addEventListener("DOMContentLoaded",go);else go();})();</script><!--HOME:end-->
 <div class="wrap">
   <div id="bar"></div>
   <div id="tbl"></div>
 </div>
 <script id="kit-table2">
-/*KIT-TABLE:v2 start*/ /*KIT-TABLE:end*/
-/*KIT-VIEW:v1 start*/ /*KIT-VIEW:end*/
+/*KIT-TABLE:v2 start. Generic table for every CRM-style page (Design Guide s11, Andy 3 Dec 2026). Call kitTable2(host,"pagekey",cols,rows,opts) on an empty div, again on every refresh. cols=[{key,label,width,type?,render?(row)->HTML (escape with kitEsc),text?(row)->plain text for hover}]; render omitted = row[key]. type:"name" = name button + title line + LinkedIn box, from opts.nameOf/titleOf/liOf(row); click calls opts.onName(row). The wrapper fills the viewport from its top edge down to --s3 (16px) above the bottom: height:max(240px,calc(100dvh - top - 16px)), refitted on resize and on every render (opts.height is ignored), so the table card ends at the panel bottom with the same buffer as the side margin; the page scrolls only for content below it. opts.controls = the page's control row element: a 32px ghost Columns button with a checkbox menu goes there (name column locked on; col.hidden:true = off by default; choice saved per page+column in localStorage). Rows top-aligned, cells clamp at 4 lines, header sticks, widths saved per page+column in localStorage (min 60px). opts.tagOf(row)->HTML puts a state tag after the name. opts.iconOf(row)->HTML puts a small icon before the name (eg a firm logo: an <img class="kt-ic"> with a data: URI, since pages cannot load remote images; return "" for none; Andy 19 Dec 2026). opts.llOf(row)->URL puts a square box (default "LL"; opts.llLabel and opts.llTip rename the letter and tooltip target, eg "F" and "Firms"; opts.llKey(row) adds data-fk for hover popups; Andy 19 Dec 2026) (same size as the LinkedIn box, new tab, tooltip "Open in LL", keyboard focusable) right after the LinkedIn box; no URL = no box. Reorder: drag a header (Name stays first), drag a menu row by its grip, or use the menu arrows; order saved per page in localStorage next to the column choice, new columns append at the end. opts.inline:true puts the checkbox list straight into opts.controls (for a page Settings menu) instead of a Columns button. opts.hrefOf(row) = the name becomes a link opening in a new tab (with neither onName nor hrefOf the name is plain text). col.noclamp:true = cell not clamped (for ticks, selects, textareas). Click or tap a clamped cell to read it in full, again to close. The Columns button carries its own base button style. Optional db storage: opts.store={get(key)->{o:order[],w:widths{},h:hidden{}}|null (may be a promise), set(key,obj)}. The page awaits kitTable2.sync(key,store) once on load before its first table render (db wins, copied into the localStorage cache); every order, visibility or width change calls store.set after an 800ms debounce, errors ignored. Sort: click a header label to sort ascending, again for descending, a third time to clear (back to the given order); an arrow marks the sorted column; the resize edge and a reorder drag never sort; blanks always last; text is case-insensitive (so A/B/C sort in order). col.sort:"date" reads ISO dates and "d Mon [yyyy]" text, col.sort:"num" reads numbers, col.sortKey(row) overrides the value (default: name, else col.text, else row[key]). Sort is saved per page in localStorage (kts) and in the store payload (s). Freeze: the Settings or Columns list carries a thick draggable line; columns above it stay fixed on the left (sticky, opaque, shadow edge) while the rest scroll; default is the top (nothing frozen); saved as ktf (store payload f); works by touch. Store payload is {o,w,h,s,f}. opts.rowClass(row)->class name added to that row's tr (use it instead of row-index lookups, since rows may be sorted). Copy this block unchanged into each page; change it once in the kit, then sweep.*/
+(function(){
+var css=".kt-wrap{overflow:auto;border:1px solid var(--line);border-radius:var(--radius-card);background:var(--bg)}"
++"table.kt{table-layout:fixed;border-collapse:separate;border-spacing:0;min-width:100%}"
++".kt th{position:sticky;top:0;z-index:2;background:var(--card);color:var(--mut);font-size:var(--min-fs);font-weight:600;text-align:left;padding:var(--s2) var(--s2) var(--s2) var(--s1);border-bottom:1px solid var(--line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}"
++".kt td{vertical-align:top;text-align:left;padding:var(--s2) var(--s2) var(--s2) var(--s1);font-size:var(--fs-md);line-height:1.4;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.kt th:first-child,.kt td:first-child{padding-left:var(--s3)}"
++".kt tbody tr:last-child td{border-bottom:0}"
++".kt-c{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}"
++".kt-n{display:flex;flex-wrap:wrap;align-items:flex-start;gap:var(--s2);min-width:0}"
++".kt-nm{background:none;border:0;padding:0;font:inherit;font-weight:600;color:var(--link);cursor:pointer;text-align:left;overflow-wrap:anywhere;min-width:0}.kt-nm:hover{text-decoration:underline}.kt-nw{display:flex;align-items:flex-start;gap:var(--s2);min-width:0}.kt-ic{flex:none;margin-top:calc(var(--s1) / 2);width:calc(var(--s3) + var(--s1));height:calc(var(--s3) + var(--s1));border-radius:var(--s1);object-fit:contain;background:var(--card)}"
++".kt-t{margin-top:var(--s1);font-size:var(--fs-sub);color:var(--mut)}"
++".kt-li{display:inline-flex;flex:none;align-items:center;justify-content:center;width:var(--li);height:var(--li);margin-top:1px;border:1px solid var(--link);border-radius:var(--radius-sm);color:var(--link)}.kt-li svg{width:12px;height:12px}.kt-ll{font:700 10px/1 var(--sans);letter-spacing:-.02em}.kt-ll:hover{text-decoration:none}"
++".kt-cm{position:relative;display:inline-flex;flex:none}.kt-menu{position:absolute;right:0;top:calc(100% + 4px);z-index:5;min-width:200px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius-card);padding:var(--s2);display:grid;gap:var(--s1)}.kt-menu[hidden]{display:none}.kt-menu label{display:flex;align-items:center;gap:var(--s2);font-size:var(--min-fs);padding:var(--s1) var(--s2);cursor:pointer;color:var(--fg)}.kt-menu input{width:16px;height:16px;margin:0;accent-color:var(--acc)}.kt-menu label.lock{color:var(--mut);cursor:default}"
++".kt-mr{display:flex;align-items:center;gap:var(--s1)}.kt-mr label{flex:1}.kt-mv{width:24px;height:24px;padding:0;border:1px solid var(--line);border-radius:var(--radius-sm);background:transparent;color:var(--mut);font:inherit;font-size:var(--min-fs);line-height:1;cursor:pointer}.kt-mv:hover{color:var(--fg)}th.kt-ov{box-shadow:inset 2px 0 0 var(--acc)}.kt-gr{flex:none;width:16px;text-align:center;color:var(--mut);cursor:grab;touch-action:none;user-select:none;font-size:var(--min-fs);line-height:1}.kt-mr.kt-dt{box-shadow:0 -2px 0 var(--acc)}.kt-fz.kt-da{box-shadow:0 2px 0 var(--acc)}.kt-mr.kt-da{box-shadow:0 2px 0 var(--acc)}"
++".kt-rz{position:absolute;right:0;top:0;bottom:0;width:8px;cursor:col-resize;touch-action:none;user-select:none}.kt-rz:hover,.kt-rz.on{background:var(--line)}"
++".kt-ar{margin-left:var(--s1);font-size:var(--fs-note);color:var(--fg)}"
++".kt td.kt-f{position:sticky;z-index:1;background:var(--bg)}.kt th.kt-f{z-index:3}.kt .kt-fe{box-shadow:6px 0 6px -4px rgba(0,0,0,.3)}.kt td.kt-f+td,.kt th.kt-f+th{padding-left:var(--kt-fz-gap,12px)}.kt-n .ic{flex:none;margin-top:1px}"
++".kt-fz{display:flex;align-items:center;gap:var(--s2);padding:var(--s1) 0;touch-action:none;user-select:none;cursor:grab}.kt-fz i{flex:1;height:4px;border-radius:2px;background:var(--acc)}.kt-fz span{font-size:var(--min-fs);color:var(--mut);white-space:nowrap}"
++".kt-c.kt-o{-webkit-line-clamp:unset;display:block}.kt-nc{display:block}.kt-np{font-weight:600;overflow-wrap:anywhere;min-width:0}"
++".kt-cm .btn{display:inline-flex;align-items:center;gap:var(--s2);padding:0 var(--btn-px);font:inherit;font-size:var(--btn-fs);font-weight:600;white-space:nowrap;cursor:pointer}";
+var st=document.createElement("style");st.id="kit-table2-css";st.textContent=css;document.head.appendChild(st);
+var LIICON='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.5h4V21H3zM10 9.5h3.8v1.6h.06c.53-1 1.83-2.06 3.77-2.06 4.03 0 4.77 2.65 4.77 6.1V21h-4v-5.1c0-1.22-.02-2.79-1.7-2.79-1.7 0-1.96 1.33-1.96 2.7V21h-4z"/></svg>';window.kitLI=LIICON;   /* the one LinkedIn icon, shared with page code (Design Guide 5, Andy 18 Dec 2026) */
+var E=window.kitEsc=function(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});};
+window.kitTable2=function(host,key,cols,rows,o){
+ o=o||{};var src=cols,ok="kto:"+key,O=[],W={},H={},sk="ktw:"+key,ck="ktc:"+key;var T=kitTable2._t=kitTable2._t||{},sv=function(){if(!o.store||!o.store.set)return;clearTimeout(T[key]);T[key]=setTimeout(function(){try{var g=function(p,d){try{return JSON.parse(localStorage.getItem(p+":"+key)||d);}catch(e){return JSON.parse(d);}};Promise.resolve(o.store.set(key,{o:g("kto","[]"),w:g("ktw","{}"),h:g("ktc","{}"),s:g("kts","null"),f:g("ktf","0")})).catch(function(){});}catch(e){}},800);};try{O=JSON.parse(localStorage.getItem(ok)||"[]");}catch(e){}
+ var S=null,FZ=0;try{S=JSON.parse(localStorage.getItem("kts:"+key)||"null");}catch(e){}try{FZ=+JSON.parse(localStorage.getItem("ktf:"+key)||"0")||0;}catch(e){}var nm=function(c){return c.type==="name";},all=src.filter(nm).concat(O.map(function(k){return src.filter(function(c){return c.key===k&&!nm(c);})[0];}).filter(Boolean),src.filter(function(c){return !nm(c)&&O.indexOf(c.key)<0;}));try{W=JSON.parse(localStorage.getItem(sk)||"{}");}catch(e){}try{H=JSON.parse(localStorage.getItem(ck)||"{}");}catch(e){}
+ var on=function(c){return c.type==="name"||(H[c.key]!==undefined?!!H[c.key]:!c.hidden);};
+ cols=all.filter(on);var nf=all.slice(0,FZ).filter(on).length;
+ var fzH='<div class="kt-fz" title="Drag to set the freeze line: columns above it stay fixed on the left"><i></i><span>Frozen above</span><i></i></div>';var rowsHtml=function(){var rs=all.map(function(c,k){var lk=nm(c);return '<div class="kt-mr">'+(lk?'<span class="kt-gr" style="visibility:hidden">⋮⋮</span>':'<span class="kt-gr" data-k="'+k+'" title="Drag to reorder" aria-hidden="true">⋮⋮</span>')+'<label'+(lk?' class="lock"':"")+'><input type="checkbox" data-k="'+k+'"'+(on(c)?" checked":"")+(lk?" disabled":"")+'>'+E(c.label)+'</label>'+(lk?"":'<button type="button" class="kt-mv" data-k="'+k+'" data-d="-1" aria-label="Move '+E(c.label)+' up">↑</button><button type="button" class="kt-mv" data-k="'+k+'" data-d="1" aria-label="Move '+E(c.label)+' down">↓</button>')+'</div>';});rs.splice(Math.min(FZ,all.length),0,fzH);return rs.join("");};
+ var fzDrag=function(e,z,el){e.preventDefault();var rs=[].slice.call(el.querySelectorAll(".kt-mr")),t=Math.min(FZ,rs.length);z.setPointerCapture(e.pointerId);
+  var clr=function(){rs.forEach(function(r){r.classList.remove("kt-dt","kt-da");});};
+  var mv=function(ev){clr();var n=0;rs.forEach(function(r){var b=r.getBoundingClientRect();if(ev.clientY>b.top+b.height/2)n++;});t=n;if(rs.length)rs[n<rs.length?n:rs.length-1].classList.add(n<rs.length?"kt-dt":"kt-da");};
+  var up=function(){z.removeEventListener("pointermove",mv);z.removeEventListener("pointerup",up);z.removeEventListener("pointercancel",up);clr();if(t===FZ)return;try{localStorage.setItem("ktf:"+key,JSON.stringify(t));}catch(x){}sv();setTimeout(function(){kitTable2(host,key,all,rows,o);},0);};
+  z.addEventListener("pointermove",mv);z.addEventListener("pointerup",up);z.addEventListener("pointercancel",up);};
+ var place=function(i0,i1){var a=all.slice(),it=a.splice(i0,1)[0];a.splice(i1,0,it);try{localStorage.setItem(ok,JSON.stringify(a.filter(function(c){return !nm(c);}).map(function(c){return c.key;})));}catch(x){}sv();kitTable2(host,key,a,rows,o);};
+ var setFZ=function(n,a){try{localStorage.setItem("ktf:"+key,JSON.stringify(n));}catch(x){}try{localStorage.setItem(ok,JSON.stringify(a.filter(function(c){return !nm(c);}).map(function(c){return c.key;})));}catch(x){}sv();setTimeout(function(){kitTable2(host,key,a,rows,o);},0);};
+ var wire=function(el){el.onpointerdown=function(e){var z=e.target.closest(".kt-fz");if(z){fzDrag(e,z,el);return;}var g=e.target.closest(".kt-gr");if(!g||g.dataset.k==null)return;e.preventDefault();var i0=+g.dataset.k,row=g.closest(".kt-mr"),ch=[].slice.call(el.children).filter(function(n){return n!==row;}),t=null;g.setPointerCapture(e.pointerId);
+  var clr=function(){el.querySelectorAll(".kt-dt,.kt-da").forEach(function(r){r.classList.remove("kt-dt","kt-da");});};
+  var mv=function(ev){clr();var s=0;ch.forEach(function(n){var b=n.getBoundingClientRect();if(ev.clientY>b.top+b.height/2)s++;});if(s<1)s=1;t=s;if(s<ch.length)ch[s].classList.add("kt-dt");else ch[ch.length-1].classList.add("kt-da");};
+  var up=function(){g.removeEventListener("pointermove",mv);g.removeEventListener("pointerup",up);g.removeEventListener("pointercancel",up);clr();if(t==null)return;var tk=ch.map(function(n){return n.classList.contains("kt-fz")?"D":+n.querySelector("input").dataset.k;});tk.splice(t,0,i0);var dp=tk.indexOf("D"),a=tk.filter(function(x){return x!=="D";}).map(function(i){return all[i];}),same=a.every(function(c,i){return c===all[i];});if(same&&dp===FZ)return;setFZ(dp,a);};
+  g.addEventListener("pointermove",mv);g.addEventListener("pointerup",up);g.addEventListener("pointercancel",up);};
+  el.onclick=function(e){var b=e.target.closest(".kt-mv");if(!b)return;var i=+b.dataset.k,d=+b.dataset.d,j=i+d;if(j<1||j>=all.length)return;if(d>0&&i===FZ-1&&i>=1){setFZ(FZ-1,all);return;}if(d<0&&i===FZ){setFZ(FZ+1,all);return;}setTimeout(function(){place(i,j);},0);};};
+ var ws=cols.map(function(c){return Math.max(60,+W[c.key]||c.width||160);}),sum=function(){return ws.reduce(function(a,b){return a+b;},0);};
+ if(o.controls&&o.inline){o.controls.innerHTML=rowsHtml();wire(o.controls);
+  o.controls.onchange=function(e){var k=e.target.dataset.k;if(k==null)return;H[all[+k].key]=e.target.checked;try{localStorage.setItem(ck,JSON.stringify(H));}catch(x){}sv();kitTable2(host,key,all,rows,o);};}
+ else if(o.controls){var cm=o.controls.querySelector('[data-kt="'+key+'"]');if(!cm){cm=document.createElement("span");cm.className="kt-cm";cm.dataset.kt=key;cm.innerHTML='<button type="button" class="btn ghost sm" aria-haspopup="true" aria-expanded="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 4v16M12 4v16M19 4v16"/></svg>Columns</button><div class="kt-menu" hidden></div>';o.controls.appendChild(cm);
+  var bt=cm.firstChild,mn=cm.lastChild;bt.addEventListener("click",function(e){e.stopPropagation();mn.hidden=!mn.hidden;bt.setAttribute("aria-expanded",!mn.hidden);});document.addEventListener("click",function(e){if(!cm.contains(e.target)){mn.hidden=true;bt.setAttribute("aria-expanded","false");}});}
+  var menu=cm.lastChild;menu.innerHTML=rowsHtml();wire(menu);
+  menu.onchange=function(e){var k=e.target.dataset.k;if(k==null)return;H[all[+k].key]=e.target.checked;try{localStorage.setItem(ck,JSON.stringify(H));}catch(x){}sv();kitTable2(host,key,all,rows,o);};}
+ var sx=host.scrollLeft,sy=host.scrollTop;host.className="kt-wrap";kitTable2._reg(host);
+ var nmh=function(r,i){var h=o.hrefOf&&o.hrefOf(r);return h?'<a class="kt-nm" href="'+E(h)+'" target="_blank" rel="noopener">'+E(o.nameOf(r))+'</a>':(o.onName?'<button type="button" class="kt-nm" data-i="'+i+'">'+E(o.nameOf(r))+'</button>':'<span class="kt-np">'+E(o.nameOf(r))+'</span>');};
+ var MO="jan feb mar apr may jun jul aug sep oct nov dec".split(" "),dv=function(s){s=String(s).trim();if(/^\d{4}-\d{2}-\d{2}/.test(s)){var t=Date.parse(s);return isNaN(t)?null:t;}var m=s.match(/^(?:(\d{1,2})\s+)?(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\b\.?(?:,?\s+(\d{4})\b)?/i);if(!m)return null;var mo=MO.indexOf(m[2].slice(0,3).toLowerCase()),d=m[1]?+m[1]:1,y=m[3]?+m[3]:new Date().getFullYear(),t2=Date.UTC(y,mo,d);if(!m[3]&&t2>Date.now()+6048e5)t2=Date.UTC(y-1,mo,d);return t2;};
+ var ks=function(c,r){var v=c.sortKey?c.sortKey(r):nm(c)?o.nameOf(r):c.text?c.text(r):r[c.key];if(v==null||String(v).trim()==="")return null;if(c.sort==="date")return typeof v==="number"?v:dv(v);if(c.sort==="num"){var n=parseFloat(String(v).replace(/[^\d.\-]/g,""));return isNaN(n)?null:n;}return String(v).trim().toLowerCase();};
+ var sc=S&&S.k?cols.filter(function(c){return c.key===S.k;})[0]:null,R=rows;
+ if(sc){var dr=S.d==="d"?-1:1,K=rows.map(function(r,i){return {r:r,i:i,k:ks(sc,r)};});K.sort(function(a,b){if(a.k===null||b.k===null)return a.k===b.k?a.i-b.i:(a.k===null?1:-1);var x=a.k<b.k?-1:a.k>b.k?1:0;return x?x*dr:a.i-b.i;});R=K.map(function(q){return q.r;});}
+ /* Cards follow the table (Andy, 20 Dec 2026): kitTable2.order[key](list) sorts any list of rows exactly as this table does, so a cards view of the same rows always shows them in the table's order. */
+ (kitTable2.order=kitTable2.order||{})[key]=function(l){if(!sc)return l.slice();var dr=S.d==="d"?-1:1,K=l.map(function(r,i){return {r:r,i:i,k:ks(sc,r)};});K.sort(function(a,b){if(a.k===null||b.k===null)return a.k===b.k?a.i-b.i:(a.k===null?1:-1);var x=a.k<b.k?-1:a.k>b.k?1:0;return x?x*dr:a.i-b.i;});return K.map(function(q){return q.r;});};
+ var fz=function(j){return j<nf?' class="kt-f'+(j===nf-1?' kt-fe':'')+'" style="left:var(--kl'+j+')"':'';};
+ var head=cols.map(function(c,j){var a=sc&&sc.key===c.key;return '<th'+fz(j)+(a?' aria-sort="'+(S.d==="d"?"descending":"ascending")+'"':'')+' title="Click to sort">'+E(c.label)+(a?'<span class="kt-ar" aria-hidden="true">'+(S.d==="d"?"▼":"▲")+'</span>':"")+'<i class="kt-rz" data-j="'+j+'" title="Drag to resize" aria-hidden="true"></i></th>';}).join("");
+ var body=R.map(function(r,i){return "<tr"+(o.rowClass&&o.rowClass(r)?' class="'+E(o.rowClass(r))+'"':"")+">"+cols.map(function(c,j){
+  if(c.type==="name"){var t=o.titleOf&&o.titleOf(r),li=o.liOf&&o.liOf(r),ll=o.llOf&&o.llOf(r);return '<td'+fz(j)+'><div class="kt-n">'+(function(){var ic=o.iconOf?o.iconOf(r)||"":"";return ic?'<span class="kt-nw">'+ic+nmh(r,i)+'</span>':nmh(r,i);})()+(li?'<a class="kt-li" href="'+E(li)+'" target="_blank" rel="noopener" aria-label="'+E(o.nameOf(r))+' on LinkedIn">'+LIICON+'</a>':"")+(ll?'<a class="kt-li kt-ll" href="'+E(ll)+'" target="_blank" rel="noopener" aria-label="'+E(o.nameOf(r))+' in '+(o.llTip||"LL")+'" title="Open in '+(o.llTip||"LL")+'"'+(o.llKey?' data-fk="'+E(o.llKey(r)||"")+'"':"")+'>'+(o.llLabel||"LL")+'</a>':"")+(o.tagOf?o.tagOf(r)||"":"")+'</div>'+(t?'<div class="kt-t kt-c" title="'+E(t)+'">'+E(t)+'</div>':"")+'</td>';}
+  var h=c.render?c.render(r):E(r[c.key]),tx=c.text?c.text(r):(c.render?"":r[c.key]);
+  return '<td'+fz(j)+'><div class="'+(c.noclamp?"kt-nc":"kt-c")+'"'+(tx?' title="'+E(tx)+'"':"")+'>'+h+'</div></td>';}).join("")+"</tr>";}).join("");
+ host.innerHTML='<table class="kt" style="width:'+sum()+'px"><colgroup>'+ws.map(function(w){return '<col style="width:'+w+'px">';}).join("")+'</colgroup><thead><tr>'+head+'</tr></thead><tbody>'+body+'</tbody></table>';
+ host.scrollLeft=sx;host.scrollTop=sy;
+ host.onclick=function(e){var b=e.target.closest("button.kt-nm");if(b&&o.onName){o.onName(R[+b.dataset.i]);return;}if(e.target.closest("a,button,input,select,textarea,label")||String(window.getSelection()))return;var cl=e.target.closest(".kt-c");if(cl)cl.classList.toggle("kt-o");};
+ var tb=host.firstChild,cg=host.querySelectorAll("col");var kl=function(){var x=0;for(var q=0;q<nf;q++){tb.style.setProperty("--kl"+q,x+"px");x+=ws[q];}};kl();
+ var allIx=function(k){for(var q=0;q<all.length;q++)if(all[q].key===k)return q;return -1;};
+ host.querySelectorAll("th").forEach(function(th,j){var c=cols[j];if(nm(c))return;th.draggable=true;th.style.cursor="grab";
+  th.addEventListener("dragstart",function(e){e.dataTransfer.setData("text/plain",c.key);e.dataTransfer.effectAllowed="move";host.__kd=c.key;});
+  th.addEventListener("dragover",function(e){if(host.__kd){e.preventDefault();th.classList.add("kt-ov");}});
+  th.addEventListener("dragleave",function(){th.classList.remove("kt-ov");});
+  th.addEventListener("drop",function(e){e.preventDefault();th.classList.remove("kt-ov");var k=host.__kd;host.__kd=null;if(k&&k!==c.key)place(allIx(k),allIx(c.key));});});
+ host.querySelectorAll("th").forEach(function(th,j){var c=cols[j];if(nm(c))th.style.cursor="pointer";th.addEventListener("click",function(e){if(e.target.closest(".kt-rz"))return;var n=S&&S.k===c.key?(S.d==="a"?{k:c.key,d:"d"}:null):{k:c.key,d:"a"};try{if(n)localStorage.setItem("kts:"+key,JSON.stringify(n));else localStorage.removeItem("kts:"+key);}catch(x){}sv();kitTable2(host,key,all,rows,o);});});
+ host.querySelectorAll(".kt-rz").forEach(function(g){g.addEventListener("pointerdown",function(e){e.preventDefault();e.stopPropagation();
+  var j=+g.dataset.j,x0=e.clientX,w0=ws[j];g.setPointerCapture(e.pointerId);g.classList.add("on");
+  var mv=function(ev){ws[j]=Math.max(60,w0+ev.clientX-x0);cg[j].style.width=ws[j]+"px";tb.style.width=sum()+"px";kl();};
+  var up=function(){g.removeEventListener("pointermove",mv);g.removeEventListener("pointerup",up);g.classList.remove("on");try{var s={};for(var q in W)s[q]=W[q];cols.forEach(function(c,k){s[c.key]=ws[k];});localStorage.setItem(sk,JSON.stringify(s));}catch(x){}sv();};
+  g.addEventListener("pointermove",mv);g.addEventListener("pointerup",up);});});
+};
+window.kitTable2.sync=function(key,store){try{return Promise.resolve(store.get(key)).then(function(d){if(!d)return;try{if(d.o)localStorage.setItem("kto:"+key,JSON.stringify(d.o));if(d.w)localStorage.setItem("ktw:"+key,JSON.stringify(d.w));if(d.h)localStorage.setItem("ktc:"+key,JSON.stringify(d.h));if("s" in d){if(d.s)localStorage.setItem("kts:"+key,JSON.stringify(d.s));else localStorage.removeItem("kts:"+key);}if(d.f!=null)localStorage.setItem("ktf:"+key,JSON.stringify(d.f));}catch(e){}}).catch(function(){});}catch(e){return Promise.resolve();}};
+kitTable2.fit=function(h){try{if(!h||!h.isConnected||h.offsetParent===null)return;var t=h.getBoundingClientRect().top+(window.pageYOffset||0);h.style.maxHeight="none";h.style.boxSizing="border-box";h.style.height="max(240px,calc(100dvh - "+Math.round(t)+"px - var(--s3)))";}catch(e){}};
+(function(){var all=kitTable2._f=kitTable2._f||[];var rf=function(){all.forEach(kitTable2.fit);};window.addEventListener("resize",rf);kitTable2._reg=function(h){if(all.indexOf(h)<0)all.push(h);kitTable2.fit(h);setTimeout(function(){kitTable2.fit(h);},300);setTimeout(function(){kitTable2.fit(h);},1500);};})();
+})();
+/*KIT-TABLE:end*/
+/*KIT-VIEW:v1 start. One table/cards switch for every page (Andy, 20 Dec 2026: change it once here, not in each page). A page gives each switch button data-kv="table|cards|<other view>", marks any block that belongs to some views with data-kv-in="table cards", and calls kitView(key,{views:[...],on:fn}). Default is the first view (table). V.get() V.is(name) V.set(name) V.order(list): list sorted as the table of the same key, so cards always follow the table order.*/
+window.kitView=function(key,o){o=o||{};var vs=o.views||["table","cards"],cur=vs[0],V={};
+ V.get=function(){return cur};
+ V.is=function(n){return cur===n};
+ V.order=function(l){var f=window.kitTable2&&kitTable2.order&&kitTable2.order[key];return f?f(l):l};
+ V.paint=function(){[].forEach.call(document.querySelectorAll("[data-kv]"),function(b){b.setAttribute("aria-pressed",b.getAttribute("data-kv")===cur)});[].forEach.call(document.querySelectorAll("[data-kv-in]"),function(e){e.hidden=(" "+e.getAttribute("data-kv-in")+" ").indexOf(" "+cur+" ")<0})};
+ V.set=function(n){if(vs.indexOf(n)<0)return;cur=n;V.paint();if(o.on)o.on(n)};
+ document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-kv]");if(b)V.set(b.getAttribute("data-kv"))});
+ V.paint();return V};
+/*KIT-VIEW:end*/
 </script>
 <script id="kit-head">
-/*KIT-HEAD:v2 start*/ /*KIT-HEAD:end*/
+/*KIT-HEAD:v2 start. The one page header for every table page (Design Guide s11, Andy 4 Dec 2026); no page keeps its own header markup. Call h=kitHead(bar,{label:"contacts",placeholder,onInput,menu,chips}) once. bar = the header row element; whatever the page already put inside it (list dropdown, view buttons) is the extra-controls slot and stays between the count and the icons. The block adds the count (id khn, "N contacts" / "n of N contacts"; h.n is the element, set h.n.title for hover stats), then at the right a 36px search icon that rolls out into the field on click only, never on hover (Design Guide s11, Andy 17 Dec 2026; stable wrapper #qw, Esc clears, field id q, onInput(value) fires on typing and on Esc) and a 36px Settings icon (#setb, menu #setm) whose menu holds o.menu (page toggles, HTML) then the table Columns list (#setcols: pass h.cols as opts.controls with opts.inline:true to kitTable2). o.chips = the chips row element (default bar): it gets the shared flex row; put the pager slot (a .kh-pg element holding .kh-b.pg buttons and a .prog label) and the chips (.chip, aria-pressed) in it; view buttons use .vt. Also owns shared chip/.vt, .badge tag and pager styles, the compact page top (.wrap 8px gap and top padding, size container) and the container queries (1000px: Settings label hidden; 640px: tighter chips and padding, count label hidden), so a page carries no header CSS. One line (Andy 18 Dec 2026): in the top strip the row never wraps; mark the page's less-used filters data-fold and they move to the top of the Settings menu when the row can't fit (h.fit() re-checks). Returns {fit,n,q,cols,count(n,total)}. Copy this block unchanged into each page; change it once in the kit, then sweep.*/
+(function(){
+var css=".wrap{gap:var(--s2);padding-top:var(--s2);container-type:inline-size}.kh-bar.kh-strip{flex:1;min-width:0;margin:0;padding:0 var(--s2) 0 0;border:0;background:none;position:static}"
++".kh-bar{display:flex;flex-wrap:wrap;gap:var(--s2);align-items:center}.kh-bar.kh-strip{flex-wrap:nowrap}.kh-bar.kh-strip.kh-measure>*{flex-shrink:0}.kh-bar.kh-strip.kh-wrap{flex-wrap:wrap}.kh-bar.kh-chips{margin-top:calc(var(--s1)*-2);flex-wrap:nowrap;overflow-x:auto;min-width:0;scrollbar-width:none}.kh-bar.kh-chips::-webkit-scrollbar{display:none}.kh-chips>*{flex:none}"
++".kh-fold{display:flex;flex-direction:column;gap:var(--s2);padding:var(--s1) var(--s2) var(--s2);margin-bottom:var(--s1)}.kh-fold[hidden]{display:none}.kh-fold select,.kh-fold .mini{max-width:none;width:100%}"
++".kh-n{color:var(--muted);font-size:var(--min-fs);margin-right:var(--s1);white-space:nowrap;font-variant-numeric:tabular-nums}.kh-n b{color:var(--fg);font-weight:600}"
++".chip,.vt{background:transparent;color:var(--muted);border:1px solid var(--line);border-radius:var(--radius-pill);padding:var(--s1) var(--s3);font:500 var(--min-fs) var(--sans);cursor:pointer;display:inline-flex;align-items:center;gap:var(--s2)}.chip[aria-pressed=true],.vt[aria-pressed=true]{background:var(--fg);color:var(--bg);border-color:var(--fg)}.kh-pg{display:inline-flex;align-items:center;gap:var(--s2);min-height:36px}.kh-pg .prog{margin:0;color:var(--muted);font-size:var(--min-fs);white-space:nowrap}.kh-b.pg{padding:0 var(--s2);min-width:2.2em;font-size:var(--min-fs)}.kh-b[disabled]{opacity:.5;cursor:not-allowed}"
++".badge{display:inline-block;font:600 var(--min-fs) var(--sans);padding:var(--tag-pad);border-radius:var(--radius-pill);border:1px solid currentColor;white-space:nowrap}"
++".kh-b{display:inline-flex;align-items:center;justify-content:center;gap:var(--s2);height:36px;min-width:36px;box-sizing:border-box;border-radius:var(--radius);padding:0 var(--btn-px);font:600 var(--min-fs) var(--sans);cursor:pointer;background:transparent;color:var(--muted);border:1px solid var(--line)}.kh-b:hover{color:var(--fg)}.kh-b svg{width:16px;height:16px;flex:none}"
++"#qw{position:relative;display:inline-flex;align-items:center;margin-left:auto;flex:none;width:36px;height:36px}"
++"#qw #q{position:absolute;right:0;top:0;height:36px;z-index:4;box-sizing:border-box;width:0;min-width:0;padding:0;border:0;opacity:0;pointer-events:none;transition:width .15s,opacity .15s;color:var(--fg);border-radius:var(--radius);font:var(--min-fs) var(--sans)}"
++"#qw.open #q{width:min(220px,calc(100cqw - 24px));padding:0 var(--btn-px) 0 34px;border:1px solid var(--line);opacity:1;pointer-events:auto;background:var(--panel) url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23a3abb8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E\") no-repeat 10px center}"
++"#qb{padding:0;width:36px}#qw.open #qb{visibility:hidden}"
++"#setw{position:relative;display:inline-flex;flex:none}#setm{min-width:240px}.kh-sh{font-size:var(--min-fs);color:var(--mut);padding:var(--s1) var(--s2) 0}#setcols{display:grid;gap:var(--s1)}"
++"@container (max-width:1000px){.stl{display:none}#setb{padding:0;width:36px}}"
++"@container (max-width:640px){.chip,.vt{padding:var(--s1) var(--s2);font-size:var(--min-fs)}.kh-bar{gap:var(--s1)}.kh-n .pl{display:none}.wrap{padding-left:var(--s2);padding-right:var(--s2)}}";
+var st=document.createElement("style");st.id="kit-head-css";st.textContent=css;document.head.appendChild(st);
+var SRCH='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>';
+var GEAR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>';
+window.kitHead=function(bar,o){
+ o=o||{};var d=document,$=function(i){return d.getElementById(i);};
+ bar.classList.add("kh-bar");(o.chips||bar).classList.add("kh-bar");if(o.chips)o.chips.classList.add("kh-chips");
+ /* One row (Andy, 18 Dec 2026): the header row moves into claude.ai's top strip beside Home, so Home and the page controls share a line. o.strip:false keeps it in the page; with no strip the row stays put. */
+ var hd=d.querySelector("claude-header");if(hd&&o.strip!==false&&!bar.closest("claude-header")){hd.classList.add("kh-host");hd.appendChild(bar);bar.classList.add("kh-strip");}
+ var n=d.createElement("span");n.className="kh-n";n.id="khn";n.setAttribute("data-kv-in","table cards");n.setAttribute("aria-live","polite");bar.insertBefore(n,bar.firstChild);
+ bar.insertAdjacentHTML("beforeend",'<span id="qw"><button type="button" class="kh-b" id="qb" aria-label="Search" title="Search">'+SRCH+'</button><input id="q" type="search" placeholder="'+(o.placeholder||"Search")+'" aria-label="Search"></span>'
+  +'<span id="setw"><button type="button" class="kh-b" id="setb" aria-haspopup="true" aria-expanded="false">'+GEAR+'<span class="stl">Settings</span></button><div class="kt-menu" id="setm" hidden>'+(o.menu||"")+'<div class="kh-sh">Table columns</div><div id="setcols"></div></div></span>');
+ var qw=$("qw"),q=$("q"),sb=$("setb"),sm=$("setm");
+ var sync=function(){qw.classList.toggle("open",!!q.value||d.activeElement===q);};
+ q.addEventListener("input",function(){sync();if(o.onInput)o.onInput(q.value);});
+ $("qb").addEventListener("click",function(){qw.classList.add("open");q.focus();});
+ q.addEventListener("focus",sync);q.addEventListener("blur",function(){setTimeout(sync,0);});
+ q.addEventListener("keydown",function(e){if(e.key==="Escape"){q.value="";q.blur();sync();if(o.onInput)o.onInput("");}});
+ sb.addEventListener("click",function(e){e.stopPropagation();sm.hidden=!sm.hidden;sb.setAttribute("aria-expanded",!sm.hidden);});
+ d.addEventListener("click",function(e){if(!$("setw").contains(e.target)){sm.hidden=true;sb.setAttribute("aria-expanded","false");}});
+ /* One line (Design Guide 11, Andy 18 Dec 2026): the top row never wraps. When it can't fit, items the page marks data-fold (its less-used filters) move, last first, to the top of the Settings menu, and back when there is room. If it still can't fit, the row wraps as a last resort. */
+ var fz=d.createElement("div");fz.className="kh-fold";fz.hidden=true;sm.insertBefore(fz,sm.firstChild);
+ var busy=false,fit=function(){if(busy)return;busy=true;mo.disconnect();
+  [].slice.call(fz.children).forEach(function(x){if(x._kh&&x._kh.parentNode){x._kh.parentNode.insertBefore(x,x._kh);x._kh.remove();}});
+  bar.classList.remove("kh-wrap");bar.classList.add("kh-measure");   /* measure at natural widths, so filters fold before they get squeezed */
+  var f=[].slice.call(bar.querySelectorAll("[data-fold]")).reverse();
+  while(bar.scrollWidth>bar.clientWidth+1&&f.length){var x=f.shift(),ph=d.createComment("fold");x.parentNode.insertBefore(ph,x);x._kh=ph;fz.insertBefore(x,fz.firstChild);}
+  bar.classList.remove("kh-measure");if(bar.scrollWidth>bar.clientWidth+1)bar.classList.add("kh-wrap");
+  fz.hidden=!fz.children.length;mo.observe(bar,{childList:true,subtree:true});busy=false;};
+ var mo=new MutationObserver(function(){requestAnimationFrame(fit);});
+ if(window.ResizeObserver)new ResizeObserver(function(){requestAnimationFrame(fit);}).observe(bar);
+ mo.observe(bar,{childList:true,subtree:true});setTimeout(fit,0);
+ return {fit:fit,n:n,q:q,cols:$("setcols"),count:function(c,t){var ac=(o.chips||bar).querySelector('.chip[data-f="all"]');if(ac){n.style.display="none";ac.textContent="All - "+c;return;}n.style.display="";n.innerHTML="<b>"+c+"</b><span class=\"pl\">"+(t!=null&&t!==c?" of "+t:"")+" "+(o.label||"rows")+"</span>";}};
+};
+})();
+/*KIT-HEAD:end*/
 </script>
 <script id="kit-db">
-/*DB:v1 start*/ /*DB:end*/
+/*DB:v1 start. The one database helper for every CRM page: D1 podvc through the Cloudflare connector's execute tool (Andy 20 Dec 2026: "one source"; pages can't fetch a Worker, so the connector is the only route). Change it once in andy-kit (db.js), then sync every page that carries it (Firms, Outreach, Sequences, Inbox, Intros, Sweeps, Home).
+Use: kitDB.setup({mcp:()=>mcp}) once (a getter, since the connector loads later).
+ kitDB.q(sql,params) -> rows of the first statement (reads; 30s time limit).
+ kitDB.batch([[sql,params],...],kind) -> rows per statement. One D1 batch = one transaction: all saved or none (15s time limit). One call however many statements, so a save is one round trip (about 0.8s) instead of one per statement.
+ kitDB.GUARD goes right after a guarded UPDATE (... WHERE id=? AND COALESCE(col,'')=<value the page showed>): if that UPDATE changed nothing, GUARD fails on purpose and D1 undoes the whole batch, so two tabs or chats never overwrite each other unseen.
+ kitDB.log(who,entity,id,field,old,new,why) -> a changes row as a batch statement, written only if the firm or person exists.
+ Errors have a short plain message (shown to Andy as is), e.detail = the raw answer, and e.timeout=1 (no answer in time: the save may still land, re-read before saying it failed) or e.conflict=1 (a GUARD fired: nothing was saved).
+ kitDB.withT(promise,ms) rejects with e.timeout after ms. kitDB.stats = the last 200 calls {k,n,ms,ok,at}; kitDB.onStat(fn) hears each one.
+ Params: null and undefined stay NULL; everything else is sent as text (as the Cloudflare API expects).*/
+(function(){
+ const CFA="b33a83bc90e96f89cacaf79cd5031edd",CFD="57c46aad-85e3-4a5f-8096-d7c83566f6e5",PATH="/accounts/"+CFA+"/d1/database/"+CFD+"/query";
+ let X={};const stats=[],subs=[];
+ const withT=(p,ms)=>{let t;return Promise.race([p,new Promise((_,j)=>{t=setTimeout(()=>j(Object.assign(new Error("no answer from the database in "+Math.round(ms/1000)+"s"),{timeout:1})),ms)})]).finally(()=>clearTimeout(t))};
+ const stat=(k,n,ms,ok)=>{stats.push({k,n,ms:Math.round(ms),ok,at:Date.now()});if(stats.length>200)stats.shift();subs.forEach(f=>{try{f(stats)}catch(e){}})};
+ const P=a=>(a||[]).map(v=>v==null?null:String(v));
+ const parse=r=>{let p=r&&r.payload;if(!p&&r&&r.content)p=(r.content.find(x=>x.type==="text")||{}).text;if(typeof p==="string"){try{p=JSON.parse(p)}catch(e){p=null}}if(p&&!Array.isArray(p)&&Array.isArray(p.result))p=p.result;return p};
+ const conflict=()=>Object.assign(new Error("it changed elsewhere first, nothing saved"),{conflict:1});
+ async function call(body,ms,k,n,exact){
+  const m=X.mcp&&X.mcp();if(!m)throw new Error("The database isn't connected");
+  const code="async () => { const r = await cloudflare.request({method:\"POST\", path:\""+PATH+"\", body:"+JSON.stringify(body)+"}); return r.result; }";
+  const t0=performance.now();let r;
+  try{r=await withT(m.callTool("Cloudflare","execute",{account_id:CFA,code,truncate:false}),ms)}
+  catch(e){stat(k,n,performance.now()-t0,0);if(!e.timeout&&/integer overflow/i.test(String(e&&e.message)))throw conflict();throw e}
+  const p=parse(r);
+  if(!Array.isArray(p)||!p.length||(exact&&p.length!==n)||p.some(x=>!x||x.success===false)){stat(k,n,performance.now()-t0,0);const msg=JSON.stringify((r&&r.payload)||"").slice(0,400);if(/integer overflow/i.test(msg))throw conflict();throw Object.assign(new Error("the database didn't take it"),{detail:msg})}
+  stat(k,n,performance.now()-t0,1);return p.map(x=>x.results||[]);
+ }
+ window.kitDB={
+  setup(o){X=Object.assign({},X,o||{})},
+  async q(sql,params){return (await call({sql,params:P(params)},30000,"call",1,false))[0]},
+  batch(st,k){st=(st||[]).filter(Boolean);if(!st.length)return Promise.resolve([]);return call({batch:st.map(([sql,params])=>({sql,params:P(params)}))},15000,k||"save",st.length,true)},
+  GUARD:["SELECT abs(CASE WHEN changes()=0 THEN -9223372036854775808 ELSE 1 END) ok",[]],
+  log:(who,entity,id,field,old,nw,why)=>["INSERT INTO changes (at,who,entity,entity_id,field,old,new,why) SELECT datetime('now'),?,?,?,?,?,?,? WHERE EXISTS (SELECT 1 FROM "+(entity==="person"?"people":"firms")+" WHERE id=?)",[who,entity,id,field,old==null?null:String(old),nw==null?null:String(nw),why,id]],
+  withT,stats,onStat(f){subs.push(f)}
+ };
+})();
+/*DB:end*/
 </script>
 <script id="kit-gapi">
-/*GAPI:v1 start*/ /*GAPI:end*/
+/*GAPI:v1 start. The one way CRM pages call Gmail, Google Calendar, Google Docs and other connector tools (Andy 20 Dec 2026: code ready to move off claude.ai with nothing changed on screen). Change it once in andy-kit (gapi.js), then sync every page that carries it (Inbox, Firms, Home, Outreach). Moving the pages to their own site later means rewriting this block only.
+Use: kitG.call(server,tool,args[,opts]) -> the same answer mcp.callTool gives. It uses the page's own global mcp, or kitG.setup({mcp:()=>x}) to point it elsewhere.
+ Reads (search, get, list, read) get a time limit (45s; opts.ms to change), so a slow Google never leaves a page waiting forever: e.timeout=1, message "no answer from <server> in 45s".
+ Writes (send, create, delete, label, trash and the rest) have no time limit, so a slow send is never reported as failed and sent again.
+ Errors keep their own message. kitG.stats = the last 200 calls {s,t,ms,ok,at}.*/
+(function(){
+ let X={};const stats=[];
+ const READ=/^(search_|get_|list_|read_)/;
+ const pageMcp=()=>{try{return typeof mcp!=="undefined"?mcp:null}catch(e){return null}};
+ const withT=(p,ms,s)=>{let t;return Promise.race([p,new Promise((_,j)=>{t=setTimeout(()=>j(Object.assign(new Error("no answer from "+s+" in "+Math.round(ms/1000)+"s"),{timeout:1})),ms)})]).finally(()=>clearTimeout(t))};
+ window.kitG={
+  setup(o){X=Object.assign({},X,o||{})},
+  async call(s,t,args,opts){
+   const m=(X.mcp?X.mcp():pageMcp());if(!m)throw new Error(s+" isn't connected");
+   const o=Object.assign({},opts||{}),ms=o.ms||(READ.test(t)?45000:0);delete o.ms;
+   const p=Object.keys(o).length?m.callTool(s,t,args,o):m.callTool(s,t,args);
+   const t0=performance.now();let ok=0;
+   try{const r=await(ms?withT(p,ms,s):p);ok=1;return r}
+   finally{stats.push({s,t,ms:Math.round(performance.now()-t0),ok,at:Date.now()});if(stats.length>200)stats.shift()}
+  },
+  stats
+ };
+})();
+/*GAPI:end*/
 </script>
 <script>
 /* Database (D1 podvc): kitDB.setup({mcp:()=>mcp}) once, then kitDB.q(sql,params) to read and kitDB.batch([[sql,params],...]) to save (see db.js). Delete the kit-db script if the page has no database.

@@ -3,6 +3,7 @@ Pages call kitCompose.setup({mcp:()=>mcp, d1:(sql,params)=>d1(sql,params), sampl
 Parts:
  - pairs: the draft_pairs learning loop in D1 podvc (same table as Inbox and Outreach). Claude's draft is stored next to what Andy sends; recent edits feed every new draft. pairs.out(key,o) when Claude writes a draft, pairs.edit(key,o) when Andy edits, pairs.final(key,o,status) on send ('sent') or Gmail draft ('saved'), pairs.recent({key,proj,channel,label}) -> prompt text with Andy's recent edits and sends, pairs.last(key,proj) -> newest unsent row (to restore a draft). o = {proj, recipient, subject, text, channel}. key = the page's id for the recipient (card id on Outreach, person id on People). All silent: a failure never blocks writing or sending.
  - checks: mech(body,name) -> flags for placeholders, doubled words, broken links, wrong first name; lastLook(body,{name,firm,context}) -> flags from a quick Claude read (typos, wrong person, unfinished text, claims the context contradicts); checks(body,o) = both.
+ - bounced(addrs) -> list of addresses marked bounced in D1 identities; gmail('send') refuses any send to one (Andy 20 Dec 2026), and the first Send click shows it as a note.
  - gmail(action,input): 'send' -> send_message, 'draft' -> create_draft, input {to:[],cc:[],subject,body,replyThreadId}; returns the Gmail payload ({id,threadId,viewUrl}).
  - open(host,o): the compose panel (To, Cc, Subject, body, Write/Rewrite with Claude, Save draft, Send with a check and a confirm click). o = {key,name,firm,proj,channel:'email',state (page keeps it so a re-render restores the panel),to:[],subject,prompt:async(rough)->prompt string (page-specific context), onSent(res,{to,cc,subject,body}), onClose()}. The draft text saves to D1 draft_pairs as Andy types (pairs.edit, 800ms after typing stops), so it follows him to every device.*/
 window.kitCompose=(function(){
@@ -57,8 +58,12 @@ window.kitCompose=(function(){
   const m=String(out.text||"").match(/\{[\s\S]*\}/);return m?(JSON.parse(m[0]).flags||[]).map(String):[];
  }catch(e){return []}}
  async function checks(body,o){return mech(body,o.name).concat(await lastLook(body,o))}
+ /* ---- Bounce gate (Andy 20 Dec 2026: "not send emails to them in the future"). identities.bounced_at in D1 podvc is the one record of a dead address; every send through this kit is refused for one. A database that doesn't answer doesn't block (fails open). ---- */
+ async function bounced(addrs){const a=[...new Set((addrs||[]).map(x=>String(x||'').trim().toLowerCase()).filter(x=>/@/.test(x)))];if(!a.length||!X.d1)return [];
+  try{const rs=await db(`SELECT value v,substr(bounced_at,1,10) d FROM identities WHERE kind='email' AND bounced_at IS NOT NULL AND lower(value) IN (${a.map(()=>'?').join(',')})`,a);return (rs||[]).map(r=>r.v+' (bounced '+r.d+')')}catch(e){return []}}
  /* ---- Gmail ---- */
  async function gmail(action,input){const mcp=X.mcp();if(!mcp)throw new Error("Gmail isn't connected on this page");
+  if(action==="send"){const b=await bounced([...(input&&input.to||[]),...(input&&input.cc||[])]);if(b.length)throw new Error("Not sent: "+b.join(', ')+" bounced before. Find a new address first");}
   const r=await mcp.callTool("Gmail",action==="send"?"send_message":"create_draft",input);let p=r&&r.payload;if(!p&&r&&r.content)p=(r.content.find(x=>x.type==="text")||{}).text;if(typeof p==="string"){try{p=JSON.parse(p)}catch(e){p={}}}return p||{}}
  /* ---- the panel ---- */
  const okm=x=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x),split=s=>String(s||"").split(/[,;\s]+/).filter(Boolean);
@@ -129,7 +134,7 @@ window.kitCompose=(function(){
     try{const r=await gmail('draft',input);S.busy=0;draw();say('Saved in Gmail drafts.','ok');pairs.final(o.key,{proj:o.proj,recipient:o.name,subject:S.subject,text:S.body,channel:o.channel||'email'},'saved');o.onDraft&&o.onDraft(r)}
     catch(err){S.busy=0;draw();say('Gmail draft failed: '+((err&&(err.message||err.code))||'unknown')+'.','err')}return}
    if(a==='send'){
-    if(!S.armed){S.busy=1;draw();say('Checking message…');const fl=await checks(S.body,{name:o.name,firm:o.firm,context:o.context?await o.context():''});
+    if(!S.armed){S.busy=1;draw();say('Checking message…');const fl=(await bounced([...to,...cc])).map(x=>x+': this address bounced, so Send is blocked. Find a new address first.').concat(await checks(S.body,{name:o.name,firm:o.firm,context:o.context?await o.context():''}));
      S.busy=0;S.flags=fl;S.armed=true;draw();say(fl.length?'Check the notes above, edit, or click Confirm send to send anyway.':`Checked. Click Confirm send to send to ${to.join(', ')}.`,fl.length?'err':'');return}
     S.busy=1;S.armed=false;draw();say('Sending…');
     try{const r=await gmail('send',input);pairs.final(o.key,{proj:o.proj,recipient:o.name,subject:S.subject,text:S.body,channel:o.channel||'email'},'sent');
@@ -138,6 +143,6 @@ window.kitCompose=(function(){
   };
   draw();
  }
- return {setup,pairs,mech,lastLook,checks,gmail,open};
+ return {setup,pairs,mech,lastLook,checks,bounced,gmail,open};
 })();
 /*COMPOSE:end*/

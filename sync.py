@@ -16,7 +16,7 @@ Blocks, by marker:
   DB          /*DB:v1 start ... /*DB:end*/                master: db.js (every page that reads or writes D1 podvc)
   GAPI        /*GAPI:v1 start ... /*GAPI:end*/            master: gapi.js (every page that calls Gmail, Calendar, Docs or another connector tool)
 Also:
-    python3 sync.py --lint PAGE.html ...            # flags raw px sizes and hex colours outside the kit blocks
+    python3 sync.py --lint PAGE.html ...            # flags raw px sizes, hex colours and direct mcp.callTool outside the kit blocks
 New page: copy new-page.html, run sync on it, then follow README "New page checklist".
 """
 import re, sys, pathlib
@@ -55,7 +55,8 @@ def run(paths, check):
 
 LINT = [("raw px size or space", r"(?:font-size|gap|padding(?:-[a-z]+)?|margin(?:-[a-z]+)?|border-radius)\s*:\s*[^;\"}]*?\b[1-9]\d*px"),
         ("raw px in font shorthand", r"\bfont\s*:\s*(?:\d{3}\s+)?\d+px"),
-        ("raw hex colour", r"[:(,]\s*#[0-9a-fA-F]{3,8}\b")]
+        ("raw hex colour", r"[:(,]\s*#[0-9a-fA-F]{3,8}\b"),
+        ("connector call outside GAPI (use kitG.call)", r"\bmcp\.callTool\(")]
 SKIP = [r"var\(--[\w-]+,[^()]*(?:\([^()]*\))?[^()]*\)", r"env\([^)]*\)", r"<style>:root\{color-scheme.*?</style>"]
 
 def lint(paths):

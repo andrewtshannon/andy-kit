@@ -8,7 +8,7 @@ Parts:
  - open(host,o): the compose panel (To, Cc, Subject, body, Write/Rewrite with Claude, Save draft, Send with a check and a confirm click). o = {key,name,firm,proj,channel:'email',state (page keeps it so a re-render restores the panel),to:[],subject,prompt:async(rough)->prompt string (page-specific context), onSent(res,{to,cc,subject,body}), onClose()}. The draft text saves to D1 draft_pairs as Andy types (pairs.edit, 800ms after typing stops), so it follows him to every device.*/
 window.kitCompose=(function(){
  const X={mcp:()=>null,d1:null,sampler:()=>null},ids={};
- const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const E=s=>window.kitEsc(s);   /* KIT-UTIL / KIT-TABLE: one escape for every page */
  const now=()=>new Date().toISOString();
  function setup(o){Object.assign(X,o)}
  const db=(s,p)=>X.d1?X.d1(s,p):Promise.resolve([]);

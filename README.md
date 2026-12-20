@@ -9,16 +9,21 @@ The one master copy of the shared code on Andy Shannon's Claude tool pages (Outr
 | kit-head.js | KIT-HEAD:v2 (one-row table header) |
 | home-button.html | HOME:v1 (the Home button in claude.ai's top strip; also hides the platform Comment button, Andy 18 Dec 2026: unused, cluttered the row) |
 | compose.js | COMPOSE:v1 (email compose: draft box, Write/Rewrite with Claude, Gmail send and draft, last-look checks, draft_pairs learning loop; Outreach and People, Andy 19 Dec 2026) |
-| db.js | DB:v1 (the one D1 podvc helper: kitDB.q reads, kitDB.batch one-call saves in one transaction, GUARD clash check, changes rows, time limits; Andy 20 Dec 2026) |
-| gapi.js | GAPI:v1 (the one way pages call Gmail, Calendar, Docs and other connector tools: kitG.call, time limits on reads, none on writes; Andy 20 Dec 2026) |
+| db.js | DB:v1 (the one D1 podvc helper: kitDB.q reads, kitDB.batch one-call saves in one transaction, GUARD clash check, changes rows, time limits; kitDB.pref for page_prefs settings and hand-offs between pages, eg the F link open_firm; Andy 20 Dec 2026) |
+| gapi.js | GAPI:v1 (the one way pages call Gmail, Calendar, Docs and other connector tools: kitG.call, time limits on reads, none on writes; kitG.doc reads a Google Doc as text with a cache; Andy 20 Dec 2026) |
+| kit-util.js | KIT-UTIL:v1 (kitEsc escape and kitUrl link check; every page, right after the HOME block; Andy 20 Dec 2026: five pages kept their own escape) |
+| rtsync.js | RTSYNC:v1 (Gmail sync status: Settings line and red stale pill; `kitRT.start({host})`; Firms, Outreach) |
+| col-resize.js | COL-RESIZE:v1 (column resize for plain tables on pages without KIT-TABLE; Inbox, Sequences) |
 | new-page.html | starter for every new tool page (all blocks as empty markers) |
 
 Why copies: the Claude page viewer only lets pages load shared code from npm packages on jsDelivr, not from GitHub (tested 18 Dec 2026), so each page carries a copy of each block it uses.
 
 How a change goes out:
 1. Change the master file here (never a page's copy).
-2. Download every page (artifact read_file with paths), run `python3 sync.py PAGE.html ...` to rewrite each page's copies, then `python3 sync.py --check` until every page says ok.
-3. Publish each changed page, then open one live page in Chrome and measure the change before saying it is done.
+2. Download every page and every file it loads (artifact list_files, then read_file with paths; eg Sweeps keeps KIT-TABLE in its own kt.js), run `python3 sync.py PAGE.html ...` to rewrite each page's copies, then `python3 sync.py --check` until every page says ok.
+3. Change each page with anchored edits on the live version (edit_version, never a whole-page publish: other chats publish these pages often and a full publish wipes their work; on a conflict, download again and redo). Then open each changed page in Chrome and measure the change before saying it is done.
+
+Lint fails loud on copies: `sync.py --lint` flags a page with no KIT-UTIL block, its own escape function, its own page_prefs SQL (use kitDB.pref), its own Google Doc reader (use kitG.doc), its own Gmail sync pill (use RTSYNC) or its own column resize (use COL-RESIZE). Rule of two (Code Guide principle 7): when a second page needs code one page has, it becomes a block here in the same change.
 
 New page checklist (every new tool page, before Andy sees it):
 1. Copy new-page.html, run `python3 sync.py PAGE.html` to fill every block, then build the page inside it. Never start from another page or from scratch.

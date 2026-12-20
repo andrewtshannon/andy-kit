@@ -2,9 +2,11 @@
 Use: kitG.call(server,tool,args[,opts]) -> the same answer mcp.callTool gives. It uses the page's own global mcp, or kitG.setup({mcp:()=>x}) to point it elsewhere.
  Reads (search, get, list, read) get a time limit (45s; opts.ms to change), so a slow Google never leaves a page waiting forever: e.timeout=1, message "no answer from <server> in 45s".
  Writes (send, create, delete, label, trash and the rest) have no time limit, so a slow send is never reported as failed and sent again.
- Errors keep their own message. kitG.stats = the last 200 calls {s,t,ms,ok,at}.*/
+ Errors keep their own message. kitG.stats = the last 200 calls {s,t,ms,ok,at}.
+ kitG.doc(id,{ms,min,ttl}) -> a Google Doc as plain text (Markdown links, "## " headings, table rows as "a | b"), the one Doc reader for every page (Messaging Templates, Writing Guide, Comms Guide; Andy 20 Dec 2026: four copies drifted). Kept in memory for ttl (default 10 min), one read at a time per Doc, and after a failure it waits 60s before asking Google again (that wait throws at once). Throws "doc looked empty" when the text is shorter than min. ms = time limit (default 30s).
+ kitG.docText(doc) turns a read_doc answer into that text.*/
 (function(){
- let X={};const stats=[];
+ let X={};const stats=[],docs={};
  const READ=/^(search_|get_|list_|read_)/;
  const pageMcp=()=>{try{return typeof mcp!=="undefined"?mcp:null}catch(e){return null}};
  const withT=(p,ms,s)=>{let t;return Promise.race([p,new Promise((_,j)=>{t=setTimeout(()=>j(Object.assign(new Error("no answer from "+s+" in "+Math.round(ms/1000)+"s"),{timeout:1})),ms)})]).finally(()=>clearTimeout(t))};
@@ -17,6 +19,32 @@ Use: kitG.call(server,tool,args[,opts]) -> the same answer mcp.callTool gives. I
    const t0=performance.now();let ok=0;
    try{const r=await(ms?withT(p,ms,s):p);ok=1;return r}
    finally{stats.push({s,t,ms:Math.round(performance.now()-t0),ok,at:Date.now()});if(stats.length>200)stats.shift()}
+  },
+  docText(doc){
+   const out=[],d=(doc&&doc.content)||doc||{};
+   const runs=p=>(p.elements||[]).map(e=>{const tr=e.textRun;if(!tr)return "";const u=tr.textStyle&&tr.textStyle.link&&tr.textStyle.link.url,c=tr.content||"";return u&&c.trim()?"["+c.replace(/\n$/,"")+"]("+u+")"+(c.endsWith("\n")?"\n":""):c}).join("");
+   const walk=c=>(c||[]).forEach(el=>{
+    if(el.paragraph){const st=(el.paragraph.paragraphStyle||{}).namedStyleType||"";out.push((st.startsWith("HEADING")?"## ":"")+runs(el.paragraph))}
+    if(el.table)(el.table.tableRows||[]).forEach(r=>out.push((r.tableCells||[]).map(cell=>(cell.content||[]).filter(x=>x.paragraph).map(x=>runs(x.paragraph).trim()).join(" ")).join(" | ")+"\n"))});
+   (d.tabs||[]).forEach(t=>walk(t.documentTab&&t.documentTab.body&&t.documentTab.body.content));
+   if(!d.tabs&&d.body)walk(d.body.content);
+   return out.join("");
+  },
+  doc(id,o){
+   o=o||{};const ttl=o.ttl||6e5,c=docs[id]||(docs[id]={});
+   if(c.t&&Date.now()-c.at<ttl)return Promise.resolve(c.t);
+   if(c.busy)return c.busy;
+   if(c.fail&&Date.now()-c.fail<6e4)return Promise.reject(new Error("Google Docs failed under a minute ago"));
+   c.busy=(async()=>{
+    try{
+     const r=await kitG.call("Google Docs","read_doc",{documentId:id},{ms:o.ms||3e4,cache:{staleTime:ttl,gcTime:ttl*3}});
+     let p=r&&r.payload;if(!p&&r&&r.content)p=(r.content.find(x=>x.type==="text")||{}).text;if(typeof p==="string")p=JSON.parse(p);
+     const t=kitG.docText(p||{});if(t.length<(o.min||1))throw new Error("doc looked empty");
+     c.t=t;c.at=Date.now();c.fail=0;return t;
+    }catch(e){c.fail=Date.now();throw e}
+    finally{c.busy=null}
+   })();
+   return c.busy;
   },
   stats
  };

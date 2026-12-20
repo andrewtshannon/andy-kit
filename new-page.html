@@ -39,7 +39,16 @@ claude-header.kh-host{display:flex;align-items:center;container-type:inline-size
 </style>
 </head>
 <body>
-<!--HOME:v1 start--><claude-header style="--claude-background:var(--bg,#1c1c1b);--claude-color:var(--mut,#a3a19a);--claude-height:48px"><a class="hm" href="https://claude.ai/artifact/BQU9eSaim9PTdSg8hcdd8T" title="Home: every tool" aria-label="Home" style="margin:var(--s2);display:inline-flex;align-items:center;justify-content:center;height:var(--btn-h);width:var(--btn-h);padding:0;border:1px solid var(--line,#3a3936);border-radius:var(--radius);color:var(--mut,#a3a19a);text-decoration:none"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h5v-6h4v6h5V9.5"/></svg></a><claude-comment hidden style="display:none"></claude-comment></claude-header><script>/* HOME:v1 placement (Andy, 18 Dec 2026): Home sits top left, as a house icon since 20 Dec 2026 (Andy: "just the home icon to save some room", esp at 600px) of every page, and the page's own top row (marked data-strip) joins it on the same line. */(function(){var d=document,h=d.currentScript&&d.currentScript.previousElementSibling;if(!h||h.tagName!=="CLAUDE-HEADER")return;if(h.parentNode!==d.body)d.body.insertBefore(h,d.body.firstChild);h.classList.add("kh-host");var go=function(){var s=d.querySelector("[data-strip]");if(s&&!h.contains(s)){h.appendChild(s);s.classList.add("in-strip");}};if(d.readyState==="loading")d.addEventListener("DOMContentLoaded",go);else go();})();</script><!--HOME:end-->
+<!--HOME:v1 start--><claude-header style="--claude-background:var(--bg,#1c1c1b);--claude-color:var(--mut,#a3a19a);--claude-height:48px"><a class="hm" href="https://claude.ai/artifact/BQU9eSaim9PTdSg8hcdd8T" title="Home: every tool" aria-label="Home" style="margin:var(--s2);display:inline-flex;align-items:center;justify-content:center;height:var(--btn-h);width:var(--btn-h);padding:0;border:1px solid var(--line,#3a3936);border-radius:var(--radius);color:var(--mut,#a3a19a);text-decoration:none"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h5v-6h4v6h5V9.5"/></svg></a><claude-comment hidden style="display:none"></claude-comment></claude-header><script>/* HOME:v1 placement (Andy, 18 Dec 2026): Home sits top left, as a house icon since 20 Dec 2026 (Andy: "just the home icon to save some room", esp at 600px) of every page, and the page's own top row (marked data-strip) joins it on the same line. */(function(){var d=document,h=d.currentScript&&d.currentScript.previousElementSibling;if(!h||h.tagName!=="CLAUDE-HEADER")return;if(h.parentNode!==d.body)d.body.insertBefore(h,d.body.firstChild);h.classList.add("kh-host");var go=function(){var s=d.querySelector("[data-strip]");if(s&&!h.contains(s)){h.appendChild(s);s.classList.add("in-strip");}};if(d.readyState==="loading")d.addEventListener("DOMContentLoaded",go);else go();})();</script><!--HOME:end--><script id="kit-util">
+/*KIT-UTIL:v1 start. Small helpers every page needs, one copy (Andy 20 Dec 2026: five pages kept their own escape, in three versions, and one printed "undefined" in blank cells). Change it once in andy-kit (kit-util.js), then sync every page.
+ kitEsc(s) -> s safe to put in HTML text or a quoted attribute (& < > " ' escaped; null and undefined become ""). KIT-TABLE uses the same function.
+ kitUrl(u) -> u if it is an http(s) link, else "" (links built from data, Code Guide s6).*/
+(function(){
+ window.kitEsc=window.kitEsc||function(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});};
+ window.kitUrl=function(u){u=String(u==null?"":u).trim();return /^https?:\/\//i.test(u)?u:"";};
+})();
+/*KIT-UTIL:end*/
+</script>
 <div class="wrap">
   <div id="bar"></div>
   <div id="tbl"></div>
@@ -67,7 +76,7 @@ var css=".kt-wrap{overflow:auto;border:1px solid var(--line);border-radius:var(-
 +".kt-cm .btn{display:inline-flex;align-items:center;gap:var(--s2);padding:0 var(--btn-px);font:inherit;font-size:var(--btn-fs);font-weight:600;white-space:nowrap;cursor:pointer}";
 var st=document.createElement("style");st.id="kit-table2-css";st.textContent=css;document.head.appendChild(st);
 var LIICON='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.5h4V21H3zM10 9.5h3.8v1.6h.06c.53-1 1.83-2.06 3.77-2.06 4.03 0 4.77 2.65 4.77 6.1V21h-4v-5.1c0-1.22-.02-2.79-1.7-2.79-1.7 0-1.96 1.33-1.96 2.7V21h-4z"/></svg>';window.kitLI=LIICON;   /* the one LinkedIn icon, shared with page code (Design Guide 5, Andy 18 Dec 2026) */
-var E=window.kitEsc=function(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});};
+var E=window.kitEsc=window.kitEsc||function(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});};
 window.kitTable2=function(host,key,cols,rows,o){
  o=o||{};var src=cols,ok="kto:"+key,O=[],W={},H={},sk="ktw:"+key,ck="ktc:"+key;var T=kitTable2._t=kitTable2._t||{},sv=function(){if(!o.store||!o.store.set)return;clearTimeout(T[key]);T[key]=setTimeout(function(){try{var g=function(p,d){try{return JSON.parse(localStorage.getItem(p+":"+key)||d);}catch(e){return JSON.parse(d);}};Promise.resolve(o.store.set(key,{o:g("kto","[]"),w:g("ktw","{}"),h:g("ktc","{}"),s:g("kts","null"),f:g("ktf","0")})).catch(function(){});}catch(e){}},800);};try{O=JSON.parse(localStorage.getItem(ok)||"[]");}catch(e){}
  var S=null,FZ=0;try{S=JSON.parse(localStorage.getItem("kts:"+key)||"null");}catch(e){}try{FZ=+JSON.parse(localStorage.getItem("ktf:"+key)||"0")||0;}catch(e){}var nm=function(c){return c.type==="name";},all=src.filter(nm).concat(O.map(function(k){return src.filter(function(c){return c.key===k&&!nm(c);})[0];}).filter(Boolean),src.filter(function(c){return !nm(c)&&O.indexOf(c.key)<0;}));try{W=JSON.parse(localStorage.getItem(sk)||"{}");}catch(e){}try{H=JSON.parse(localStorage.getItem(ck)||"{}");}catch(e){}
@@ -169,6 +178,8 @@ window.kitHead=function(bar,o){
  var n=d.createElement("span");n.className="kh-n";n.id="khn";n.setAttribute("data-kv-in","table cards");n.setAttribute("aria-live","polite");bar.insertBefore(n,bar.firstChild);
  bar.insertAdjacentHTML("beforeend",'<span id="qw"><button type="button" class="kh-b" id="qb" aria-label="Search" title="Search">'+SRCH+'</button><input id="q" type="search" placeholder="'+(o.placeholder||"Search")+'" aria-label="Search"></span>'
   +'<span id="setw"><button type="button" class="kh-b" id="setb" aria-haspopup="true" aria-expanded="false">'+GEAR+'<span class="stl">Settings</span></button><div class="kt-menu" id="setm" hidden>'+(o.menu||"")+'<div class="kh-sh">Table columns</div><div id="setcols"></div></div></span>');
+ /* Home icon (HOME block) moves beside Settings, left of it (Andy 20 Dec 2026: "I don't think I'm going to use it too often"); it takes the header icon style. Pages without KIT-HEAD keep it top left. */
+ var hm=d.querySelector("a.hm");if(hm){hm.removeAttribute("style");hm.classList.add("kh-b");hm.style.padding="0";hm.style.width="36px";hm.style.textDecoration="none";bar.insertBefore(hm,$("setw"));}
  var qw=$("qw"),q=$("q"),sb=$("setb"),sm=$("setm");
  var sync=function(){qw.classList.toggle("open",!!q.value||d.activeElement===q);};
  q.addEventListener("input",function(){sync();if(o.onInput)o.onInput(q.value);});
@@ -203,6 +214,8 @@ Use: kitDB.setup({mcp:()=>mcp}) once (a getter, since the connector loads later)
  kitDB.log(who,entity,id,field,old,new,why) -> a changes row as a batch statement, written only if the firm or person exists.
  Errors have a short plain message (shown to Andy as is), e.detail = the raw answer, and e.timeout=1 (no answer in time: the save may still land, re-read before saying it failed) or e.conflict=1 (a GUARD fired: nothing was saved).
  kitDB.withT(promise,ms) rejects with e.timeout after ms. kitDB.stats = the last 200 calls {k,n,ms,ok,at}; kitDB.onStat(fn) hears each one.
+ kitDB.pref: the page_prefs table (one JSON value per key; view settings, sync progress, hand-offs between pages), the one copy of its SQL (Andy 20 Dec 2026: eight copies on three pages). get(k) -> value or null; read(k) -> {v,age} (age in seconds by the database's clock, so a fast device clock can't make it look old) or null; set(k,v) saves; st(k,v) is the same save as a batch statement; del(k).
+  Hand-off between pages: send(k,o) saves o with at=now; take(k,since,win) returns it once, only to a page loaded after the send (since = that page's load time, win = how old it may be, default 30s), and clears it.
  Params: null and undefined stay NULL; everything else is sent as text (as the Cloudflare API expects).*/
 (function(){
  const CFA="b33a83bc90e96f89cacaf79cd5031edd",CFD="57c46aad-85e3-4a5f-8096-d7c83566f6e5",PATH="/accounts/"+CFA+"/d1/database/"+CFD+"/query";
@@ -230,6 +243,17 @@ Use: kitDB.setup({mcp:()=>mcp}) once (a getter, since the connector loads later)
   log:(who,entity,id,field,old,nw,why)=>["INSERT INTO changes (at,who,entity,entity_id,field,old,new,why) SELECT datetime('now'),?,?,?,?,?,?,? WHERE EXISTS (SELECT 1 FROM "+(entity==="person"?"people":"firms")+" WHERE id=?)",[who,entity,id,field,old==null?null:String(old),nw==null?null:String(nw),why,id]],
   withT,stats,onStat(f){subs.push(f)}
  };
+ const UP="INSERT INTO page_prefs (key,json,at) VALUES (?,?,datetime('now')) ON CONFLICT(key) DO UPDATE SET json=excluded.json,at=excluded.at";
+ const J=s=>{try{return JSON.parse(s==null?"null":s)}catch(e){return null}};
+ kitDB.pref={
+  async read(k){const r=await kitDB.q("SELECT json,(strftime('%s','now')-strftime('%s',at)) age FROM page_prefs WHERE key=?",[k]);return r&&r[0]?{v:J(r[0].json),age:r[0].age==null?null:+r[0].age}:null},
+  async get(k){const r=await kitDB.pref.read(k);return r?r.v:null},
+  st:(k,v)=>[UP,[k,JSON.stringify(v==null?null:v)]],
+  set(k,v){return kitDB.q(UP,[k,JSON.stringify(v==null?null:v)])},
+  del(k){return kitDB.q("DELETE FROM page_prefs WHERE key=?",[k])},
+  send(k,o){return kitDB.pref.set(k,Object.assign({},o,{at:Date.now()}))},
+  async take(k,since,win){const o=await kitDB.pref.get(k);if(!o||!(o.at<=since+2000&&since-o.at<(win||3e4)))return null;await kitDB.pref.del(k);return o}
+ };
 })();
 /*DB:end*/
 </script>
@@ -238,9 +262,11 @@ Use: kitDB.setup({mcp:()=>mcp}) once (a getter, since the connector loads later)
 Use: kitG.call(server,tool,args[,opts]) -> the same answer mcp.callTool gives. It uses the page's own global mcp, or kitG.setup({mcp:()=>x}) to point it elsewhere.
  Reads (search, get, list, read) get a time limit (45s; opts.ms to change), so a slow Google never leaves a page waiting forever: e.timeout=1, message "no answer from <server> in 45s".
  Writes (send, create, delete, label, trash and the rest) have no time limit, so a slow send is never reported as failed and sent again.
- Errors keep their own message. kitG.stats = the last 200 calls {s,t,ms,ok,at}.*/
+ Errors keep their own message. kitG.stats = the last 200 calls {s,t,ms,ok,at}.
+ kitG.doc(id,{ms,min,ttl}) -> a Google Doc as plain text (Markdown links, "## " headings, table rows as "a | b"), the one Doc reader for every page (Messaging Templates, Writing Guide, Comms Guide; Andy 20 Dec 2026: four copies drifted). Kept in memory for ttl (default 10 min), one read at a time per Doc, and after a failure it waits 60s before asking Google again (that wait throws at once). Throws "doc looked empty" when the text is shorter than min. ms = time limit (default 30s).
+ kitG.docText(doc) turns a read_doc answer into that text.*/
 (function(){
- let X={};const stats=[];
+ let X={};const stats=[],docs={};
  const READ=/^(search_|get_|list_|read_)/;
  const pageMcp=()=>{try{return typeof mcp!=="undefined"?mcp:null}catch(e){return null}};
  const withT=(p,ms,s)=>{let t;return Promise.race([p,new Promise((_,j)=>{t=setTimeout(()=>j(Object.assign(new Error("no answer from "+s+" in "+Math.round(ms/1000)+"s"),{timeout:1})),ms)})]).finally(()=>clearTimeout(t))};
@@ -253,6 +279,32 @@ Use: kitG.call(server,tool,args[,opts]) -> the same answer mcp.callTool gives. I
    const t0=performance.now();let ok=0;
    try{const r=await(ms?withT(p,ms,s):p);ok=1;return r}
    finally{stats.push({s,t,ms:Math.round(performance.now()-t0),ok,at:Date.now()});if(stats.length>200)stats.shift()}
+  },
+  docText(doc){
+   const out=[],d=(doc&&doc.content)||doc||{};
+   const runs=p=>(p.elements||[]).map(e=>{const tr=e.textRun;if(!tr)return "";const u=tr.textStyle&&tr.textStyle.link&&tr.textStyle.link.url,c=tr.content||"";return u&&c.trim()?"["+c.replace(/\n$/,"")+"]("+u+")"+(c.endsWith("\n")?"\n":""):c}).join("");
+   const walk=c=>(c||[]).forEach(el=>{
+    if(el.paragraph){const st=(el.paragraph.paragraphStyle||{}).namedStyleType||"";out.push((st.startsWith("HEADING")?"## ":"")+runs(el.paragraph))}
+    if(el.table)(el.table.tableRows||[]).forEach(r=>out.push((r.tableCells||[]).map(cell=>(cell.content||[]).filter(x=>x.paragraph).map(x=>runs(x.paragraph).trim()).join(" ")).join(" | ")+"\n"))});
+   (d.tabs||[]).forEach(t=>walk(t.documentTab&&t.documentTab.body&&t.documentTab.body.content));
+   if(!d.tabs&&d.body)walk(d.body.content);
+   return out.join("");
+  },
+  doc(id,o){
+   o=o||{};const ttl=o.ttl||6e5,c=docs[id]||(docs[id]={});
+   if(c.t&&Date.now()-c.at<ttl)return Promise.resolve(c.t);
+   if(c.busy)return c.busy;
+   if(c.fail&&Date.now()-c.fail<6e4)return Promise.reject(new Error("Google Docs failed under a minute ago"));
+   c.busy=(async()=>{
+    try{
+     const r=await kitG.call("Google Docs","read_doc",{documentId:id},{ms:o.ms||3e4,cache:{staleTime:ttl,gcTime:ttl*3}});
+     let p=r&&r.payload;if(!p&&r&&r.content)p=(r.content.find(x=>x.type==="text")||{}).text;if(typeof p==="string")p=JSON.parse(p);
+     const t=kitG.docText(p||{});if(t.length<(o.min||1))throw new Error("doc looked empty");
+     c.t=t;c.at=Date.now();c.fail=0;return t;
+    }catch(e){c.fail=Date.now();throw e}
+    finally{c.busy=null}
+   })();
+   return c.busy;
   },
   stats
  };

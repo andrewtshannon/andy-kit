@@ -12,15 +12,15 @@ the page's folder, so download them beside the page first.
 
 --data: JSON {"sql": [[regex, rows], ...], "calls": {"Server/tool": payload}, "db": {"collection": {"docId": {...}}}, "hot": {...state a reload hands back...}}; the first regex that
 matches a statement gives its rows (default: no rows). Every database call is logged, so a step
-"sql:regex" checks that a matching statement was sent (eg a save). Exit code 0 = pass.
+"sql:regex" checks that a matching statement was sent (eg a save); each logged statement is its SQL, a space, then its params as JSON, so a step can check a value too (eg sql:page_prefs.*\["open_firm"). Exit code 0 = pass.
 """
 import argparse, asyncio, functools, http.server, json, pathlib, re, sys, threading
 
 STUB = r"""
 (()=>{
  const DATA=__DATA__;window.__sql=[];window.__calls=[];
- const rowsFor=sql=>{for(const [rx,rows] of (DATA.sql||[])){if(new RegExp(rx,'i').test(sql))return rows}return []};
- const run=b=>{const list=b.batch?b.batch:[b];return list.map(x=>{window.__sql.push(x.sql);return {success:true,results:rowsFor(x.sql),meta:{changes:1}}})};
+ const rowsFor=(sql,ps)=>{const full=sql+' '+ps;for(const [rx,rows] of (DATA.sql||[])){const r=new RegExp(rx,'i');if(r.test(sql)||r.test(full))return rows}return []};   /* a pattern matches the statement text alone, or the text, a space, then its params as JSON (to match a value, eg page_prefs key=\? \["gmail-rt"\]) */
+ const run=b=>{const list=b.batch?b.batch:[b];return list.map(x=>{window.__sql.push(x.sql+' '+JSON.stringify(x.params||[]));return {success:true,results:rowsFor(x.sql,JSON.stringify(x.params||[])),meta:{changes:1}}})};
  const mcp={watchTool(server,tool,input,handler){let off=false;mcp.callTool(server,tool,input).then(result=>{if(!off)handler({type:'data',result,cache:{storedAt:Date.now()}})});const u=()=>{off=true};u.unsubscribe=u;return u},
   async server(name){return new Proxy({},{get:(_,tool)=>async input=>(await mcp.callTool(name,tool,input)).payload})},
   async listTools(){return []},

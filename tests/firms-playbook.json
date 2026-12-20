@@ -182,7 +182,7 @@
    ]
   ],
   [
-   "FROM page_prefs WHERE key='gmail-rt'",
+   "FROM page_prefs WHERE key=\\? \\[\"gmail-rt\"\\]",
    [
     {
      "json": "{\"at\":\"2026-12-20T09:00:00Z\"}"

@@ -6,6 +6,8 @@ Use: kitDB.setup({mcp:()=>mcp}) once (a getter, since the connector loads later)
  kitDB.log(who,entity,id,field,old,new,why) -> a changes row as a batch statement, written only if the firm or person exists.
  Errors have a short plain message (shown to Andy as is), e.detail = the raw answer, and e.timeout=1 (no answer in time: the save may still land, re-read before saying it failed) or e.conflict=1 (a GUARD fired: nothing was saved).
  kitDB.withT(promise,ms) rejects with e.timeout after ms. kitDB.stats = the last 200 calls {k,n,ms,ok,at}; kitDB.onStat(fn) hears each one.
+ kitDB.pref: the page_prefs table (one JSON value per key; view settings, sync progress, hand-offs between pages), the one copy of its SQL (Andy 20 Dec 2026: eight copies on three pages). get(k) -> value or null; read(k) -> {v,age} (age in seconds by the database's clock, so a fast device clock can't make it look old) or null; set(k,v) saves; st(k,v) is the same save as a batch statement; del(k).
+  Hand-off between pages: send(k,o) saves o with at=now; take(k,since,win) returns it once, only to a page loaded after the send (since = that page's load time, win = how old it may be, default 30s), and clears it.
  Params: null and undefined stay NULL; everything else is sent as text (as the Cloudflare API expects).*/
 (function(){
  const CFA="b33a83bc90e96f89cacaf79cd5031edd",CFD="57c46aad-85e3-4a5f-8096-d7c83566f6e5",PATH="/accounts/"+CFA+"/d1/database/"+CFD+"/query";
@@ -32,6 +34,17 @@ Use: kitDB.setup({mcp:()=>mcp}) once (a getter, since the connector loads later)
   GUARD:["SELECT abs(CASE WHEN changes()=0 THEN -9223372036854775808 ELSE 1 END) ok",[]],
   log:(who,entity,id,field,old,nw,why)=>["INSERT INTO changes (at,who,entity,entity_id,field,old,new,why) SELECT datetime('now'),?,?,?,?,?,?,? WHERE EXISTS (SELECT 1 FROM "+(entity==="person"?"people":"firms")+" WHERE id=?)",[who,entity,id,field,old==null?null:String(old),nw==null?null:String(nw),why,id]],
   withT,stats,onStat(f){subs.push(f)}
+ };
+ const UP="INSERT INTO page_prefs (key,json,at) VALUES (?,?,datetime('now')) ON CONFLICT(key) DO UPDATE SET json=excluded.json,at=excluded.at";
+ const J=s=>{try{return JSON.parse(s==null?"null":s)}catch(e){return null}};
+ kitDB.pref={
+  async read(k){const r=await kitDB.q("SELECT json,(strftime('%s','now')-strftime('%s',at)) age FROM page_prefs WHERE key=?",[k]);return r&&r[0]?{v:J(r[0].json),age:r[0].age==null?null:+r[0].age}:null},
+  async get(k){const r=await kitDB.pref.read(k);return r?r.v:null},
+  st:(k,v)=>[UP,[k,JSON.stringify(v==null?null:v)]],
+  set(k,v){return kitDB.q(UP,[k,JSON.stringify(v==null?null:v)])},
+  del(k){return kitDB.q("DELETE FROM page_prefs WHERE key=?",[k])},
+  send(k,o){return kitDB.pref.set(k,Object.assign({},o,{at:Date.now()}))},
+  async take(k,since,win){const o=await kitDB.pref.get(k);if(!o||!(o.at<=since+2000&&since-o.at<(win||3e4)))return null;await kitDB.pref.del(k);return o}
  };
 })();
 /*DB:end*/

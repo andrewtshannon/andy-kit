@@ -1,0 +1,5 @@
+# RTSYNC block (20 Dec 2026): a 40-second-old Gmail sync shows Last synced in Settings and no stale pill (firms.steps checks the stale state)
+wait:4500
+sql:FROM page_prefs WHERE key=\? \["gmail-rt"\]
+eval:!!document.getElementById('rtpill')&&document.getElementById('rtpill').style.display==='none'
+eval:/Last synced/.test((document.getElementById('rts')||{}).textContent||'')&&!/over 10 min/.test(document.getElementById('rts').textContent)

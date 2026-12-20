@@ -32,3 +32,8 @@ see:Granite Test FO set to Met - (B) Interest
 click:[data-mt="f8"] [data-mta=no]
 wait:800
 sql:INSERT OR REPLACE INTO review_items
+# F link hand-off (kitDB.pref.send, 20 Dec 2026): a firm row link writes open_firm
+eval:(document.querySelector('#cn a[data-cn]').addEventListener('click',e=>e.preventDefault()),true)
+click:#cn a[data-cn]
+wait:300
+sql:INSERT INTO page_prefs .*"open_firm"

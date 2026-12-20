@@ -15,7 +15,10 @@ Blocks, by marker:
   HOME        <!--HOME:v1 start--> ... <!--HOME:end-->      master: home-button.html
   COMPOSE     /*COMPOSE:v1 start ... /*COMPOSE:end*/      master: compose.js (pages that send email: Outreach, People)
   DB          /*DB:v1 start ... /*DB:end*/                master: db.js (every page that reads or writes D1 podvc)
-  GAPI        /*GAPI:v1 start ... /*GAPI:end*/            master: gapi.js (every page that calls Gmail, Calendar, Docs or another connector tool)
+  GAPI        /*GAPI:v1 start ... /*GAPI:end*/            master: gapi.js (every page that calls Gmail, Calendar, Docs or another connector tool; kitG.doc reads Google Docs)
+  KIT-UTIL    /*KIT-UTIL:v1 start ... /*KIT-UTIL:end*/    master: kit-util.js (every page: kitEsc, kitUrl)
+  RTSYNC      /*RTSYNC:v1 start ... /*RTSYNC:end*/        master: rtsync.js (pages that show replies: Firms, Outreach)
+  COL-RESIZE  /*COL-RESIZE:v1 start ... /*COL-RESIZE:end*/ master: col-resize.js (pages with plain tables: Inbox, Sequences)
 Also:
     python3 sync.py --lint PAGE.html ...            # flags raw px sizes, hex colours and direct mcp.callTool outside the kit blocks
 New page: copy new-page.html, run sync on it, then follow README "New page checklist".
@@ -29,7 +32,10 @@ BLOCKS = [("KIT:v4", r"/\*KIT:v4 start.*?/\*KIT:end\*/", "kit.css"),
           ("HOME", r"(?<=<!--HOME:v1 start-->).*?(?=<!--HOME:end-->)", "home-button.html"),
           ("COMPOSE", r"/\*COMPOSE:v1 start.*?/\*COMPOSE:end\*/", "compose.js"),
           ("DB", r"/\*DB:v1 start.*?/\*DB:end\*/", "db.js"),
-          ("GAPI", r"/\*GAPI:v1 start.*?/\*GAPI:end\*/", "gapi.js")]
+          ("GAPI", r"/\*GAPI:v1 start.*?/\*GAPI:end\*/", "gapi.js"),
+          ("KIT-UTIL", r"/\*KIT-UTIL:v1 start.*?/\*KIT-UTIL:end\*/", "kit-util.js"),
+          ("RTSYNC", r"/\*RTSYNC:v1 start.*?/\*RTSYNC:end\*/", "rtsync.js"),
+          ("COL-RESIZE", r"/\*COL-RESIZE:v1 start.*?/\*COL-RESIZE:end\*/", "col-resize.js")]
 
 def master(fname):
     return (HERE / fname).read_text().strip()
@@ -59,7 +65,12 @@ LINT = [("raw px size or space", r"(?:font-size|gap|padding(?:-[a-z]+)?|margin(?
         ("raw px in font shorthand", r"\bfont\s*:\s*(?:\d{3}\s+)?\d+px"),
         ("own view switch: use KIT-VIEW kitView(key) (Code Guide s2)", r"\b(?:let|var)\s+view\s*=|querySelectorAll\(\"\.vt\"\)\.forEach|\bfunction\s+setView\b"),
         ("raw hex colour", r"[:(,]\s*#[0-9a-fA-F]{3,8}\b"),
-        ("connector call outside GAPI (use kitG.call)", r"\bmcp\.callTool\(")]
+        ("connector call outside GAPI (use kitG.call)", r"\bmcp\.callTool\("),
+        ("own Google Doc reader (use kitG.doc / kitG.docText)", r"\bfunction\s+docText\b|[\"']read_doc[\"']"),
+        ("own page_prefs SQL (use kitDB.pref)", r"\bpage_prefs\b"),
+        ("own escape function (use kitEsc, KIT-UTIL)", r"\b(?:const|let|var)\s+(?:E|esc|escH|escapeHtml)\s*=\s*(?:function\s*)?\(?\s*s\s*\)?\s*(?:=>)?\s*\{?\s*(?:return\s+)?String\("),
+        ("own Gmail sync pill (use RTSYNC, kitRT.start)", r"rtpill"),
+        ("own column resize (use COL-RESIZE)", r"\bcr-h\b")]
 SKIP = [r"var\(--[\w-]+,[^()]*(?:\([^()]*\))?[^()]*\)", r"env\([^)]*\)", r"<style>:root\{color-scheme.*?</style>"]
 
 def lint(paths):
@@ -71,6 +82,8 @@ def lint(paths):
         for rx in SKIP:
             s = re.sub(rx, "", s, flags=re.S)
         hits = []
+        if "KIT-UTIL:v1 start" not in pathlib.Path(p).read_text():
+            hits.append("  missing block: KIT-UTIL (kitEsc, kitUrl) - every page carries it")
         for name, rx in LINT:
             for m in re.finditer(rx, s):
                 hits.append(f"  {name}: ...{s[max(0, m.start()-30):m.end()+10]!r}")

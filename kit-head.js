@@ -22,7 +22,7 @@ window.kitHead=function(bar,o){
  bar.classList.add("kh-bar");(o.chips||bar).classList.add("kh-bar");if(o.chips)o.chips.classList.add("kh-chips");
  /* One row (Andy, 18 Dec 2026): the header row moves into claude.ai's top strip beside Home, so Home and the page controls share a line. o.strip:false keeps it in the page; with no strip the row stays put. */
  var hd=d.querySelector("claude-header");if(hd&&o.strip!==false&&!bar.closest("claude-header")){hd.classList.add("kh-host");hd.appendChild(bar);bar.classList.add("kh-strip");}
- var n=d.createElement("span");n.className="kh-n";n.id="khn";n.setAttribute("aria-live","polite");bar.insertBefore(n,bar.firstChild);
+ var n=d.createElement("span");n.className="kh-n";n.id="khn";n.setAttribute("data-kv-in","table cards");n.setAttribute("aria-live","polite");bar.insertBefore(n,bar.firstChild);
  bar.insertAdjacentHTML("beforeend",'<span id="qw"><button type="button" class="kh-b" id="qb" aria-label="Search" title="Search">'+SRCH+'</button><input id="q" type="search" placeholder="'+(o.placeholder||"Search")+'" aria-label="Search"></span>'
   +'<span id="setw"><button type="button" class="kh-b" id="setb" aria-haspopup="true" aria-expanded="false">'+GEAR+'<span class="stl">Settings</span></button><div class="kt-menu" id="setm" hidden>'+(o.menu||"")+'<div class="kh-sh">Table columns</div><div id="setcols"></div></div></span>');
  var qw=$("qw"),q=$("q"),sb=$("setb"),sm=$("setm");

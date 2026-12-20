@@ -10,6 +10,7 @@ then publish each page and check one live page on screen.
 Blocks, by marker:
   KIT:v4      /*KIT:v4 start ... /*KIT:end*/            master: kit.css
   KIT-TABLE   /*KIT-TABLE:v2 start ... /*KIT-TABLE:end*/  master: kit-table.js
+  KIT-VIEW    /*KIT-VIEW:v1 start ... /*KIT-VIEW:end*/    master: kit-view.js (every page with a table and cards view)
   KIT-HEAD    /*KIT-HEAD:v2 start ... /*KIT-HEAD:end*/    master: kit-head.js
   HOME        <!--HOME:v1 start--> ... <!--HOME:end-->      master: home-button.html
   COMPOSE     /*COMPOSE:v1 start ... /*COMPOSE:end*/      master: compose.js (pages that send email: Outreach, People)
@@ -23,6 +24,7 @@ import re, sys, pathlib
 HERE = pathlib.Path(__file__).parent
 BLOCKS = [("KIT:v4", r"/\*KIT:v4 start.*?/\*KIT:end\*/", "kit.css"),
           ("KIT-TABLE", r"/\*KIT-TABLE:v2 start.*?/\*KIT-TABLE:end\*/", "kit-table.js"),
+          ("KIT-VIEW", r"/\*KIT-VIEW:v1 start.*?/\*KIT-VIEW:end\*/", "kit-view.js"),
           ("KIT-HEAD", r"/\*KIT-HEAD:v2 start.*?/\*KIT-HEAD:end\*/", "kit-head.js"),
           ("HOME", r"(?<=<!--HOME:v1 start-->).*?(?=<!--HOME:end-->)", "home-button.html"),
           ("COMPOSE", r"/\*COMPOSE:v1 start.*?/\*COMPOSE:end\*/", "compose.js"),

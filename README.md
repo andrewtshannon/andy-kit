@@ -25,7 +25,7 @@ New page checklist (every new tool page, before Andy sees it):
 2. Page styles use KIT:v4 variables only. A value that has no variable gets one in kit.css first (then sync every page). `python3 sync.py --lint PAGE.html` must say clean.
 3. Declare the ui capability with claims "all" so the Home button shows (Home itself excepted).
 4. Tables use kitTable2 and the header uses kitHead (Component kit - Andy, Section 4); no other table or header code.
-4b. A page with both a table and a cards view takes the card order from `kitTable2.order[key](list)` (same key as its table), in the one function that returns the visible rows, so the two views always show the same order (Andy, 20 Dec 2026). Live: Outreach (key outreach), Intros (key intros2); Firms has no cards view.
+4b. A page with a table and a cards view uses the KIT-VIEW block (kit-view.js): buttons `data-kv="table|cards"`, blocks that belong to some views `data-kv-in="table cards"`, one `const V=kitView(key,{views:[...],on:redraw})` with the same key as its table; V.is(name), V.set(name), V.order(list) (cards follow the table order). Default is table. Never write a page's own view variable or toggle code (Andy, 20 Dec 2026). Live: Outreach (key outreach), Intros (key intros2); Firms has no cards view.
 5. Add the page to Component kit - Andy (Sections 2 and 5), this README's page list and the sync run list.
 6. `python3 sync.py --check` says ok, the design-check skill passes, and one live check in Andy's Chrome is measured in px.
 

@@ -14,3 +14,10 @@ see:Gmail sync stale
 eval:(window.__dbw||[]).some(w=>w.id==='c2'&&w.p&&w.p.reply==='booked')
 eval:(async()=>{const f=await staleGate(allRows.find(x=>x.id==='c3'));return f.some(x=>/bounced/.test(x))})()
 sql:FROM identities WHERE kind='email' AND lower\(value\)
+# Table/cards switch (kit-view): Cards shows a card, Table shows the table again
+click:[data-kv=cards]
+wait:400
+see:Alex Example
+click:[data-kv=table]
+wait:400
+see:Sam Sample

@@ -1,0 +1,7 @@
+# Outbox send (20 Dec 2026): with page_prefs 'outbox' on, kitCompose.gmail('send') writes one outbox row and returns the Worker's Gmail ids, never calling Gmail send_message
+wait:1500
+eval:(kitCompose.gmail('send',{to:['a@b.com'],subject:'Hi',body:'Hello there'}).then(r=>{window.__ob=r}),true)
+wait:1500
+eval:window.__ob&&window.__ob.id==='g1'&&window.__ob.threadId==='t1'
+sql:INSERT OR IGNORE INTO outbox
+eval:!(window.__calls||[]).includes('Gmail/send_message')

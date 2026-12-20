@@ -1,10 +1,10 @@
 /*COMPOSE:v1 start. Shared email compose for Andy's tool pages (Andy 19 Dec 2026: "as much shared code as possible"; lifted from the Outreach page's learning loop). Change it once in andy-kit (compose.js), then sync every page that carries it (Outreach, People).
-Pages call kitCompose.setup({mcp:()=>mcp, d1:(sql,params)=>d1(sql,params), sampler:()=>sampler}) once; getters, because mcp and sample load later.
+Pages call kitCompose.setup({mcp:()=>mcp, d1:(sql,params)=>d1(sql,params), sampler:()=>sampler, src:'outreach'}) once (src names the page on outbox rows); getters, because mcp and sample load later.
 Parts:
  - pairs: the draft_pairs learning loop in D1 podvc (same table as Inbox and Outreach). Claude's draft is stored next to what Andy sends; recent edits feed every new draft. pairs.out(key,o) when Claude writes a draft, pairs.edit(key,o) when Andy edits, pairs.final(key,o,status) on send ('sent') or Gmail draft ('saved'), pairs.recent({key,proj,channel,label}) -> prompt text with Andy's recent edits and sends, pairs.last(key,proj) -> newest unsent row (to restore a draft). o = {proj, recipient, subject, text, channel}. key = the page's id for the recipient (card id on Outreach, person id on People). All silent: a failure never blocks writing or sending.
  - checks: mech(body,name) -> flags for placeholders, doubled words, broken links, wrong first name; lastLook(body,{name,firm,context}) -> flags from a quick Claude read (typos, wrong person, unfinished text, claims the context contradicts); checks(body,o) = both.
  - bounced(addrs) -> list of addresses marked bounced in D1 identities; gmail('send') refuses any send to one (Andy 20 Dec 2026), and the first Send click shows it as a note.
- - gmail(action,input): 'send' -> send_message, 'draft' -> create_draft, input {to:[],cc:[],subject,body,replyThreadId}; returns the Gmail payload ({id,threadId,viewUrl}).
+ - gmail(action,input): 'send' -> the podvc.com outbox when page_prefs 'outbox' is on (see Outbox below), else send_message; 'draft' -> create_draft, input {to:[],cc:[],subject,body,replyThreadId}; returns the Gmail payload ({id,threadId,viewUrl}).
  - open(host,o): the compose panel (To, Cc, Subject, body, Write/Rewrite with Claude, Save draft, Send with a check and a confirm click). o = {key,name,firm,proj,channel:'email',state (page keeps it so a re-render restores the panel),to:[],subject,prompt:async(rough)->prompt string (page-specific context), onSent(res,{to,cc,subject,body}), onClose()}. The draft text saves to D1 draft_pairs as Andy types (pairs.edit, 800ms after typing stops), so it follows him to every device.*/
 window.kitCompose=(function(){
  const X={mcp:()=>null,d1:null,sampler:()=>null},ids={};
@@ -64,7 +64,22 @@ window.kitCompose=(function(){
  /* ---- Gmail ---- */
  async function gmail(action,input){const mcp=X.mcp();if(!mcp)throw new Error("Gmail isn't connected on this page");
   if(action==="send"){const b=await bounced([...(input&&input.to||[]),...(input&&input.cc||[])]);if(b.length)throw new Error("Not sent: "+b.join(', ')+" bounced before. Find a new address first");}
+  if(action==="send"&&await outboxOn())return outbox(input);
   const r=await mcp.callTool("Gmail",action==="send"?"send_message":"create_draft",input);let p=r&&r.payload;if(!p&&r&&r.content)p=(r.content.find(x=>x.type==="text")||{}).text;if(typeof p==="string"){try{p=JSON.parse(p)}catch(e){p={}}}return p||{}}
+ /* ---- Outbox (Andy 20 Dec 2026: every email a page sends goes through the podvc.com Worker, which threads replies for the recipient and shares the playbook sender's spacing, checks and kill switch). On when D1 page_prefs 'outbox' is {on:true}; off = Gmail connector as before. Send writes one outbox row (dedupe = hash of to, cc, subject, body and thread, so a second click or a retry never makes a second email) and waits for the Worker: 'sent' returns {id,threadId,viewUrl} like Gmail; 'held' or 'failed' throws the reason; still queued after 8 minutes throws with err.queued=true (it still goes out; don't send again). Spec: PodVC project doc claude/playbook-sender.md. ---- */
+ async function outboxOn(){if(!X.d1)return false;try{const r=await db("SELECT json FROM page_prefs WHERE key='outbox'",[]);return !!(r&&r[0]&&JSON.parse(r[0].json).on)}catch(e){return false}}
+ async function sha(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+ async function outbox(input){
+  const to=(input.to||[]).join(', '),cc=(input.cc||[]).join(', '),th=input.replyThreadId||'';
+  const dd=await sha([to,cc,input.subject||'',input.body||'',th].join('\n'));
+  await db("INSERT OR IGNORE INTO outbox (dedupe, src, to_email, cc, subject, body, reply_thread_id, state, created_by, created_at) VALUES (?,?,?,?,?,?,?,'queued','page',?)",[dd,X.src||'page',to,cc,input.subject||'',input.body||'',th||null,now()]);
+  await db("UPDATE outbox SET state='queued', why=NULL WHERE dedupe=? AND state='held'",[dd]);
+  const t0=Date.now();
+  while(Date.now()-t0<8*60e3){const r=(await db("SELECT state,why,gmail_id,thread_id FROM outbox WHERE dedupe=?",[dd]))[0];
+   if(r&&r.state==='sent')return {id:r.gmail_id,threadId:r.thread_id,viewUrl:r.thread_id?"https://mail.google.com/mail/?authuser=andrewtshannon@gmail.com#all/"+r.thread_id:""};
+   if(r&&(r.state==='held'||r.state==='failed'))throw new Error((r.state==='held'?'Held by the sender: ':'Send failed: ')+(r.why||r.state));
+   await new Promise(z=>setTimeout(z,5000))}
+  const e=new Error("Queued in the outbox, not sent yet: it goes out on its own within a few minutes, so don't send again");e.queued=true;throw e}
  /* ---- the panel ---- */
  const okm=x=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x),split=s=>String(s||"").split(/[,;\s]+/).filter(Boolean);
  let css=false;
@@ -139,7 +154,7 @@ window.kitCompose=(function(){
     S.busy=1;S.armed=false;draw();say('Sending…');
     try{const r=await gmail('send',input);pairs.final(o.key,{proj:o.proj,recipient:o.name,subject:S.subject,text:S.body,channel:o.channel||'email'},'sent');
      const sent={to,cc,subject:S.subject,body:S.body};S.init=0;S.busy=0;S.sentMsg=`Sent to ${to.join(', ')}`;o.onSent&&o.onSent(r,sent)}
-    catch(err){S.busy=0;draw();say('Failed: '+((err&&(err.message||err.code))||'unknown')+'. Nothing sent.','err')}}
+    catch(err){S.busy=0;draw();say(err&&err.queued?err.message+'.':'Failed: '+((err&&(err.message||err.code))||'unknown')+'. Nothing sent.','err')}}
   };
   draw();
  }

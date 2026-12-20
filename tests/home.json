@@ -1,0 +1,78 @@
+{
+ "sql": [
+  [
+   "WITH due AS",
+   [
+    {
+     "fid": "f1",
+     "fn": "Franklin Park",
+     "stage": "Met - (B) Interest",
+     "pid": "p1",
+     "pn": "Narayan Rao",
+     "k": "rep",
+     "why": "Replied 2d ago",
+     "note": "Re: PodVC follow-up",
+     "sc": 100
+    },
+    {
+     "fid": "f1",
+     "fn": "Franklin Park",
+     "stage": "Met - (B) Interest",
+     "pid": "p1",
+     "pn": "Narayan Rao",
+     "k": "opn",
+     "why": "Opened podvc.com 3x",
+     "note": "deck,read",
+     "sc": 93
+    },
+    {
+     "fid": "f2",
+     "fn": "USS",
+     "stage": "Met - (A) Strong interest",
+     "pid": "p2",
+     "pn": "Rob Ross",
+     "k": "opn",
+     "why": "Opened podvc.com 1x",
+     "note": "library",
+     "sc": 91
+    },
+    {
+     "fid": "f3",
+     "fn": "Test Pension",
+     "stage": "Met - (A) Strong",
+     "pid": "p3",
+     "pn": "Alex Example",
+     "k": "qt",
+     "why": "Quiet 45d",
+     "note": null,
+     "sc": 60
+    },
+    {
+     "fid": "f4",
+     "fn": "Old Task FO",
+     "stage": "NR - (C)",
+     "pid": "p4",
+     "pn": "Pat Old",
+     "k": "due",
+     "why": "Follow-up 300d late",
+     "note": "Check in",
+     "sc": 40
+    }
+   ]
+  ],
+  [
+   "SELECT \\(SELECT count",
+   [
+    {
+     "fu": 3,
+     "seq": 1,
+     "quiet": 45
+    }
+   ]
+  ],
+  [
+   "FROM events WHERE ts",
+   []
+  ]
+ ]
+}

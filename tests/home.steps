@@ -7,6 +7,9 @@ wait:2500
 see:Suggested contacts
 see:Pat Lee
 see:Sam Ray
+# firm link (Andy 20 Dec 2026): CRM firm opens Firms, else the domain
+see:Acme Capital ↗
+see:newfund.vc ↗
 click:[data-sg="pat.lee@acmecapital.com"] [data-sga=add]
 wait:800
 sql:INSERT INTO people

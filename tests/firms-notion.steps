@@ -2,6 +2,9 @@
 see:Test Capital
 wait:5000
 sql:INSERT OR IGNORE INTO touches .*'note','none'.*'notion'
+sql:INSERT INTO notion_notes .*'Someone Unknown'.*NULL,NULL,NULL,NULL
+sql:INSERT INTO notion_notes .*'Test Capital FO'.*'firm\+person'
+sql:FROM notion_notes WHERE firm_id IS NULL
 sql:INSERT INTO page_prefs .*'notion-sync'
 click:text=Test Capital
 wait:800

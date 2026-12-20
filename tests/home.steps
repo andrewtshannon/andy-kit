@@ -2,3 +2,17 @@
 see:Contact next
 see:Franklin Park
 see:Opened podvc.com 3x
+# Suggested contacts (20 Dec 2026): ranked list, family name hidden, Add writes person + identity, Decline writes a block
+wait:2500
+see:Suggested contacts
+see:Pat Lee
+see:Sam Ray
+click:[data-sg="pat.lee@acmecapital.com"] [data-sga=add]
+wait:800
+sql:INSERT INTO people
+sql:INSERT INTO identities
+see:Added Pat Lee to Acme Capital
+click:[data-sg="sam@newfund.vc"] [data-sga=no]
+wait:800
+sql:INSERT OR IGNORE INTO contact_blocks
+eval:!document.body.innerText.includes('Jo Shannon')

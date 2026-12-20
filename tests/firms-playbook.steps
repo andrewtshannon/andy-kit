@@ -1,0 +1,20 @@
+# Firms playbooks per contact (Andy 20 Dec 2026): status line under a contact, square add button, one-per-firm warning, add saves one batch
+click:text=Test Capital
+wait:800
+see:Running · step 2/4 · next 22 Dec · NZ email 4s
+eval:!document.body.innerText.includes('Playbooks')||!document.querySelector('.box.pc.tk h3')||![...document.querySelectorAll('.box h3')].some(h=>h.textContent.startsWith('Playbooks'))
+eval:document.querySelectorAll('[data-pbto]').length===2
+click:[data-pbto="p_TEST1"]
+wait:500
+see:Already in NZ email 4s
+eval:document.querySelector('[data-pbgo]').disabled===true
+click:[data-pbto="p_TEST3"]
+wait:500
+see:Alex Example is already in NZ email 4s. One per firm
+click:[data-pbgo]
+wait:800
+sql:INSERT INTO enrolments
+sql:INSERT OR IGNORE INTO enrolment_steps
+sql:INSERT OR IGNORE INTO reminders
+sql:INSERT INTO changes
+eval:!document.querySelector('[data-pbgo]')

@@ -1,0 +1,11 @@
+# Firms: Notion meeting notes sync into touches, show in the stream, Show notes reads the note (20 Dec 2026)
+see:Test Capital
+wait:5000
+sql:INSERT OR IGNORE INTO touches .*'note','none'.*'notion'
+sql:INSERT INTO page_prefs .*'notion-sync'
+click:text=Test Capital
+wait:800
+see:Meeting notes · Notion
+click:[data-ntx]
+wait:500
+see:Discussed pod model

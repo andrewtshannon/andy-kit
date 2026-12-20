@@ -25,6 +25,8 @@ window.kitHead=function(bar,o){
  var n=d.createElement("span");n.className="kh-n";n.id="khn";n.setAttribute("data-kv-in","table cards");n.setAttribute("aria-live","polite");bar.insertBefore(n,bar.firstChild);
  bar.insertAdjacentHTML("beforeend",'<span id="qw"><button type="button" class="kh-b" id="qb" aria-label="Search" title="Search">'+SRCH+'</button><input id="q" type="search" placeholder="'+(o.placeholder||"Search")+'" aria-label="Search"></span>'
   +'<span id="setw"><button type="button" class="kh-b" id="setb" aria-haspopup="true" aria-expanded="false">'+GEAR+'<span class="stl">Settings</span></button><div class="kt-menu" id="setm" hidden>'+(o.menu||"")+'<div class="kh-sh">Table columns</div><div id="setcols"></div></div></span>');
+ /* Home icon (HOME block) moves beside Settings, left of it (Andy 20 Dec 2026: "I don't think I'm going to use it too often"); it takes the header icon style. Pages without KIT-HEAD keep it top left. */
+ var hm=d.querySelector("a.hm");if(hm){hm.removeAttribute("style");hm.classList.add("kh-b");hm.style.padding="0";hm.style.width="36px";hm.style.textDecoration="none";bar.insertBefore(hm,$("setw"));}
  var qw=$("qw"),q=$("q"),sb=$("setb"),sm=$("setm");
  var sync=function(){qw.classList.toggle("open",!!q.value||d.activeElement===q);};
  q.addEventListener("input",function(){sync();if(o.onInput)o.onInput(q.value);});

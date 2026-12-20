@@ -17,6 +17,7 @@
 </div>
 <script id="kit-table2">
 /*KIT-TABLE:v2 start*/ /*KIT-TABLE:end*/
+/*KIT-VIEW:v1 start*/ /*KIT-VIEW:end*/
 </script>
 <script id="kit-head">
 /*KIT-HEAD:v2 start*/ /*KIT-HEAD:end*/
@@ -30,6 +31,7 @@
 <script>
 /* Database (D1 podvc): kitDB.setup({mcp:()=>mcp}) once, then kitDB.q(sql,params) to read and kitDB.batch([[sql,params],...]) to save (see db.js). Delete the kit-db script if the page has no database.
    Gmail, Calendar, Docs and other connector tools: kitG.call(server,tool,args), never mcp.callTool directly (see gapi.js), so a move off claude.ai changes one block. Delete the kit-gapi script if the page calls none.
+   Table and cards: const V=kitView("pagekey",{on:redraw}); buttons data-kv="table|cards"; list=V.order(rows). Never your own view variable (lint fails it).
    Page code. Table: kitTable2(document.getElementById("tbl"), "pagekey", columns, rows, opts).
    Header: kitHead(document.getElementById("bar"), {label, placeholder, onInput}). Details: Component kit - Andy, Section 4. */
 </script>

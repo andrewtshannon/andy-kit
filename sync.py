@@ -57,6 +57,7 @@ def run(paths, check):
 
 LINT = [("raw px size or space", r"(?:font-size|gap|padding(?:-[a-z]+)?|margin(?:-[a-z]+)?|border-radius)\s*:\s*[^;\"}]*?\b[1-9]\d*px"),
         ("raw px in font shorthand", r"\bfont\s*:\s*(?:\d{3}\s+)?\d+px"),
+        ("own view switch: use KIT-VIEW kitView(key) (Code Guide s2)", r"\b(?:let|var)\s+view\s*=|querySelectorAll\(\"\.vt\"\)\.forEach|\bfunction\s+setView\b"),
         ("raw hex colour", r"[:(,]\s*#[0-9a-fA-F]{3,8}\b"),
         ("connector call outside GAPI (use kitG.call)", r"\bmcp\.callTool\(")]
 SKIP = [r"var\(--[\w-]+,[^()]*(?:\([^()]*\))?[^()]*\)", r"env\([^)]*\)", r"<style>:root\{color-scheme.*?</style>"]

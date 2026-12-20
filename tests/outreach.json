@@ -1,7 +1,76 @@
-{"db":{
- "lists":{"nyc":{"name":"NYC","order":1,"proj":"NYC trip","tripDate":"2026-12-07"}},
- "people":{
-  "c1":{"name":"Alex Example","firm":"Test Capital ($12b AUM)","title":"CIO","email":"alex@testcap.com","list":"nyc","rank":1,"method":"Personal email","draft":"Hi Alex,\n\nTest draft.\n\nAndy","status":"draft"},
-  "c2":{"name":"Sam Sample","firm":"Sample Pension","title":"PE Head","email":"sam@samplepension.org","list":"nyc","rank":2,"method":"Personal email","draft":"Hi Sam,\n\nAnother draft.\n\nAndy","status":"draft"}}},
- "sql":[["FROM person_checks",[]],["FROM firms WHERE archived_at IS NULL",[{"name":"Test Capital","aliases":"","aum_b":12,"pm_activity":"Invests in PM funds"}]]]
+{
+ "db": {
+  "lists": {
+   "nyc": {
+    "name": "NYC",
+    "order": 1,
+    "proj": "NYC trip",
+    "tripDate": "2026-12-07"
+   }
+  },
+  "people": {
+   "c1": {
+    "name": "Alex Example",
+    "firm": "Test Capital ($12b AUM)",
+    "title": "CIO",
+    "email": "alex@testcap.com",
+    "list": "nyc",
+    "rank": 1,
+    "method": "Personal email",
+    "draft": "Hi Alex,\n\nTest draft.\n\nAndy",
+    "status": "draft"
+   },
+   "c2": {
+    "name": "Sam Sample",
+    "firm": "Sample Pension",
+    "title": "PE Head",
+    "email": "sam@samplepension.org",
+    "list": "nyc",
+    "rank": 2,
+    "method": "Personal email",
+    "draft": "Hi Sam,\n\nAnother draft.\n\nAndy",
+    "status": "sent",
+    "outreached": true,
+    "sentAt": "2026-12-10T10:00:00.000Z",
+    "sentVia": "Email"
+   }
+  }
+ },
+ "sql": [
+  [
+   "FROM person_checks",
+   []
+  ],
+  [
+   "FROM firms WHERE archived_at IS NULL",
+   [
+    {
+     "name": "Test Capital",
+     "aliases": "",
+     "aum_b": 12,
+     "pm_activity": "Invests in PM funds"
+    }
+   ]
+  ],
+  [
+   "FROM rt_events WHERE applied_at IS NULL",
+   [
+    {
+     "id": "gm_test1",
+     "at": "2026-12-19T09:00:00Z",
+     "kind": "replied",
+     "email": "sam@samplepension.org",
+     "thread_id": "t1"
+    }
+   ]
+  ],
+  [
+   "FROM page_prefs WHERE key='gmail-rt'",
+   [
+    {
+     "json": "{\"at\":\"2026-12-20T09:00:00Z\"}"
+    }
+   ]
+  ]
+ ]
 }

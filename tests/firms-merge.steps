@@ -1,0 +1,29 @@
+# Firms merge (20 Dec 2026): contact merge into a contact at another firm, then firm merge from the ⋮ menu; each is one guarded batch
+see:Test Capital
+click:text=Test Capital
+wait:500
+click:text=Alex Example
+wait:300
+
+click:[data-mgperson="p_TEST1"]
+type:[data-mgq]:Sam
+click:[data-mgpick="p_TEST2"]
+wait:500
+see:Moves: 1 email/LinkedIn
+click:[data-mggo]
+wait:600
+sql:UPDATE people SET merged_into=
+sql:UPDATE OR IGNORE touch_people SET person_id
+see:Alex Example merged into Sam Sample
+click:[data-fmenu]
+click:[data-mgfirm]
+type:[data-mgq]:Test Cap
+click:[data-mgpick="f_TEST1"]
+wait:500
+see:Moves: 1 contact, 4 email/touches
+click:[data-mggo]
+wait:600
+sql:UPDATE firms SET merged_into=
+sql:UPDATE firms SET domain=COALESCE
+sql:UPDATE review_items SET to_firm_id
+see:Sample Pension merged into Test Capital

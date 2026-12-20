@@ -1,0 +1,7 @@
+# Outreach: the list and its cards load from the page db; the F box writes the open_firm handoff
+wait:1500
+see:Alex Example
+see:Sam Sample
+click:a[data-fk] >> nth=0
+wait:500
+sql:INSERT INTO page_prefs .*open_firm

@@ -1,0 +1,87 @@
+#!/usr/bin/env python3
+"""Smoke test for Andy's Claude tool pages: run before every publish (code-check skill, Andy 20 Dec 2026).
+
+Loads the page file in a headless browser with the Claude runtime stubbed (connectors, page db, user),
+answers database calls from a small sample-data file, runs the given steps, and fails on any script
+error. It catches what most often breaks a page after an edit: a typo, a name used before it is
+declared, a missing function, a broken save path. It does not replace the live check in Chrome. The page's own files (eg data/x.json) are served from
+the page's folder, so download them beside the page first.
+
+    python3 smoke.py PAGE.html [--data tests/firms.json] [--steps tests/firms.steps] [--step "click:#sel"] [--step "type:#sel:text"]
+                     [--step "select:#sel:value"] [--step "key:Enter"] [--step "wait:500"] [--step "see:text"] [--shot out.png]
+
+--data: JSON {"sql": [[regex, rows], ...], "calls": {"Server/tool": payload}, "db": {"collection": {"docId": {...}}}}; the first regex that
+matches a statement gives its rows (default: no rows). Every database call is logged, so a step
+"sql:regex" checks that a matching statement was sent (eg a save). Exit code 0 = pass.
+"""
+import argparse, asyncio, functools, http.server, json, pathlib, re, sys, threading
+
+STUB = r"""
+(()=>{
+ const DATA=__DATA__;window.__sql=[];window.__calls=[];
+ const rowsFor=sql=>{for(const [rx,rows] of (DATA.sql||[])){if(new RegExp(rx,'i').test(sql))return rows}return []};
+ const run=b=>{const list=b.batch?b.batch:[b];return list.map(x=>{window.__sql.push(x.sql);return {success:true,results:rowsFor(x.sql),meta:{changes:1}}})};
+ const mcp={watchTool(server,tool,input,handler){let off=false;mcp.callTool(server,tool,input).then(result=>{if(!off)handler({type:'data',result,cache:{storedAt:Date.now()}})});const u=()=>{off=true};u.unsubscribe=u;return u},
+  async server(name){return new Proxy({},{get:(_,tool)=>async input=>(await mcp.callTool(name,tool,input)).payload})},
+  async listTools(){return []},
+  async callTool(server,tool,input){window.__calls.push(server+'/'+tool);
+   if(server==='Cloudflare'&&tool==='execute'){const m=String(input.code).match(/body:\s*(\{[\s\S]*\})\s*\}\);\s*return/);if(!m)return {payload:[]};let b;try{b=JSON.parse(m[1])}catch(e){return {payload:[]}}return {payload:run(b)}}
+   const k=server+'/'+tool;return {payload:(DATA.calls||{})[k]||{}}}};
+ const docs=n=>Object.entries((DATA.db||{})[n]||{}).map(([id,o])=>({id,data:()=>o,exists:true}));
+ const col=n=>({onSnapshot(f){setTimeout(()=>f({docs:docs(n)}),0);return ()=>{}},doc(id){const d=((DATA.db||{})[n]||{})[id]||null;return {get:async()=>({data:()=>d,exists:!!d}),set:async()=>{},update:async()=>{},onSnapshot(f){setTimeout(()=>f({data:()=>d}),0);return ()=>{}}}},add:async()=>({id:'x'})});
+ const caps={mcp,db:{collection:col},user:{id:async()=>'u1',can:async()=>true,me:async()=>({name:'Test'})}};
+ window.claude={use:async n=>caps[n]||null};
+})();
+"""
+
+async def main(a):
+    from playwright.async_api import async_playwright
+    data = json.loads(pathlib.Path(a.data).read_text()) if a.data else {}
+    if a.steps: a.step = [l.strip() for l in pathlib.Path(a.steps).read_text().splitlines() if l.strip() and not l.startswith("#")] + (a.step or [])
+    errs = []
+    async with async_playwright() as p:
+        b = await p.chromium.launch()
+        pg = await b.new_page(viewport={"width": 1280, "height": 900})
+        pg.on("pageerror", lambda e: errs.append(f"script error: {e}"))
+        pg.on("console", lambda m: errs.append(f"console.error: {m.text}") if m.type == "error" else None)
+        root = pathlib.Path(a.page).resolve().parent
+        srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(type("Q", (http.server.SimpleHTTPRequestHandler,), {"log_message": lambda *x: None}), directory=str(root)))
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        base = f"http://127.0.0.1:{srv.server_address[1]}/"
+        await pg.route("**/*", lambda r: r.continue_() if r.request.url.startswith(base) else r.abort())   # the page and its own files only: no network
+        await pg.add_init_script(STUB.replace("__DATA__", json.dumps(data)))
+        await pg.goto(base + pathlib.Path(a.page).name)
+        await pg.wait_for_timeout(1500)
+        for st in a.step or []:
+            kind, _, rest = st.partition(":")
+            try:
+                if kind == "click": await pg.click(rest, timeout=3000)
+                elif kind == "type":
+                    sel, _, txt = rest.partition(":"); await pg.fill(sel, txt, timeout=3000)
+                elif kind == "select":
+                    sel, _, val = rest.partition(":"); await pg.select_option(sel, val, timeout=3000)
+                elif kind == "key": await pg.keyboard.press(rest)
+                elif kind == "wait": await pg.wait_for_timeout(int(rest))
+                elif kind == "see":
+                    if rest not in await pg.inner_text("body"): errs.append(f"step {st}: text not on the page")
+                elif kind == "sql":
+                    sent = await pg.evaluate("window.__sql")
+                    if not any(re.search(rest, s or "", re.I) for s in sent): errs.append(f"step {st}: no matching database statement was sent")
+                else: errs.append(f"unknown step {st}")
+            except Exception as e:
+                errs.append(f"step {st}: {str(e).splitlines()[0]}")
+            await pg.wait_for_timeout(300)
+        await pg.wait_for_timeout(800)
+        if a.shot: await pg.screenshot(path=a.shot, full_page=False)
+        n = len(await pg.evaluate("window.__sql"))
+        await b.close(); srv.shutdown()
+    errs = [e for e in errs if "Failed to load resource" not in e]   # stubbed pages can't reach the network; that is expected
+    print(f"{a.page}: {n} database statements sent, {len(errs)} problem(s)")
+    for e in errs[:30]: print("  " + e)
+    print("RESULT: " + ("PASS" if not errs else "FAIL"))
+    return 1 if errs else 0
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("page"); ap.add_argument("--data"); ap.add_argument("--step", action="append"); ap.add_argument("--steps", help="file with one step per line"); ap.add_argument("--shot")
+    sys.exit(asyncio.run(main(ap.parse_args())))

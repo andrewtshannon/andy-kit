@@ -1,0 +1,23 @@
+# Firms: list loads, stage change saves (guarded), a firm opens, a firm field saves, a contact title saves
+see:Test Capital
+click:[data-stp="f_TEST2"]
+select:.stsel:NR (B - Followup later)
+wait:500
+sql:UPDATE firms SET stage=.*COALESCE\(stage
+sql:abs\(CASE WHEN changes
+click:text=Test Capital
+wait:500
+click:[data-ffe="ind"]
+type:#ffin:Asset management
+key:Enter
+wait:500
+sql:UPDATE firms SET industry=.*COALESCE\(industry
+see:Asset management
+click:text=Alex Example
+wait:300
+click:[data-fe="p_TEST1|t"]
+type:#fein:CIO - New York
+key:Enter
+wait:600
+sql:UPDATE people SET role=.*COALESCE\(role
+see:CIO - New York

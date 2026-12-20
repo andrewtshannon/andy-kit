@@ -1,57 +1,54 @@
 {
- "db": {
-  "lists": {
-   "nyc": {
-    "name": "NYC",
-    "order": 1,
-    "proj": "NYC trip",
-    "tripDate": "2026-12-07"
-   }
-  },
-  "people": {
-   "c1": {
-    "name": "Alex Example",
-    "firm": "Test Capital ($12b AUM)",
-    "title": "CIO",
-    "email": "alex@testcap.com",
-    "list": "nyc",
-    "rank": 1,
-    "method": "Personal email",
-    "draft": "Hi Alex,\n\nTest draft.\n\nAndy",
-    "status": "sent",
-    "outreached": true,
-    "sentAt": "2026-12-10T10:00:00.000Z",
-    "sentVia": "Email",
-    "threadId": "tA"
-   },
-   "c2": {
-    "name": "Sam Sample",
-    "firm": "Sample Pension",
-    "title": "PE Head",
-    "email": "sam@samplepension.org",
-    "list": "nyc",
-    "rank": 2,
-    "method": "Personal email",
-    "draft": "Hi Sam,\n\nAnother draft.\n\nAndy",
-    "status": "sent",
-    "outreached": true,
-    "sentAt": "2026-12-10T10:00:00.000Z",
-    "sentVia": "Email"
-   },
-   "c3": {
-    "name": "Pat Probe",
-    "firm": "Probe Partners",
-    "title": "CIO",
-    "email": "pat@probe.com",
-    "list": "nyc",
-    "rank": 3,
-    "method": "Personal email",
-    "draft": "Hi Pat",
-    "status": "approved"
-   }
-  }
- },
+ "db": {},
  "sql": [
+  [
+   "key='outreach-src'",
+   [
+    {
+     "json": "{\"src\": \"d1\"}"
+    }
+   ]
+  ],
+  [
+   "SELECT id,data,rev FROM outreach_cards$",
+   [
+    {
+     "id": "c1",
+     "data": "{\"name\": \"Alex Example\", \"firm\": \"Test Capital ($12b AUM)\", \"title\": \"CIO\", \"email\": \"alex@testcap.com\", \"list\": \"nyc\", \"rank\": 1, \"method\": \"Personal email\", \"draft\": \"Hi Alex,\\n\\nTest draft.\\n\\nAndy\", \"status\": \"sent\", \"outreached\": true, \"sentAt\": \"2026-12-10T10:00:00.000Z\", \"sentVia\": \"Email\", \"threadId\": \"tA\"}",
+     "rev": 1
+    },
+    {
+     "id": "c2",
+     "data": "{\"name\": \"Sam Sample\", \"firm\": \"Sample Pension\", \"title\": \"PE Head\", \"email\": \"sam@samplepension.org\", \"list\": \"nyc\", \"rank\": 2, \"method\": \"Personal email\", \"draft\": \"Hi Sam,\\n\\nAnother draft.\\n\\nAndy\", \"status\": \"sent\", \"outreached\": true, \"sentAt\": \"2026-12-10T10:00:00.000Z\", \"sentVia\": \"Email\"}",
+     "rev": 2
+    },
+    {
+     "id": "c3",
+     "data": "{\"name\": \"Pat Probe\", \"firm\": \"Probe Partners\", \"title\": \"CIO\", \"email\": \"pat@probe.com\", \"list\": \"nyc\", \"rank\": 3, \"method\": \"Personal email\", \"draft\": \"Hi Pat\", \"status\": \"approved\"}",
+     "rev": 3
+    }
+   ]
+  ],
+  [
+   "SELECT id,data,rev FROM outreach_lists$",
+   [
+    {
+     "id": "nyc",
+     "data": "{\"name\": \"NYC\", \"order\": 1, \"proj\": \"NYC trip\", \"tripDate\": \"2026-12-07\"}",
+     "rev": 1
+    }
+   ]
+  ],
+  [
+   "SELECT id,data,rev FROM outreach_cards WHERE id=\\?",
+   [
+    {
+     "id": "c1",
+     "data": "{\"name\": \"Alex Example\", \"firm\": \"Test Capital ($12b AUM)\", \"title\": \"CIO\", \"email\": \"alex@testcap.com\", \"list\": \"nyc\", \"rank\": 1, \"method\": \"Personal email\", \"draft\": \"Hi Alex,\\n\\nTest draft.\\n\\nAndy\", \"status\": \"sent\", \"outreached\": true, \"sentAt\": \"2026-12-10T10:00:00.000Z\", \"sentVia\": \"Email\", \"threadId\": \"tA\"}",
+     "rev": 1
+    }
+   ]
+  ],
   [
    "FROM identities WHERE kind='email' AND lower\\(value\\)=\\? AND bounced_at",
    [

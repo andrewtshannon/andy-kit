@@ -1,20 +1,25 @@
-# Outreach: the list and its cards load from the page db; the F box writes the open_firm handoff
+# Outreach (21 Dec 2026): cards and lists load from D1 (outreach_cards, outreach_lists; page_prefs outreach-src = d1), never the page db
 wait:1500
 see:Alex Example
 see:Sam Sample
+eval:CD.mode==='d1'&&allRows.length===3
+sql:SELECT id,data,rev FROM outreach_cards
+eval:!(window.__dbw||[]).some(w=>w.n==='people'||w.n==='lists')
+# F box writes the open_firm handoff
 click:a[data-fk] >> nth=0
 wait:500
 sql:INSERT INTO page_prefs .*open_firm
-# Gmail real-time sync (20 Dec 2026): applies rt_events to cards, marks them applied, shows the stale pill
+# A save is one guarded json_set batch (field still holds what the page read) plus the GUARD clash check
+eval:(async()=>{await save('c3',{notes:'x'});return window.__sql.some(s=>/UPDATE outreach_cards SET data=json_set/.test(s)&&/json_extract\(data,\?\) IS json_extract/.test(s))})()
+sql:SELECT abs\(CASE WHEN changes\(\)=0
+# Poll: rows with rev above the last seen
 wait:4000
-sql:FROM rt_events WHERE applied_at IS NULL
-sql:UPDATE rt_events SET applied_at
 see:Gmail sync stale
-# Calendar booking and stale-card send guard (20 Dec 2026): a booked event sets the card to booked; the send gate flags a bounced address
-eval:(window.__dbw||[]).some(w=>w.id==='c2'&&w.p&&w.p.reply==='booked')
+eval:(async()=>{await cdPoll();return window.__sql.some(s=>/FROM outreach_cards WHERE rev>\?/.test(s))})()
+# Stale-card send guard: the send gate flags a bounced address
 eval:(async()=>{const f=await staleGate(allRows.find(x=>x.id==='c3'));return f.some(x=>/bounced/.test(x))})()
 sql:FROM identities WHERE kind='email' AND lower\(value\)
-# Table/cards switch (kit-view): Cards shows a card, Table shows the table again
+# Table/cards switch (kit-view)
 click:[data-kv=cards]
 wait:400
 see:Alex Example

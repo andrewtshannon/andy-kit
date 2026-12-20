@@ -1,0 +1,26 @@
+{
+ "sql": [
+  [
+   "FROM intro_map_targets",
+   [
+    {
+     "id": "test-person",
+     "data": "{\"name\": \"Test Person\", \"firm\": \"Test Pension\", \"fit\": \"A\", \"role\": \"CIO\", \"li\": \"https://www.linkedin.com/in/test-person/\", \"loc\": \"London\", \"rank\": 1, \"routes\": [{\"tie\": \"LI connection\", \"who\": \"Test Friend\"}], \"seg\": \"Pension\", \"status\": \"ask\", \"vet\": \"pass\", \"vetAt\": \"2026-12-07T04:16:00Z\", \"why\": \"Right seat.\"}"
+    },
+    {
+     "id": "other-person",
+     "data": "{\"name\": \"Other Person\", \"firm\": \"Test Pension\", \"fit\": \"A\", \"role\": \"CIO\", \"li\": \"https://www.linkedin.com/in/test-person/\", \"loc\": \"London\", \"rank\": 2, \"routes\": [{\"tie\": \"LI connection\", \"who\": \"Test Friend\"}], \"seg\": \"Pension\", \"status\": \"review\", \"vet\": \"open\", \"vetAt\": \"2026-12-07T04:16:00Z\", \"why\": \"Right seat.\"}"
+    }
+   ]
+  ],
+  [
+   "FROM intro_map_connectors",
+   [
+    {
+     "id": "test-friend",
+     "data": "{\"who\": \"Test Friend\", \"linkId\": 99}"
+    }
+   ]
+  ]
+ ]
+}

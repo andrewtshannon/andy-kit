@@ -1,0 +1,8 @@
+# Intros: rows load from D1, a status change saves to D1 with a clash check
+see:Test Person
+click:text=Cards
+wait:300
+click:[data-s] >> nth=0
+wait:500
+sql:UPDATE intro_map_targets SET data = json_patch
+sql:changes\(\)=0

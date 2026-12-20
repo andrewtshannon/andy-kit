@@ -53,6 +53,14 @@
  },
  "sql": [
   [
+   "FROM identities WHERE kind='email' AND lower\\(value\\)=\\? AND bounced_at",
+   [
+    {
+     "bounced_at": "2026-12-19 10:00:00"
+    }
+   ]
+  ],
+  [
    "FROM person_checks",
    []
   ],
@@ -90,6 +98,13 @@
      "kind": "sent",
      "email": "pat@probe.com",
      "thread_id": "tP"
+    },
+    {
+     "id": "gm_test4:sam@samplepension.org",
+     "at": "2026-12-19T11:00:00Z",
+     "kind": "booked",
+     "email": "sam@samplepension.org",
+     "thread_id": "tS"
     }
    ]
   ],

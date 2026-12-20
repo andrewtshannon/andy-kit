@@ -10,3 +10,7 @@ wait:4000
 sql:FROM rt_events WHERE applied_at IS NULL
 sql:UPDATE rt_events SET applied_at
 see:Gmail sync stale
+# Calendar booking and stale-card send guard (20 Dec 2026): a booked event sets the card to booked; the send gate flags a bounced address
+eval:(window.__dbw||[]).some(w=>w.id==='c2'&&w.p&&w.p.reply==='booked')
+eval:(async()=>{const f=await staleGate(allRows.find(x=>x.id==='c3'));return f.some(x=>/bounced/.test(x))})()
+sql:FROM identities WHERE kind='email' AND lower\(value\)

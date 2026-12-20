@@ -8,7 +8,7 @@ declared, a missing function, a broken save path. It does not replace the live c
 the page's folder, so download them beside the page first.
 
     python3 smoke.py PAGE.html [--data tests/firms.json] [--steps tests/firms.steps] [--step "click:#sel"] [--step "type:#sel:text"]
-                     [--step "select:#sel:value"] [--step "key:Enter"] [--step "wait:500"] [--step "see:text"] [--step "value:#sel:text"] [--shot out.png]
+                     [--step "select:#sel:value"] [--step "key:Enter"] [--step "wait:500"] [--step "see:text"] [--step "value:#sel:text"] [--step "eval:JS that returns true"] [--shot out.png]
 
 --data: JSON {"sql": [[regex, rows], ...], "calls": {"Server/tool": payload}, "db": {"collection": {"docId": {...}}}, "hot": {...state a reload hands back...}}; the first regex that
 matches a statement gives its rows (default: no rows). Every database call is logged, so a step
@@ -28,7 +28,7 @@ STUB = r"""
    if(server==='Cloudflare'&&tool==='execute'){const m=String(input.code).match(/body:\s*(\{[\s\S]*\})\s*\}\);\s*return/);if(!m)return {payload:[]};let b;try{b=JSON.parse(m[1])}catch(e){return {payload:[]}}return {payload:run(b)}}
    const k=server+'/'+tool;return {payload:(DATA.calls||{})[k]||{}}}};
  const docs=n=>Object.entries((DATA.db||{})[n]||{}).map(([id,o])=>({id,data:()=>o,exists:true}));
- const col=n=>({onSnapshot(f){setTimeout(()=>f({docs:docs(n)}),0);return ()=>{}},doc(id){const d=((DATA.db||{})[n]||{})[id]||null;return {get:async()=>({data:()=>d,exists:!!d}),set:async()=>{},update:async()=>{},onSnapshot(f){setTimeout(()=>f({data:()=>d}),0);return ()=>{}}}},add:async()=>({id:'x'})});
+ const col=n=>({onSnapshot(f){setTimeout(()=>f({docs:docs(n)}),0);return ()=>{}},doc(id){const d=((DATA.db||{})[n]||{})[id]||null;return {get:async()=>({data:()=>d,exists:!!d}),set:async(p)=>{(window.__dbw=window.__dbw||[]).push({n,id,p})},update:async(p)=>{(window.__dbw=window.__dbw||[]).push({n,id,p})},onSnapshot(f){setTimeout(()=>f({data:()=>d}),0);return ()=>{}}}},add:async()=>({id:'x'})});
  const caps={mcp,db:{collection:col},user:{id:async()=>'u1',can:async()=>true,me:async()=>({name:'Test'})}};
  window.claude={use:async n=>caps[n]||null,hot:{snapshot(f){window.__snap=f},ready(cb){setTimeout(()=>cb(DATA.hot||{}),0)}}};
 })();
@@ -67,6 +67,8 @@ async def main(a):
                 elif kind == "value":
                     sel, _, txt = rest.partition(":")
                     if await pg.input_value(sel, timeout=3000) != txt: errs.append(f"step {st}: the box does not hold that text")
+                elif kind == "eval":
+                    if await pg.evaluate(rest) is not True: errs.append(f"step {st}: the check did not return true")
                 elif kind == "sql":
                     sent = await pg.evaluate("window.__sql")
                     if not any(re.search(rest, s or "", re.I) for s in sent): errs.append(f"step {st}: no matching database statement was sent")

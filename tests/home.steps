@@ -22,3 +22,13 @@ eval:!document.body.innerText.includes('Jo Shannon')
 # 3 rows per list (Andy 20 Dec 2026), Show more for the rest
 eval:document.querySelectorAll('#cn [data-cn]').length===3
 see:Show 1 more
+# Met recently (20 Dec 2026): a meeting with a not-met firm asks for its stage; Met B saves a guarded stage change
+see:Met recently: set stage
+see:Granite Test FO
+click:[data-mt="f9"] [data-mta=B]
+wait:800
+sql:UPDATE firms SET stage=\?,stage_src='andy'
+see:Granite Test FO set to Met - (B) Interest
+click:[data-mt="f8"] [data-mta=no]
+wait:800
+sql:INSERT OR REPLACE INTO review_items

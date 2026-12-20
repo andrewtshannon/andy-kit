@@ -1,6 +1,27 @@
 {
  "sql": [
   [
+   "WITH m AS \\(SELECT t.firm_id",
+   [
+    {
+     "fid": "f9",
+     "fn": "Granite Test FO",
+     "stage": "NR (B - Followup later)",
+     "at": "2026-12-09T10:00:00Z",
+     "pn": "Erik Test",
+     "title": "Erik coffee"
+    },
+    {
+     "fid": "f8",
+     "fn": "Second Test FO",
+     "stage": "LI - Invited",
+     "at": "2026-12-05",
+     "pn": null,
+     "title": "Call"
+    }
+   ]
+  ],
+  [
    "FROM contact_sugg s JOIN contact_sugg_msgs",
    [
     {

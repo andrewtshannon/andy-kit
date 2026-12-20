@@ -14,6 +14,7 @@ Blocks, by marker:
   HOME        <!--HOME:v1 start--> ... <!--HOME:end-->      master: home-button.html
   COMPOSE     /*COMPOSE:v1 start ... /*COMPOSE:end*/      master: compose.js (pages that send email: Outreach, People)
   DB          /*DB:v1 start ... /*DB:end*/                master: db.js (every page that reads or writes D1 podvc)
+  GAPI        /*GAPI:v1 start ... /*GAPI:end*/            master: gapi.js (every page that calls Gmail, Calendar, Docs or another connector tool)
 Also:
     python3 sync.py --lint PAGE.html ...            # flags raw px sizes and hex colours outside the kit blocks
 New page: copy new-page.html, run sync on it, then follow README "New page checklist".
@@ -25,7 +26,8 @@ BLOCKS = [("KIT:v4", r"/\*KIT:v4 start.*?/\*KIT:end\*/", "kit.css"),
           ("KIT-HEAD", r"/\*KIT-HEAD:v2 start.*?/\*KIT-HEAD:end\*/", "kit-head.js"),
           ("HOME", r"(?<=<!--HOME:v1 start-->).*?(?=<!--HOME:end-->)", "home-button.html"),
           ("COMPOSE", r"/\*COMPOSE:v1 start.*?/\*COMPOSE:end\*/", "compose.js"),
-          ("DB", r"/\*DB:v1 start.*?/\*DB:end\*/", "db.js")]
+          ("DB", r"/\*DB:v1 start.*?/\*DB:end\*/", "db.js"),
+          ("GAPI", r"/\*GAPI:v1 start.*?/\*GAPI:end\*/", "gapi.js")]
 
 def master(fname):
     return (HERE / fname).read_text().strip()

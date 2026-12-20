@@ -10,6 +10,7 @@ The one master copy of the shared code on Andy Shannon's Claude tool pages (Outr
 | home-button.html | HOME:v1 (the Home button in claude.ai's top strip; also hides the platform Comment button, Andy 18 Dec 2026: unused, cluttered the row) |
 | compose.js | COMPOSE:v1 (email compose: draft box, Write/Rewrite with Claude, Gmail send and draft, last-look checks, draft_pairs learning loop; Outreach and People, Andy 19 Dec 2026) |
 | db.js | DB:v1 (the one D1 podvc helper: kitDB.q reads, kitDB.batch one-call saves in one transaction, GUARD clash check, changes rows, time limits; Andy 20 Dec 2026) |
+| gapi.js | GAPI:v1 (the one way pages call Gmail, Calendar, Docs and other connector tools: kitG.call, time limits on reads, none on writes; Andy 20 Dec 2026) |
 | new-page.html | starter for every new tool page (all blocks as empty markers) |
 
 Why copies: the Claude page viewer only lets pages load shared code from npm packages on jsDelivr, not from GitHub (tested 18 Dec 2026), so each page carries a copy of each block it uses.

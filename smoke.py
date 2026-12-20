@@ -79,10 +79,10 @@ async def main(a):
         dup = await pg.evaluate("(()=>{const c={};document.querySelectorAll('[id]').forEach(e=>c[e.id]=(c[e.id]||0)+1);return Object.keys(c).filter(k=>c[k]>1)})()")
         if dup: errs.append("same id used more than once: " + ", ".join(dup[:10]))
         if a.shot: await pg.screenshot(path=a.shot, full_page=False)
-        n = len(await pg.evaluate("window.__sql"))
+        n = len(await pg.evaluate("window.__sql")); nc = len(await pg.evaluate("window.__calls"))
         await b.close(); srv.shutdown()
     errs = [e for e in errs if "Failed to load resource" not in e]   # stubbed pages can't reach the network; that is expected
-    print(f"{a.page}: {n} database statements sent, {len(errs)} problem(s)")
+    print(f"{a.page}: {n} database statements sent, {nc} other tool calls, {len(errs)} problem(s)")
     for e in errs[:30]: print("  " + e)
     print("RESULT: " + ("PASS" if not errs else "FAIL"))
     return 1 if errs else 0

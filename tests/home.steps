@@ -19,3 +19,6 @@ click:[data-sg="sam@newfund.vc"] [data-sga=no]
 wait:800
 sql:INSERT OR IGNORE INTO contact_blocks
 eval:!document.body.innerText.includes('Jo Shannon')
+# 3 rows per list (Andy 20 Dec 2026), Show more for the rest
+eval:document.querySelectorAll('#cn [data-cn]').length===3
+see:Show 1 more

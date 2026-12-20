@@ -75,6 +75,9 @@ async def main(a):
                 errs.append(f"step {st}: {str(e).splitlines()[0]}")
             await pg.wait_for_timeout(300)
         await pg.wait_for_timeout(800)
+        # Same id twice = two copies of one control (eg a header built on every render, Sweeps 20 Dec 2026), and the page's own lookups hit the wrong one
+        dup = await pg.evaluate("(()=>{const c={};document.querySelectorAll('[id]').forEach(e=>c[e.id]=(c[e.id]||0)+1);return Object.keys(c).filter(k=>c[k]>1)})()")
+        if dup: errs.append("same id used more than once: " + ", ".join(dup[:10]))
         if a.shot: await pg.screenshot(path=a.shot, full_page=False)
         n = len(await pg.evaluate("window.__sql"))
         await b.close(); srv.shutdown()

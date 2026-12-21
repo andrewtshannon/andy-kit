@@ -1,0 +1,14 @@
+# Sequences (21 Dec 2026, CRM code check): Pause, Resume and Remove only save if the enrolment still has the status the page showed (guarded UPDATE + GUARD), so a stale page can't restart a playbook for someone who replied meanwhile
+wait:800
+eval:(view="pl:pl1",plSub="people",render(),true)
+wait:300
+see:Zz Test Person
+click:[data-pla="pause"][data-e="en1"]
+wait:500
+sql:UPDATE enrolments SET status='paused'.*WHERE id=\? AND status='active'
+sql:changes\(\)=0
+eval:(view="pl:pl1",plSub="people",render(),true)
+wait:300
+click:[data-pla="resume"][data-e="en2"]
+wait:500
+sql:UPDATE enrolments SET status='active',stop_why=NULL.*AND status=\? .*"paused"

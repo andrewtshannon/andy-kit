@@ -9,5 +9,5 @@ key:Escape
 wait:300
 eval:document.querySelectorAll('#seqtable tbody tr').length>0
 click:#setb
-see:Emails send hourly from the Playbook sender
+see:Emails send every minute from the podvc.com server
 eval:getComputedStyle(document.getElementById('setm')).position==='absolute'

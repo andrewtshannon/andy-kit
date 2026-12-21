@@ -60,12 +60,12 @@ window.kitCompose=(function(){
  async function checks(body,o){return mech(body,o.name).concat(await lastLook(body,o))}
  /* ---- Bounce gate (Andy 20 Dec 2026: "not send emails to them in the future"). identities.bounced_at in D1 podvc is the one record of a dead address; every send through this kit is refused for one. A database that doesn't answer doesn't block (fails open). ---- */
  async function bounced(addrs){const a=[...new Set((addrs||[]).map(x=>String(x||'').trim().toLowerCase()).filter(x=>/@/.test(x)))];if(!a.length||!X.d1)return [];
-  try{const rs=await db(`SELECT value v,substr(bounced_at,1,10) d FROM identities WHERE kind='email' AND bounced_at IS NOT NULL AND lower(value) IN (${a.map(()=>'?').join(',')})`,a);return (rs||[]).map(r=>r.v+' (bounced '+r.d+')')}catch(e){return []}}
+  try{const rs=await db(`SELECT value v,substr(bounced_at,1,10) d FROM identities WHERE kind='email' AND bounced_at IS NOT NULL AND value IN (${a.map(()=>'?').join(',')})`,a);return (rs||[]).map(r=>r.v+' (bounced '+r.d+')')}catch(e){return []}}
  /* ---- Gmail ---- */
  async function gmail(action,input){const mcp=X.mcp();if(!mcp)throw new Error("Gmail isn't connected on this page");
   if(action==="send"){const b=await bounced([...(input&&input.to||[]),...(input&&input.cc||[])]);if(b.length)throw new Error("Not sent: "+b.join(', ')+" bounced before. Find a new address first");}
   if(action==="send"&&await outboxOn())return outbox(input);
-  const r=await mcp.callTool("Gmail",action==="send"?"send_message":"create_draft",input);let p=r&&r.payload;if(!p&&r&&r.content)p=(r.content.find(x=>x.type==="text")||{}).text;if(typeof p==="string"){try{p=JSON.parse(p)}catch(e){p={}}}return p||{}}
+  const tl=action==="send"?"send_message":"create_draft",r=window.kitG?await kitG.call("Gmail",tl,input):await mcp.callTool("Gmail",tl,input);let p=r&&r.payload;if(!p&&r&&r.content)p=(r.content.find(x=>x.type==="text")||{}).text;if(typeof p==="string"){try{p=JSON.parse(p)}catch(e){p={}}}return p||{}}
  /* ---- Outbox: the client lives in the DB:v1 block (kitDB.outbox), the one copy shared with the Inbox page; this page needs DB:v1 for it. ---- */
  async function outboxOn(){return !!(window.kitDB&&kitDB.outbox&&await kitDB.outbox.on())}
  function outbox(input){return kitDB.outbox.send(Object.assign({src:X.src||'page'},input))}

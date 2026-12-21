@@ -1,0 +1,6 @@
+# Outbox resend (21 Dec 2026, CRM code check): the same email again over 10 minutes after it was sent gets a new dedupe key (a real second send), so the page never reports 'sent' for an email that didn't go out
+wait:1500
+eval:(kitCompose.gmail('send',{to:['a@b.com'],subject:'Hi',body:'Hello there'}).then(r=>{window.__ob=r}),true)
+wait:1500
+sql:SELECT state,\(strftime.*FROM outbox WHERE dedupe
+eval:(()=>{const i=window.__sql.filter(x=>/INSERT OR IGNORE INTO outbox/.test(x));const s=window.__sql.filter(x=>/age FROM outbox WHERE dedupe/.test(x));if(!i.length||!s.length)return false;const k1=JSON.parse(s[0].slice(s[0].indexOf(' ['))) [0],k2=JSON.parse(i[0].slice(i[0].lastIndexOf(' ['))) [0];return k1!==k2})()

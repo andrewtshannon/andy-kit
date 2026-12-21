@@ -1,0 +1,3 @@
+# Settings > Duplicate check line (Worker podvc-dupes heartbeat page_prefs 'dupes-run'; 21 Dec 2026). Catches a broken line, eg an escape helper out of scope
+wait:5000
+eval:/Last run .* 1 new card$/.test((document.getElementById('dupw')||{}).innerText||'')

@@ -1,0 +1,10 @@
+# Review card from the weekly duplicate finder (podvc-dupes, 21 Dec 2026): op merge_person runs the same guarded batch as a contact's Move info
+click:[data-v="review"]
+wait:400
+see:Same person as Alex Example
+click:[data-rvdo]
+wait:600
+sql:UPDATE people SET merged_into=
+sql:UPDATE OR IGNORE touch_people SET person_id
+sql:UPDATE review_items SET status=
+eval:!document.querySelector('[data-v="review"]')&&!/Not saved|Not moved/.test(document.body.innerText)

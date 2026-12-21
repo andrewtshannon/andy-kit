@@ -8,3 +8,5 @@ wait:1500
 eval:window.__ob&&window.__ob.id==='g1'&&window.__ob.threadId==='t1'
 sql:INSERT OR IGNORE INTO outbox
 eval:!(window.__calls||[]).includes('Gmail/send_message')
+# Push (21 Dec 2026): the Inbox send also puts its row on the outbox-now queue
+eval:(window.__queue||[]).length===1&&kitDB.outbox.pushed===true

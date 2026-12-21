@@ -25,6 +25,7 @@ STUB = r"""
   async server(name){return new Proxy({},{get:(_,tool)=>async input=>(await mcp.callTool(name,tool,input)).payload})},
   async listTools(){return []},
   async callTool(server,tool,input){window.__calls.push(server+'/'+tool);
+   if(server==='Cloudflare'&&tool==='execute'&&/\/queues\//.test(String(input.code))){(window.__queue=window.__queue||[]).push(String(input.code));return {payload:7}}
    if(server==='Cloudflare'&&tool==='execute'){const m=String(input.code).match(/body:\s*(\{[\s\S]*\})\s*\}\);\s*return/);if(!m)return {payload:[]};let b;try{b=JSON.parse(m[1])}catch(e){return {payload:[]}}return {payload:run(b)}}
    const k=server+'/'+tool;return {payload:(DATA.calls||{})[k]||{}}}};
  const docs=n=>Object.entries((DATA.db||{})[n]||{}).map(([id,o])=>({id,data:()=>o,exists:true}));

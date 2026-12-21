@@ -8,13 +8,13 @@ Use: kitDB.setup({mcp:()=>mcp}) once (a getter, since the connector loads later)
  kitDB.withT(promise,ms) rejects with e.timeout after ms. kitDB.stats = the last 200 calls {k,n,ms,ok,at}; kitDB.onStat(fn) hears each one.
  kitDB.pref: the page_prefs table (one JSON value per key; view settings, sync progress, hand-offs between pages), the one copy of its SQL (Andy 20 Dec 2026: eight copies on three pages). get(k) -> value or null; read(k) -> {v,age} (age in seconds by the database's clock, so a fast device clock can't make it look old) or null; set(k,v) saves; st(k,v) is the same save as a batch statement; del(k).
   Hand-off between pages: send(k,o) saves o with at=now; take(k,since,win) returns it once, only to a page loaded after the send (since = that page's load time, win = how old it may be, default 30s), and clears it.
- kitDB.outbox: the one copy of the outbox client (Andy 20-21 Dec 2026: every email a page sends goes through the podvc.com Worker, which threads replies for the recipient and shares the playbook sender's spacing, checks and kill switch; spec PodVC doc claude/playbook-sender.md). on() -> true when page_prefs 'outbox' is {on:true}. send({to:[],cc:[],subject,body,replyThreadId,src}) writes one row (dedupe = hash of to, cc, subject, body and thread, so a second click or retry never makes a second email; a held row re-queues; the same email again over 10 minutes after it was sent is a new send) and waits for the Worker: 'sent' returns {id,threadId,viewUrl} like Gmail; 'held' or 'failed' throws the reason; still queued after 8 minutes throws with e.queued=1 (it still goes out; don't send again). body is plain text, [words](https://..) for links.
+ kitDB.outbox: the one copy of the outbox client (Andy 20-21 Dec 2026: every email a page sends goes through the podvc.com Worker, which threads replies for the recipient and shares the playbook sender's spacing, checks and kill switch; spec PodVC doc claude/playbook-sender.md). on() -> true when page_prefs 'outbox' is {on:true}. send({to:[],cc:[],subject,body,replyThreadId,src}) writes one row (dedupe = hash of to, cc, subject, body and thread, so a second click or retry never makes a second email; a held row re-queues; the same email again over 10 minutes after it was sent is a new send; then pushed to the Worker's queue so it sends in seconds, the 1-minute run as backstop) and waits for the Worker: 'sent' returns {id,threadId,viewUrl} like Gmail; 'held' or 'failed' throws the reason; still queued after 8 minutes throws with e.queued=1 (it still goes out; don't send again). body is plain text, [words](https://..) for links.
  kitDB.errText(e,what) -> the one wording for a failed save, shown to Andy as is (Andy 21 Dec 2026: Firms, Home and Outreach each worded it their own way): a GUARD conflict -> "Changed elsewhere: reload to see it"; no answer in time -> "No answer in time: reload to check before trying again"; else "Couldn't save: <reason>". what (optional) replaces "save", eg "undo".
  kitDB.checks({force}) -> Map of D1 person_checks rows (every column) by lowercase key, kept 2 minutes (Outreach send gate, Sweeps; one query, one copy).
  No setup needed: with no kitDB.setup and no page global mcp, the block asks claude.use("mcp") itself (once, 6s limit).
  Params: null and undefined stay NULL; everything else is sent as text (as the Cloudflare API expects).*/
 (function(){
- const CFA="b33a83bc90e96f89cacaf79cd5031edd",CFD="57c46aad-85e3-4a5f-8096-d7c83566f6e5",PATH="/accounts/"+CFA+"/d1/database/"+CFD+"/query";
+ const CFA="b33a83bc90e96f89cacaf79cd5031edd",CFD="57c46aad-85e3-4a5f-8096-d7c83566f6e5",PATH="/accounts/"+CFA+"/d1/database/"+CFD+"/query",QPATH="/accounts/"+CFA+"/queues/182e7f88c32d419c9d06f41e56f883f2/messages";
  let X={};const stats=[],subs=[];
  const withT=(p,ms)=>{let t;return Promise.race([p,new Promise((_,j)=>{t=setTimeout(()=>j(Object.assign(new Error("no answer from the database in "+Math.round(ms/1000)+"s"),{timeout:1})),ms)})]).finally(()=>clearTimeout(t))};
  const stat=(k,n,ms,ok)=>{stats.push({k,n,ms:Math.round(ms),ok,at:Date.now()});if(stats.length>200)stats.shift();subs.forEach(f=>{try{f(stats)}catch(e){}})};
@@ -66,11 +66,18 @@ Use: kitDB.setup({mcp:()=>mcp}) once (a getter, since the connector loads later)
    if(pr&&pr.state==='sent'&&+pr.age>600)dd=await sha(dd+'\n'+Date.now());
    await kitDB.batch([["INSERT OR IGNORE INTO outbox (dedupe, src, to_email, cc, subject, body, reply_thread_id, state, created_by, created_at) VALUES (?,?,?,?,?,?,?,'queued','page',datetime('now'))",[dd,input.src||'page',to,cc,input.subject||'',input.body||'',th||null]],
     ["UPDATE outbox SET state='queued', why=NULL WHERE dedupe=? AND state='held'",[dd]]],"outbox");
+   /* Push (Andy 21 Dec 2026: sends in seconds, not on the next minute): one connector call reads the row's id and puts {outbox_id} on the Cloudflare Queue "outbox-now"; the podvc.com Worker sends it at once. A failed push is only logged: the row stays queued and the Worker's 1-minute run sends it */
+   let pushed=false;
+   try{const m=(X.mcp&&X.mcp())||pageMcp()||await own();
+    const code="async () => { const r = await cloudflare.request({method:\"POST\", path:\""+PATH+"\", body:"+JSON.stringify({sql:"SELECT id FROM outbox WHERE dedupe=? AND state='queued'",params:[dd]})+"}); const id = r.result[0].results[0] && r.result[0].results[0].id; if (!id) return 0; await cloudflare.request({method:\"POST\", path:\""+QPATH+"\", body:{body:{outbox_id:id}}}); return id; }";
+    const t1=performance.now(),r=await withT(m.callTool("Cloudflare","execute",{account_id:CFA,code,truncate:false}),15000);stat("push",1,performance.now()-t1,1);pushed=!!+parse(r)}
+   catch(e){console.warn("Outbox push failed, the 1-minute run will send it:",e&&e.message)}
+   kitDB.outbox.pushed=pushed;
    const t0=Date.now();
    while(Date.now()-t0<8*60e3){const r=(await kitDB.q("SELECT state,why,gmail_id,thread_id FROM outbox WHERE dedupe=?",[dd]))[0];
     if(r&&r.state==='sent')return {id:r.gmail_id,threadId:r.thread_id,viewUrl:r.thread_id?"https://mail.google.com/mail/?authuser=andrewtshannon@gmail.com#all/"+r.thread_id:""};
     if(r&&(r.state==='held'||r.state==='failed'))throw new Error((r.state==='held'?'Held by the sender: ':'Send failed: ')+(r.why||r.state));
-    await new Promise(z=>setTimeout(z,5000))}
+    await new Promise(z=>setTimeout(z,1500))}
    throw Object.assign(new Error("Queued in the outbox, not sent yet: it goes out on its own within a few minutes, so don't send again"),{queued:1})}
  };
 })();

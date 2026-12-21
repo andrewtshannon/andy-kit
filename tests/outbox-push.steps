@@ -1,0 +1,7 @@
+# Outbox push (21 Dec 2026): after writing the row, kitDB.outbox.send puts {outbox_id} on the outbox-now queue in one connector call (reads the queued row's id, then the queue POST), so the Worker sends it in seconds; polling every 1.5s
+wait:1500
+eval:(kitCompose.gmail('send',{to:['a@b.com'],subject:'Hi',body:'Hello there'}).then(r=>{window.__ob=r}),true)
+wait:2500
+eval:window.__ob&&window.__ob.id==='g1'
+eval:(window.__queue||[]).length===1&&/outbox-now|182e7f88c32d419c9d06f41e56f883f2/.test(window.__queue[0])&&/state='queued'/.test(window.__queue[0])
+eval:kitDB.outbox.pushed===true

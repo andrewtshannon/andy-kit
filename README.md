@@ -10,8 +10,8 @@ The one master copy of the shared code on Andy Shannon's Claude tool pages (Outr
 | home-button.html | HOME:v1 (the Home button in claude.ai's top strip; also hides the platform Comment button, Andy 18 Dec 2026: unused, cluttered the row) |
 | compose.js | COMPOSE:v1 (email compose: draft box, Write/Rewrite with Claude, Gmail send and draft, last-look checks, draft_pairs learning loop; Outreach and People, Andy 19 Dec 2026) |
 | db.js | DB:v1 (the one D1 podvc helper: kitDB.q reads, kitDB.batch one-call saves in one transaction, GUARD clash check, changes rows, time limits; kitDB.pref for page_prefs settings and hand-offs between pages, eg the F link open_firm; Andy 20 Dec 2026) |
-| gapi.js | GAPI:v1 (the one way pages call Gmail, Calendar, Docs and other connector tools: kitG.call, time limits on reads, none on writes; kitG.doc reads a Google Doc as text with a cache; Andy 20 Dec 2026) |
-| kit-util.js | KIT-UTIL:v1 (kitEsc escape and kitUrl link check; every page, right after the HOME block; Andy 20 Dec 2026: five pages kept their own escape) |
+| gapi.js | GAPI:v1 (the one way pages call Gmail, Calendar, Docs and other connector tools: kitG.call, time limits on reads, none on writes; kitG.doc reads a Google Doc as text with a cache; kitG.who / kitG.learn give one sender name for a Gmail address on every page; Andy 20 Dec 2026) |
+| kit-util.js | KIT-UTIL:v1 (kitEsc escape and kitUrl link check; dates in one style: kitDate "20 Dec", kitTime "10:44", kitWhen, kitAgo "3d ago" (Andy 21 Dec 2026); every page, right after the HOME block) |
 | rtsync.js | RTSYNC:v1 (Gmail sync status: Settings line and red stale pill; `kitRT.start({host})`; Firms, Outreach) |
 | col-resize.js | COL-RESIZE:v1 (column resize for plain tables on pages without KIT-TABLE; Inbox, Sequences) |
 

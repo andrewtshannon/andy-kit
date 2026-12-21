@@ -70,7 +70,10 @@ LINT = [("raw px size or space", r"(?:font-size|gap|padding(?:-[a-z]+)?|margin(?
         ("own page_prefs SQL (use kitDB.pref)", r"\bpage_prefs\b"),
         ("own escape function (use kitEsc, KIT-UTIL)", r"\b(?:const|let|var)\s+(?:E|esc|escH|escapeHtml)\s*=\s*(?:function\s*)?\(?\s*s\s*\)?\s*(?:=>)?\s*\{?\s*(?:return\s+)?String\("),
         ("own Gmail sync pill (use RTSYNC, kitRT.start)", r"rtpill"),
-        ("own column resize (use COL-RESIZE)", r"\bcr-h\b")]
+        ("own column resize (use COL-RESIZE)", r"\bcr-h\b"),
+        ("browser-locale date or time (use kitDate, kitTime, kitWhen or kitAgo, KIT-UTIL)", r"toLocale(?:Date|Time)String\(\s*\[\]|toLocaleString\(\s*\[\]\s*,\s*\{[^}]*(?:day|hour|month)"),
+        ("own 'x ago' helper (use kitAgo, KIT-UTIL)", r"\b(?:const|let|var)\s+ago\s*=\s*(?!kit)[^\s]|\bfunction\s+ago\s*\("),
+        ("own Gmail sender-name code (use kitG.who / kitG.learn, GAPI)", r"addressDisplayNames")]
 SKIP = [r"var\(--[\w-]+,[^()]*(?:\([^()]*\))?[^()]*\)", r"env\([^)]*\)", r"<style>:root\{color-scheme.*?</style>"]
 
 def lint(paths):

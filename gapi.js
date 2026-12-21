@@ -4,9 +4,12 @@ Use: kitG.call(server,tool,args[,opts]) -> the same answer mcp.callTool gives. I
  Writes (send, create, delete, label, trash and the rest) have no time limit, so a slow send is never reported as failed and sent again.
  Errors keep their own message. kitG.stats = the last 200 calls {s,t,ms,ok,at}.
  kitG.doc(id,{ms,min,ttl}) -> a Google Doc as plain text (Markdown links, "## " headings, table rows as "a | b"), the one Doc reader for every page (Messaging Templates, Writing Guide, Comms Guide; Andy 20 Dec 2026: four copies drifted). Kept in memory for ttl (default 10 min), one read at a time per Doc, and after a failure it waits 60s before asking Google again (that wait throws at once). Throws "doc looked empty" when the text is shorter than min. ms = time limit (default 30s).
- kitG.docText(doc) turns a read_doc answer into that text.*/
+ kitG.docText(doc) turns a read_doc answer into that text.
+ Sender names, one way on every page (Andy 21 Dec 2026: Inbox, Firms and Home each guessed names their own way, so one page showed "(unknown)" where another showed the name). kitG.who(message,email,{guess}) -> "Andy" for Andy's own addresses (kitG.ME); else the display name Gmail gave for that address ("Last, First" turned round, a name that is an email ignored); else one learned from an earlier message (kitG.learn(messages) remembers every display name in them, kitG.names holds them by lowercase email); else, unless guess:false, a name from the address ("john.smith@x" -> "John Smith"). Returns "" when nothing fits.*/
 (function(){
- let X={};const stats=[],docs={};
+ let X={};const stats=[],docs={},names={};
+ const ME=["andrewtshannon@gmail.com","atshannon1@gmail.com","andy@podvc.com"];
+ const turn=n=>{n=String(n||"").trim();let m=n.match(/^(.+?),\s*(.+?)\s*\((.+)\)$/);if(m)return (m[3]+" "+m[1]).trim();m=n.match(/^([^,@]+),\s*([^,@]+)$/);return m?(m[2]+" "+m[1]).trim():n};
  const READ=/^(search_|get_|list_|read_)/;
  const pageMcp=()=>{try{return typeof mcp!=="undefined"?mcp:null}catch(e){return null}};
  const withT=(p,ms,s)=>{let t;return Promise.race([p,new Promise((_,j)=>{t=setTimeout(()=>j(Object.assign(new Error("no answer from "+s+" in "+Math.round(ms/1000)+"s"),{timeout:1})),ms)})]).finally(()=>clearTimeout(t))};
@@ -46,7 +49,19 @@ Use: kitG.call(server,tool,args[,opts]) -> the same answer mcp.callTool gives. I
    })();
    return c.busy;
   },
-  stats
+  stats,
+  ME,names,
+  learn(ms){(ms||[]).forEach(m=>((m&&m.addressDisplayNames)||[]).forEach(d=>{const n=String(d.displayName||"").trim();if(n&&!n.includes("@")&&d.emailAddress)names[d.emailAddress.toLowerCase()]=n}))},
+  who(m,email,o){
+   const e=String(email||"").trim(),l=e.toLowerCase();if(!e)return "";
+   if(ME.includes(l))return "Andy";
+   const d=((m&&m.addressDisplayNames)||[]).find(x=>String(x.emailAddress||"").toLowerCase()===l),n=d&&String(d.displayName||"").trim();
+   if(n&&!n.includes("@"))return turn(n);
+   if(names[l])return turn(names[l]);
+   if(o&&o.guess===false)return "";
+   const w=l.split("@")[0].replace(/[0-9]+/g,"").split(/[._-]+/).filter(Boolean);
+   return w.map(x=>x[0].toUpperCase()+x.slice(1)).join(" ");
+  }
  };
 })();
 /*GAPI:end*/

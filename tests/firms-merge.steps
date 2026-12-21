@@ -10,6 +10,7 @@ type:[data-mgq]:Sam
 click:[data-mgpick="p_TEST2"]
 wait:500
 see:Moves: 1 email/LinkedIn
+see:No blank fields to fill
 click:[data-mggo]
 wait:600
 sql:UPDATE people SET merged_into=

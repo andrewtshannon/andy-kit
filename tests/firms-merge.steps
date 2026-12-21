@@ -29,3 +29,4 @@ sql:UPDATE firms SET domain=COALESCE
 sql:UPDATE review_items SET to_firm_id
 sql:UPDATE outreach_cards SET data=json_set
 see:Sample Pension info moved to Test Capital
+sql:decided_by='merge'

@@ -15,6 +15,19 @@
      "suggestion": "Move info to Alex Example",
      "action": "{\"op\": \"merge_person\", \"from\": \"p_TEST3\", \"to\": \"p_TEST1\"}",
      "call": "Same person as Alex Example > Move info to Alex Example"
+    },
+    {
+     "id": "rv_dupp_p_TEST2_p_TEST3",
+     "kind": "dup_person",
+     "title": "Alex E: looks like the same person as Sam Sample",
+     "conf": "M",
+     "person_id": "p_TEST3",
+     "firm_id": "f_TEST1",
+     "to_firm_id": "f_TEST2",
+     "evidence": "[{\"t\": \"Same name at the same firm\"}]",
+     "suggestion": "Move info to Sam Sample",
+     "action": "{\"op\": \"merge_person\", \"from\": \"p_TEST3\", \"to\": \"p_TEST2\"}",
+     "call": "Same person as Sam Sample (Sample Pension) > Move info to Sam Sample"
     }
    ]
   ],

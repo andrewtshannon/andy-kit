@@ -2,9 +2,11 @@
 click:[data-v="review"]
 wait:400
 see:Same person as Alex Example
+eval:!/Alex Example · Test Capital/.test(document.body.innerText)
 click:[data-rvdo]
 wait:600
 sql:UPDATE people SET merged_into=
 sql:UPDATE OR IGNORE touch_people SET person_id
 sql:UPDATE review_items SET status=
+sql:decided_by='merge'
 eval:!document.querySelector('[data-v="review"]')&&!/Not saved|Not moved/.test(document.body.innerText)

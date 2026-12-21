@@ -111,9 +111,30 @@
        "displayName": "Greg Jania",
        "emailAddress": "greg.jania@apg-am.com"
       }
-     ]
+     ],
+     "attachments": [
+      {
+       "filename": "notes.txt",
+       "mimeType": "text/plain",
+       "id": "a1",
+       "partId": "1"
+      },
+      {
+       "filename": "image001.png",
+       "mimeType": "image/png",
+       "id": "a2",
+       "partId": "2"
+      }
+     ],
+     "htmlBody": "<p>Thanks</p><img src=\"cid:image001.png@01DB\">"
     }
    ]
+  },
+  "Gmail/download_gmail_attachment": {
+   "filename": "notes.txt",
+   "mimeType": "text/plain",
+   "size": 11,
+   "content": "SGVsbG8gQW5keQo="
   }
  },
  "sql": [

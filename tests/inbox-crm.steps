@@ -4,7 +4,7 @@ eval:(openThread(1),true)
 wait:1200
 eval:/APG Asset Management/.test(document.getElementById('crmfirm').textContent)
 eval:document.querySelector('#li a.lib').href==='https://www.linkedin.com/in/greg-jania-b40b154/'
-eval:/NR · A · last/.test(document.getElementById('li').innerText)
+eval:/NR · A/.test(document.getElementById('li').innerText)&&!/last /.test(document.getElementById('li').innerText)
 sql:contact_li[\s\S]*greg\.jania@apg-am\.com
 click:#crmfirm
 wait:600
@@ -22,3 +22,17 @@ sql:INSERT INTO firms .*Newco-zz.*newco-zz\.com
 sql:INSERT INTO people
 sql:INSERT INTO identities .*pat@newco-zz\.com
 sql:UPDATE contact_sugg
+# Attachments (21 Dec 2026): one chip per file (inline signature image hidden), click opens the viewer with the file, Esc closes
+eval:(openThread(1),true)
+wait:1200
+eval:document.querySelectorAll('#att .att-chip').length===1&&/notes\.txt/.test(document.getElementById('att').innerText)
+click:#att .att-chip
+wait:800
+eval:!document.getElementById('attv').classList.contains('hide')&&/Hello Andy/.test(document.getElementById('attvb').innerText)
+eval:window.__calls.includes('Gmail/download_gmail_attachment')
+key:Escape
+wait:200
+eval:document.getElementById('attv').classList.contains('hide')
+# Bare addresses in an email are links (21 Dec 2026), Google redirect stripped
+eval:/<a href="https:\/\/claude\.ai\/code\/s1"[^>]*>https:\/\/claude\.ai\/code\/s1<\/a>\./.test(rich("chat: https://www.google.com/url?q=https://claude.ai/code/s1&sa=E."))
+eval:rich("see [deck](https://podvc.com/d)").split("<a ").length===2

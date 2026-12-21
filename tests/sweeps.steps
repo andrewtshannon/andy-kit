@@ -1,0 +1,19 @@
+# Sweeps person view (21 Dec 2026): All first, shared chips with counts, no count line, Title and Firm columns, legend below the table
+wait:500
+click:text=Daniel Booth
+wait:700
+eval:document.querySelector('.chips .chip').textContent==='All - 720'
+eval:document.querySelector('.chip[data-f=fit]').getAttribute('aria-pressed')==='true'
+eval:getComputedStyle(document.getElementById('khn')).display==='none'
+eval:/Name\W*Title\W*Firm/.test([...document.querySelectorAll('#tb th')].map(x=>x.innerText.trim()).join(' '))
+eval:!!(document.querySelector('.legend').compareDocumentPosition(document.getElementById('tb'))&2)
+click:.chip[data-f=all]
+wait:900
+eval:document.querySelectorAll('#tb tbody tr').length===720
+click:#qb
+type:#q:calpers
+wait:500
+eval:getComputedStyle(document.getElementById('khn')).display!=='none'
+click:[data-back]
+wait:300
+eval:/sweeps/.test(document.getElementById('khn').textContent)&&getComputedStyle(document.getElementById('khn')).display!=='none'

@@ -1,0 +1,15 @@
+{
+ "sql": [
+  [
+   "FROM person_checks",
+   [
+    {
+     "key": "li:rob-lamb",
+     "result": "pass",
+     "checked_at": "2026-12-15T10:00:00Z",
+     "note": "ok"
+    }
+   ]
+  ]
+ ]
+}

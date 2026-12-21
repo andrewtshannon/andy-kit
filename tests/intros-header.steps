@@ -1,0 +1,24 @@
+# Intros header (21 Dec 2026): one row, All first and default, chips carry the counts, one card at a time in every chip, a name click opens that card
+wait:600
+eval:document.querySelector('#chips .chip').dataset.f==='all'&&document.querySelector('#chips .chip').getAttribute('aria-pressed')==='true'
+eval:!!document.querySelector('#bar #chips')&&document.querySelectorAll('.chip[data-f]').length===6
+eval:document.querySelector('.chip[data-f=all]').textContent==='All - 15'
+eval:getComputedStyle(document.getElementById('khn')).display==='none'
+eval:document.querySelectorAll('#tbl tbody tr').length===15
+click:text=Ben Li
+wait:300
+eval:document.querySelectorAll('#out article').length===1&&/Ben Li/.test(document.querySelector('#out article').textContent)
+eval:document.querySelectorAll('#pg .pg').length===2
+click:#pg [data-p="1"]
+wait:200
+eval:/Carla/.test(document.querySelector('#out article').textContent)
+click:text=Table
+wait:200
+eval:document.querySelector('#pg').textContent===''
+click:.chip[data-f=review]
+wait:200
+eval:document.querySelectorAll('#tbl tbody tr').length===5
+click:#qb
+type:#q:ben li
+wait:300
+eval:document.querySelector('.chip[data-f=all]').textContent==='All - 1'

@@ -18,7 +18,7 @@ Blocks, by marker:
   GAPI        /*GAPI:v1 start ... /*GAPI:end*/            master: gapi.js (every page that calls Gmail, Calendar, Docs or another connector tool; kitG.doc reads Google Docs)
   KIT-UTIL    /*KIT-UTIL:v1 start ... /*KIT-UTIL:end*/    master: kit-util.js (every page: kitEsc, kitUrl)
   RTSYNC      /*RTSYNC:v1 start ... /*RTSYNC:end*/        master: rtsync.js (pages that show replies: Firms, Outreach)
-  COL-RESIZE  /*COL-RESIZE:v1 start ... /*COL-RESIZE:end*/ master: col-resize.js (pages with plain tables: Inbox, Sequences)
+  COL-RESIZE  /*COL-RESIZE:v1 start ... /*COL-RESIZE:end*/ master: col-resize.js (pages with plain tables: Sequences)
 Also:
     python3 sync.py --lint PAGE.html ...            # flags raw px sizes, hex colours and direct mcp.callTool outside the kit blocks
 New page: copy new-page.html, run sync on it, then follow README "New page checklist".

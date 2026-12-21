@@ -13,7 +13,7 @@ The one master copy of the shared code on Andy Shannon's Claude tool pages (Outr
 | gapi.js | GAPI:v1 (the one way pages call Gmail, Calendar, Docs and other connector tools: kitG.call, time limits on reads, none on writes; kitG.doc reads a Google Doc as text with a cache; kitG.who / kitG.learn give one sender name for a Gmail address on every page; Andy 20 Dec 2026; kitG.mail(kind,id) archive, trash and undo; sender names saved to D1 page_prefs gmail-names so every page shows the same name, kitG.namesLoad() and event kit-names; finds the connector itself, 21 Dec 2026) |
 | kit-util.js | KIT-UTIL:v1 (kitEsc escape and kitUrl link check; dates in one style: kitDate "20 Dec", kitTime "10:44", kitWhen, kitAgo "3d ago" (Andy 21 Dec 2026); every page, right after the HOME block; kitIcon(name,size) for the LinkedIn, Archive and Trash icons, KIT-TABLE uses it, 21 Dec 2026) |
 | rtsync.js | RTSYNC:v1 (Gmail sync status: Settings line and red stale pill; `kitRT.start({host})`; Firms, Outreach) |
-| col-resize.js | COL-RESIZE:v1 (column resize for plain tables on pages without KIT-TABLE; Inbox, Sequences) |
+| col-resize.js | COL-RESIZE:v1 (column resize for plain tables on pages without KIT-TABLE; Sequences. Inbox's Stats moved to KIT-TABLE 21 Dec 2026) |
 
 Drop-down menus (.kt-menu: Settings, column picker) are styled in kit.css, so a page with KIT-HEAD but no table (Sequences, Inbox) gets a real menu; the empty "Table columns" label hides itself (Andy 21 Dec 2026).
 | new-page.html | starter for every new tool page (all blocks as empty markers) |
@@ -30,7 +30,8 @@ Lint fails loud on copies: `sync.py --lint` flags a page with no KIT-UTIL block,
 New page checklist (every new tool page, before Andy sees it):
 1. Copy new-page.html, run `python3 sync.py PAGE.html` to fill every block, then build the page inside it. Never start from another page or from scratch.
 2. Page styles use KIT:v4 variables only. A value that has no variable gets one in kit.css first (then sync every page). `python3 sync.py --lint PAGE.html` must say clean.
-3. Declare the ui capability with claims "all" so the Home button shows (Home itself excepted).
+3. Declare the ui capability with claims "all" so the Home button shows. Home itself has no HOME block: it declares claims ["comment"], which takes claude.ai's Comment button off and leaves Share (21 Dec 2026).
+3b. One-row header: chips go inside the header row, All first, and may shrink and scroll sideways (min-width 0, overflow-x auto); mark every filter dropdown data-fold, and never give a header child an id rule that sets flex, because it beats the block's measuring rule and the filter gets squashed instead of folding (Intros and Firms, 21 Dec 2026).
 4. Tables use kitTable2 and the header uses kitHead (Component kit - Andy, Section 4); no other table or header code.
 4b. A page with a table and a cards view uses the KIT-VIEW block (kit-view.js): buttons `data-kv="table|cards"`, blocks that belong to some views `data-kv-in="table cards"`, one `const V=kitView(key,{views:[...],on:redraw})` with the same key as its table; V.is(name), V.set(name), V.order(list) (cards follow the table order). Default is table. Never write a page's own view variable or toggle code (Andy, 20 Dec 2026). Live: Outreach (key outreach), Intros (key intros2); Firms has no cards view.
 5. Add the page to Component kit - Andy (Sections 2 and 5), this README's page list and the sync run list.

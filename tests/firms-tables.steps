@@ -1,0 +1,8 @@
+# Firms (21 Dec 2026): stage tabs 32px at 14px; People table Name, Title, Firm
+wait:1500
+eval:(b=>b.height===32)(document.querySelector('.tabs .tab').getBoundingClientRect())&&getComputedStyle(document.querySelector('.tabs .tab')).fontSize==='14px'
+click:[data-v=people]
+wait:600
+eval:/^Name\W*Title\W*Firm/.test([...document.querySelectorAll('#tbl th')].map(x=>x.innerText.trim()).join(' '))
+# Filters fold into Settings, never squash (21 Dec 2026)
+eval:document.getElementById('tf').hasAttribute('data-fold')&&document.getElementById('tf2').hasAttribute('data-fold')

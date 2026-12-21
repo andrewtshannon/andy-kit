@@ -1,0 +1,15 @@
+# Inbox Stats (21 Dec 2026): the shared table, its Columns list in Settings only while open; message count at 14px
+wait:600
+eval:getComputedStyle(document.querySelector('.mc')).fontSize==='14px'
+click:#setb
+click:#statbtn
+wait:600
+eval:document.querySelectorAll('#stt table.kt tbody tr').length===3
+eval:/50%/.test(document.querySelector('#stt').textContent)
+eval:document.querySelectorAll('#setcols input').length>0
+click:#statbtn
+wait:200
+eval:document.querySelector('#setcols').innerHTML===''
+# rows with no Claude draft are left out; a ts saved as a number reads as its month; the update time shows
+sql:COALESCE\(claude_text,''\)<>''
+eval:/Updated \d\d:\d\d/.test(document.getElementById('fresh').textContent)

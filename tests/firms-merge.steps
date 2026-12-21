@@ -14,6 +14,7 @@ click:[data-mggo]
 wait:600
 sql:UPDATE people SET merged_into=
 sql:UPDATE OR IGNORE touch_people SET person_id
+sql:UPDATE outbox SET person_id
 see:Alex Example info moved to Sam Sample
 click:[data-fmenu]
 click:[data-mgfirm]
@@ -26,4 +27,5 @@ wait:600
 sql:UPDATE firms SET merged_into=
 sql:UPDATE firms SET domain=COALESCE
 sql:UPDATE review_items SET to_firm_id
+sql:UPDATE outreach_cards SET data=json_set
 see:Sample Pension info moved to Test Capital

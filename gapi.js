@@ -8,6 +8,8 @@ Use: kitG.call(server,tool,args[,opts]) -> the same answer mcp.callTool gives. I
  Sender names, one way on every page (Andy 21 Dec 2026: Inbox, Firms and Home each guessed names their own way, so one page showed "(unknown)" where another showed the name). kitG.who(message,email,{guess}) -> "Andy" for Andy's own addresses (kitG.ME); else the display name Gmail gave for that address ("Last, First" turned round, a name that is an email ignored); else one learned from an earlier message (kitG.learn(messages) remembers every display name in them, kitG.names holds them by lowercase email); else, unless guess:false, a name from the address ("john.smith@x" -> "John Smith"). Returns "" when nothing fits.
  Names are shared between pages (Andy 21 Dec 2026: Home showed "Sorr" where Inbox showed "Sian Orr", since Gmail search gives no display names): every name learned is saved to D1 page_prefs 'gmail-names' (3s after the last one, merged with what is there), and kitG.namesLoad() fills kitG.names from it (one read per page load, started when the block loads; await it before a first render that shows names; fires window event 'kit-names').
  kitG.mail(kind,threadId): kind "arch" (out of the Inbox), "unarch" (back to the Inbox), "del" (to Trash), "undel" (out of Trash); the one copy of these Gmail calls for Home and Inbox, so Undo always reverses exactly what was done.
+ kitG.mailDone(kind,who) -> the one "Archived: <who> / Moved to Trash: <who>" line with its Undo button (data-undo=kind) for a row just archived or trashed; kitG.UNDO_FAIL is the one wording when Undo fails.
+ kitG.watch(server,tool,args,handler,opts) -> unsubscribe: a live read that refreshes itself (the connector's watchTool); with no connector it calls handler({type:"error"}) once. kitG.invalidate(server,tool) asks that read to refresh now (Andy 21 Dec 2026: Home and Inbox called the connector's watch and refresh directly, outside this block).
  No setup needed: with no kitG.setup and no page global mcp, the block asks claude.use("mcp") itself (once, 6s limit).*/
 (function(){
  let X={};const stats=[],docs={},names={},fresh={},NK="gmail-names";let saveT=0,loadP=null;
@@ -59,6 +61,10 @@ Use: kitG.call(server,tool,args[,opts]) -> the same answer mcp.callTool gives. I
   ME,names,
   learn(ms){let nu=0;(ms||[]).forEach(m=>((m&&m.addressDisplayNames)||[]).forEach(d=>{const n=String(d.displayName||"").trim(),k=String(d.emailAddress||"").toLowerCase();if(n&&!n.includes("@")&&k&&!ME.includes(k)&&names[k]!==n){names[k]=n;fresh[k]=n;nu=1}}));if(nu){clearTimeout(saveT);saveT=setTimeout(saveNames,3000)}},
   namesLoad(){return loadP||(loadP=(async()=>{try{const v=window.kitDB&&kitDB.pref?await kitDB.pref.get(NK):null;if(v&&typeof v==="object")Object.keys(v).forEach(k=>{if(!names[k])names[k]=v[k]});window.dispatchEvent(new Event("kit-names"))}catch(e){}return names})())},
+  watch(s,t,args,h,o){const m=X.mcp?X.mcp():pageMcp();if(!m||!m.watchTool){try{h({type:"error",error:new Error(s+" isn't connected")})}catch(e){}return ()=>{}}return o?m.watchTool(s,t,args,h,o):m.watchTool(s,t,args,h)},
+  invalidate(s,t){const m=X.mcp?X.mcp():pageMcp();return m&&m.invalidate?Promise.resolve(m.invalidate(s,t)).catch(()=>{}):Promise.resolve()},
+  UNDO_FAIL:"Couldn't undo. Find it in Gmail.",
+  mailDone(k,who){const E=window.kitEsc||(x=>String(x));return '<span>'+(k==="arch"?"Archived":"Moved to Trash")+': '+E(who)+'</span><button data-undo="'+E(k)+'">Undo</button>'},
   async mail(k,id){const A={arch:["unlabel_thread",{labelIds:["INBOX"]}],unarch:["label_thread",{labelIds:["INBOX"]}],del:["trash_thread",{}],undel:["untrash_thread",{}]}[k];if(!A)throw new Error("unknown mail action "+k);return kitG.call("Gmail",A[0],Object.assign({threadId:id},A[1]))},
   who(m,email,o){
    const e=String(email||"").trim(),l=e.toLowerCase();if(!e)return "";

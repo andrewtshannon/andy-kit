@@ -25,3 +25,9 @@ see:CIO - New York
 wait:4000
 sql:FROM page_prefs WHERE key=\? \["gmail-rt"\]
 see:Gmail sync stale
+
+# Trip card info comes from D1 outreach_cards by person_id (21 Dec 2026), not people.card
+sql:FROM outreach_cards WHERE person_id IS NOT NULL
+see:Card verdict from D1
+see:Boston trip
+see:LinkedIn: Connected

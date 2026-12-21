@@ -1,6 +1,20 @@
 {
  "sql": [
   [
+   "FROM outreach_cards WHERE person_id IS NOT NULL",
+   [
+    {
+     "person_id": "p_TEST1",
+     "list_id": "boston",
+     "vd": "Card verdict from D1",
+     "nx": "Waiting for reply",
+     "lic": 1,
+     "corr": null,
+     "last": null
+    }
+   ]
+  ],
+  [
    "sqlite_master",
    [
     {

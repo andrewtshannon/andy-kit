@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Smoke test for Andy's Claude tool pages: run before every publish (code-check skill, Andy 20 Dec 2026).
+r"""Smoke test for Andy's Claude tool pages: run before every publish (code-check skill, Andy 20 Dec 2026).
 
 Loads the page file in a headless browser with the Claude runtime stubbed (connectors, page db, user),
 answers database calls from a small sample-data file, runs the given steps, and fails on any script

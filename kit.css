@@ -26,5 +26,7 @@ th{font-size:var(--min-fs);font-weight:600;text-transform:none;letter-spacing:0;
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 .wrap>p{margin:0}.card>p{margin:var(--s2) 0 0}
+/* Drop-down menu (Settings, column picker): one home for KIT-HEAD and KIT-TABLE, so a page with a header but no table gets a real menu (Andy 21 Dec 2026, Sequences and Inbox) */
+.kt-menu{position:absolute;right:0;top:calc(100% + 4px);z-index:5;min-width:200px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius-card);padding:var(--s2);display:grid;gap:var(--s1)}.kt-menu[hidden]{display:none}
 claude-header.kh-host{display:flex;align-items:center;container-type:inline-size;overflow:visible}.in-strip{flex:1;min-width:0;margin:0!important;padding:0 var(--s2) 0 0!important;border:0!important;background:none!important;position:static!important}
 /*KIT:end*/

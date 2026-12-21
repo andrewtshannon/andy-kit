@@ -1,0 +1,13 @@
+# Sequences (21 Dec 2026): KIT-HEAD header: count, search filters the sequence list, Settings holds the Playbook sender note
+wait:500
+eval:/sequences/.test(document.getElementById('khn').textContent)
+click:#qb
+type:#q:zzzz-no-match
+wait:300
+eval:document.querySelectorAll('#seqtable tbody tr').length===0
+key:Escape
+wait:300
+eval:document.querySelectorAll('#seqtable tbody tr').length>0
+click:#setb
+see:Emails send hourly from the Playbook sender
+eval:getComputedStyle(document.getElementById('setm')).position==='absolute'

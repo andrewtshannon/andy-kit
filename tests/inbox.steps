@@ -1,0 +1,13 @@
+# Inbox (21 Dec 2026): KIT-HEAD header: count of emails, search by sender or subject, Settings holds Refresh, Stats, Log and the update time
+wait:500
+eval:/5/.test(document.getElementById('khn').textContent)
+click:#qb
+type:#q:boston
+wait:300
+eval:document.querySelectorAll('#list .irow').length===1
+key:Escape
+wait:300
+eval:document.querySelectorAll('#list .irow').length===5
+click:#setb
+eval:!!document.querySelector('#setm #refresh')&&!!document.querySelector('#setm #statbtn')&&/Updated/.test(document.getElementById('fresh').textContent)
+eval:!/Table columns/.test(document.getElementById('setm').innerText)

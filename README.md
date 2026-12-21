@@ -14,6 +14,8 @@ The one master copy of the shared code on Andy Shannon's Claude tool pages (Outr
 | kit-util.js | KIT-UTIL:v1 (kitEsc escape and kitUrl link check; every page, right after the HOME block; Andy 20 Dec 2026: five pages kept their own escape) |
 | rtsync.js | RTSYNC:v1 (Gmail sync status: Settings line and red stale pill; `kitRT.start({host})`; Firms, Outreach) |
 | col-resize.js | COL-RESIZE:v1 (column resize for plain tables on pages without KIT-TABLE; Inbox, Sequences) |
+
+Drop-down menus (.kt-menu: Settings, column picker) are styled in kit.css, so a page with KIT-HEAD but no table (Sequences, Inbox) gets a real menu; the empty "Table columns" label hides itself (Andy 21 Dec 2026).
 | new-page.html | starter for every new tool page (all blocks as empty markers) |
 
 Why copies: the Claude page viewer only lets pages load shared code from npm packages on jsDelivr, not from GitHub (tested 18 Dec 2026), so each page carries a copy of each block it uses.

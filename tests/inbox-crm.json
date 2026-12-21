@@ -1,0 +1,155 @@
+{
+ "calls": {
+  "Gmail/search_threads": {
+   "threads": [
+    {
+     "id": "t0",
+     "messageCount": 1,
+     "messages": [
+      {
+       "id": "m0",
+       "from": "Sian Orr <sian@example.com>",
+       "to": "Andy Shannon <andrewtshannon@gmail.com>",
+       "subject": "Automatic reply: Linkedin chat > email",
+       "snippet": "Hello, Thanks for your email. I am no longer working at...",
+       "date": "2026-12-21T08:00:00Z",
+       "sender": "Sian Orr <sian@example.com>",
+       "toRecipients": [
+        "andrewtshannon@gmail.com"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "t1",
+     "messageCount": 2,
+     "messages": [
+      {
+       "id": "m1",
+       "from": "Greg Jania <greg@example.com>",
+       "to": "Andy Shannon <andrewtshannon@gmail.com>",
+       "subject": "Re: Linkedin chat > email",
+       "snippet": "Thanks Andy, happy to find a time in January...",
+       "date": "2026-12-20T07:00:00Z",
+       "sender": "Greg Jania <greg@example.com>",
+       "toRecipients": [
+        "andrewtshannon@gmail.com"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "t2",
+     "messageCount": 1,
+     "messages": [
+      {
+       "id": "m2",
+       "from": "Chris Walker <cw@example.com>",
+       "to": "Andy Shannon <andrewtshannon@gmail.com>",
+       "subject": "Re: Linkedin > Coffee in Boston?",
+       "snippet": "Sorry we missed each other, next trip?",
+       "date": "2026-12-21T06:00:00Z",
+       "sender": "Chris Walker <cw@example.com>",
+       "toRecipients": [
+        "andrewtshannon@gmail.com"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "t3",
+     "messageCount": 2,
+     "messages": [
+      {
+       "id": "m3",
+       "from": "Rob Mileff <rob@example.com>",
+       "to": "Andy Shannon <andrewtshannon@gmail.com>",
+       "subject": "Re: [EXTERNAL] Re: Linkedin> Coffee in DC?",
+       "snippet": "Sounds good, send a few times.",
+       "date": "2026-12-20T05:00:00Z",
+       "sender": "Rob Mileff <rob@example.com>",
+       "toRecipients": [
+        "andrewtshannon@gmail.com"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "t4",
+     "messageCount": 1,
+     "messages": [
+      {
+       "id": "m4",
+       "from": "Elizabeth Montgomery-Hargreaves <em@example.com>",
+       "to": "Andy Shannon <andrewtshannon@gmail.com>",
+       "subject": "Introduction: PodVC and the Hargreaves Family Office long subject line here",
+       "snippet": "Andy, as promised I wanted to connect you with...",
+       "date": "2026-12-21T04:00:00Z",
+       "sender": "Elizabeth Montgomery-Hargreaves <em@example.com>",
+       "toRecipients": [
+        "andrewtshannon@gmail.com"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "Gmail/get_thread": {
+   "messages": [
+    {
+     "id": "m1",
+     "sender": "Greg Jania <greg.jania@apg-am.com>",
+     "toRecipients": [
+      "andrewtshannon@gmail.com"
+     ],
+     "subject": "Re: Linkedin chat > email",
+     "snippet": "Thanks Andy",
+     "date": "2026-12-20T07:00:00Z",
+     "plaintextBody": "Thanks Andy, happy to find a time in January.\n\nGreg Jania\nHead of PE Americas\nAPG Asset Management US",
+     "addressDisplayNames": [
+      {
+       "displayName": "Greg Jania",
+       "emailAddress": "greg.jania@apg-am.com"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "sql": [
+  [
+   "contact_li[\\s\\S]*greg\\.jania@apg-am\\.com",
+   [
+    {
+     "m": 2,
+     "pid": "p_1",
+     "pn": "Greg Jania",
+     "role": "PE Co-head - NYC",
+     "fid": "f_1",
+     "fn": "APG Asset Management",
+     "stage": "NR (A - Get intro)",
+     "li": "https://www.linkedin.com/in/greg-jania-b40b154/",
+     "last": "2026-12-21T18:42:44Z",
+     "task": null,
+     "pb": null,
+     "cli": null
+    }
+   ]
+  ],
+  [
+   "contact_li[\\s\\S]*pat@newco-zz\\.com",
+   [
+    {
+     "m": null,
+     "pid": null,
+     "fid": null,
+     "cli": null
+    }
+   ]
+  ],
+  [
+   "FROM firms WHERE lower\\(name\\)",
+   []
+  ]
+ ]
+}

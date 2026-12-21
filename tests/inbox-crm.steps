@@ -1,0 +1,24 @@
+# Inbox CRM context (21 Dec 2026): beside the main person's name, firm linked to Firms, exact LinkedIn from the CRM, one status line; "Not in CRM" with Add saves person + firm in one batch
+wait:800
+eval:(openThread(1),true)
+wait:1200
+eval:/APG Asset Management/.test(document.getElementById('crmfirm').textContent)
+eval:document.querySelector('#li a.lib').href==='https://www.linkedin.com/in/greg-jania-b40b154/'
+eval:/NR · A · last/.test(document.getElementById('li').innerText)
+sql:contact_li[\s\S]*greg\.jania@apg-am\.com
+click:#crmfirm
+wait:600
+sql:page_prefs.*open_firm.*APG Asset Management
+eval:(crmLine(curT,{email:'pat@newco-zz.com',name:'Pat New'}),true)
+wait:800
+eval:/Not in CRM/.test(document.getElementById('li').innerText)&&!!document.getElementById('crmadd')
+eval:/linkedin\.com\/search/.test(document.querySelector('#li a.lib').href)
+click:#crmadd
+wait:300
+eval:document.getElementById('crm-an').value==='Pat New'&&document.getElementById('crm-af').value==='Newco-zz'
+click:#crm-as
+wait:1000
+sql:INSERT INTO firms .*Newco-zz.*newco-zz\.com
+sql:INSERT INTO people
+sql:INSERT INTO identities .*pat@newco-zz\.com
+sql:UPDATE contact_sugg

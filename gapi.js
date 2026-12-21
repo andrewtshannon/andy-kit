@@ -5,18 +5,24 @@ Use: kitG.call(server,tool,args[,opts]) -> the same answer mcp.callTool gives. I
  Errors keep their own message. kitG.stats = the last 200 calls {s,t,ms,ok,at}.
  kitG.doc(id,{ms,min,ttl}) -> a Google Doc as plain text (Markdown links, "## " headings, table rows as "a | b"), the one Doc reader for every page (Messaging Templates, Writing Guide, Comms Guide; Andy 20 Dec 2026: four copies drifted). Kept in memory for ttl (default 10 min), one read at a time per Doc, and after a failure it waits 60s before asking Google again (that wait throws at once). Throws "doc looked empty" when the text is shorter than min. ms = time limit (default 30s).
  kitG.docText(doc) turns a read_doc answer into that text.
- Sender names, one way on every page (Andy 21 Dec 2026: Inbox, Firms and Home each guessed names their own way, so one page showed "(unknown)" where another showed the name). kitG.who(message,email,{guess}) -> "Andy" for Andy's own addresses (kitG.ME); else the display name Gmail gave for that address ("Last, First" turned round, a name that is an email ignored); else one learned from an earlier message (kitG.learn(messages) remembers every display name in them, kitG.names holds them by lowercase email); else, unless guess:false, a name from the address ("john.smith@x" -> "John Smith"). Returns "" when nothing fits.*/
+ Sender names, one way on every page (Andy 21 Dec 2026: Inbox, Firms and Home each guessed names their own way, so one page showed "(unknown)" where another showed the name). kitG.who(message,email,{guess}) -> "Andy" for Andy's own addresses (kitG.ME); else the display name Gmail gave for that address ("Last, First" turned round, a name that is an email ignored); else one learned from an earlier message (kitG.learn(messages) remembers every display name in them, kitG.names holds them by lowercase email); else, unless guess:false, a name from the address ("john.smith@x" -> "John Smith"). Returns "" when nothing fits.
+ Names are shared between pages (Andy 21 Dec 2026: Home showed "Sorr" where Inbox showed "Sian Orr", since Gmail search gives no display names): every name learned is saved to D1 page_prefs 'gmail-names' (3s after the last one, merged with what is there), and kitG.namesLoad() fills kitG.names from it (one read per page load, started when the block loads; await it before a first render that shows names; fires window event 'kit-names').
+ kitG.mail(kind,threadId): kind "arch" (out of the Inbox), "unarch" (back to the Inbox), "del" (to Trash), "undel" (out of Trash); the one copy of these Gmail calls for Home and Inbox, so Undo always reverses exactly what was done.
+ No setup needed: with no kitG.setup and no page global mcp, the block asks claude.use("mcp") itself (once, 6s limit).*/
 (function(){
- let X={};const stats=[],docs={},names={};
+ let X={};const stats=[],docs={},names={},fresh={},NK="gmail-names";let saveT=0,loadP=null;
+ const saveNames=async()=>{const add=Object.assign({},fresh);if(!Object.keys(add).length||!window.kitDB||!kitDB.pref)return;try{const v=(await kitDB.pref.get(NK))||{};Object.assign(v,add);await kitDB.pref.set(NK,v);Object.keys(add).forEach(k=>{if(fresh[k]===add[k])delete fresh[k]})}catch(e){}};
  const ME=["andrewtshannon@gmail.com","atshannon1@gmail.com","andy@podvc.com"];
  const turn=n=>{n=String(n||"").trim();let m=n.match(/^(.+?),\s*(.+?)\s*\((.+)\)$/);if(m)return (m[3]+" "+m[1]).trim();m=n.match(/^([^,@]+),\s*([^,@]+)$/);return m?(m[2]+" "+m[1]).trim():n};
  const READ=/^(search_|get_|list_|read_)/;
  const pageMcp=()=>{try{return typeof mcp!=="undefined"?mcp:null}catch(e){return null}};
+ let auto=null;const own=()=>auto||(auto=(window.claude&&window.claude.use?withT(window.claude.use("mcp"),6000,"the connector"):Promise.resolve(null)).catch(()=>null));
+ const getMcp=async()=>(X.mcp?X.mcp():pageMcp())||await own();
  const withT=(p,ms,s)=>{let t;return Promise.race([p,new Promise((_,j)=>{t=setTimeout(()=>j(Object.assign(new Error("no answer from "+s+" in "+Math.round(ms/1000)+"s"),{timeout:1})),ms)})]).finally(()=>clearTimeout(t))};
  window.kitG={
   setup(o){X=Object.assign({},X,o||{})},
   async call(s,t,args,opts){
-   const m=(X.mcp?X.mcp():pageMcp());if(!m)throw new Error(s+" isn't connected");
+   const m=await getMcp();if(!m)throw new Error(s+" isn't connected");
    const o=Object.assign({},opts||{}),ms=o.ms||(READ.test(t)?45000:0);delete o.ms;
    const p=Object.keys(o).length?m.callTool(s,t,args,o):m.callTool(s,t,args);
    const t0=performance.now();let ok=0;
@@ -51,7 +57,9 @@ Use: kitG.call(server,tool,args[,opts]) -> the same answer mcp.callTool gives. I
   },
   stats,
   ME,names,
-  learn(ms){(ms||[]).forEach(m=>((m&&m.addressDisplayNames)||[]).forEach(d=>{const n=String(d.displayName||"").trim();if(n&&!n.includes("@")&&d.emailAddress)names[d.emailAddress.toLowerCase()]=n}))},
+  learn(ms){let nu=0;(ms||[]).forEach(m=>((m&&m.addressDisplayNames)||[]).forEach(d=>{const n=String(d.displayName||"").trim(),k=String(d.emailAddress||"").toLowerCase();if(n&&!n.includes("@")&&k&&!ME.includes(k)&&names[k]!==n){names[k]=n;fresh[k]=n;nu=1}}));if(nu){clearTimeout(saveT);saveT=setTimeout(saveNames,3000)}},
+  namesLoad(){return loadP||(loadP=(async()=>{try{const v=window.kitDB&&kitDB.pref?await kitDB.pref.get(NK):null;if(v&&typeof v==="object")Object.keys(v).forEach(k=>{if(!names[k])names[k]=v[k]});window.dispatchEvent(new Event("kit-names"))}catch(e){}return names})())},
+  async mail(k,id){const A={arch:["unlabel_thread",{labelIds:["INBOX"]}],unarch:["label_thread",{labelIds:["INBOX"]}],del:["trash_thread",{}],undel:["untrash_thread",{}]}[k];if(!A)throw new Error("unknown mail action "+k);return kitG.call("Gmail",A[0],Object.assign({threadId:id},A[1]))},
   who(m,email,o){
    const e=String(email||"").trim(),l=e.toLowerCase();if(!e)return "";
    if(ME.includes(l))return "Andy";
@@ -64,4 +72,5 @@ Use: kitG.call(server,tool,args[,opts]) -> the same answer mcp.callTool gives. I
   }
  };
 })();
+setTimeout(()=>kitG.namesLoad(),0);
 /*GAPI:end*/

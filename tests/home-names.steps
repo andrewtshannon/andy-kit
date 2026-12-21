@@ -1,0 +1,13 @@
+# Shared sender names (Andy 21 Dec 2026): Home's reply list reads names Inbox learned (D1 page_prefs gmail-names), else guesses from the address
+wait:1500
+see:Sian Orr
+see:Greg Jania
+eval:!document.body.innerText.includes('Sorr')
+# Archive goes through kitG.mail; Undo puts it back in the Inbox
+click:[data-t="th1"] [data-act=arch]
+wait:600
+eval:window.__calls.includes('Gmail/unlabel_thread')
+see:Archived: Sian Orr
+click:[data-t="th1"] [data-undo]
+wait:600
+eval:window.__calls.includes('Gmail/label_thread')

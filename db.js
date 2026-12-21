@@ -9,17 +9,22 @@ Use: kitDB.setup({mcp:()=>mcp}) once (a getter, since the connector loads later)
  kitDB.pref: the page_prefs table (one JSON value per key; view settings, sync progress, hand-offs between pages), the one copy of its SQL (Andy 20 Dec 2026: eight copies on three pages). get(k) -> value or null; read(k) -> {v,age} (age in seconds by the database's clock, so a fast device clock can't make it look old) or null; set(k,v) saves; st(k,v) is the same save as a batch statement; del(k).
   Hand-off between pages: send(k,o) saves o with at=now; take(k,since,win) returns it once, only to a page loaded after the send (since = that page's load time, win = how old it may be, default 30s), and clears it.
  kitDB.outbox: the one copy of the outbox client (Andy 20-21 Dec 2026: every email a page sends goes through the podvc.com Worker, which threads replies for the recipient and shares the playbook sender's spacing, checks and kill switch; spec PodVC doc claude/playbook-sender.md). on() -> true when page_prefs 'outbox' is {on:true}. send({to:[],cc:[],subject,body,replyThreadId,src}) writes one row (dedupe = hash of to, cc, subject, body and thread, so a second click or retry never makes a second email; a held row re-queues) and waits for the Worker: 'sent' returns {id,threadId,viewUrl} like Gmail; 'held' or 'failed' throws the reason; still queued after 8 minutes throws with e.queued=1 (it still goes out; don't send again). body is plain text, [words](https://..) for links.
+ kitDB.errText(e,what) -> the one wording for a failed save, shown to Andy as is (Andy 21 Dec 2026: Firms, Home and Outreach each worded it their own way): a GUARD conflict -> "Changed elsewhere: reload to see it"; no answer in time -> "No answer in time: reload to check before trying again"; else "Couldn't save: <reason>". what (optional) replaces "save", eg "undo".
+ kitDB.checks({force}) -> Map of D1 person_checks rows (every column) by lowercase key, kept 2 minutes (Outreach send gate, Sweeps; one query, one copy).
+ No setup needed: with no kitDB.setup and no page global mcp, the block asks claude.use("mcp") itself (once, 6s limit).
  Params: null and undefined stay NULL; everything else is sent as text (as the Cloudflare API expects).*/
 (function(){
  const CFA="b33a83bc90e96f89cacaf79cd5031edd",CFD="57c46aad-85e3-4a5f-8096-d7c83566f6e5",PATH="/accounts/"+CFA+"/d1/database/"+CFD+"/query";
  let X={};const stats=[],subs=[];
  const withT=(p,ms)=>{let t;return Promise.race([p,new Promise((_,j)=>{t=setTimeout(()=>j(Object.assign(new Error("no answer from the database in "+Math.round(ms/1000)+"s"),{timeout:1})),ms)})]).finally(()=>clearTimeout(t))};
  const stat=(k,n,ms,ok)=>{stats.push({k,n,ms:Math.round(ms),ok,at:Date.now()});if(stats.length>200)stats.shift();subs.forEach(f=>{try{f(stats)}catch(e){}})};
+ const pageMcp=()=>{try{return typeof mcp!=="undefined"?mcp:null}catch(e){return null}};
+ let auto=null;const own=()=>auto||(auto=(window.claude&&window.claude.use?withT(window.claude.use("mcp"),6000):Promise.resolve(null)).catch(()=>null));
  const P=a=>(a||[]).map(v=>v==null?null:String(v));
  const parse=r=>{let p=r&&r.payload;if(!p&&r&&r.content)p=(r.content.find(x=>x.type==="text")||{}).text;if(typeof p==="string"){try{p=JSON.parse(p)}catch(e){p=null}}if(p&&!Array.isArray(p)&&Array.isArray(p.result))p=p.result;return p};
  const conflict=()=>Object.assign(new Error("it changed elsewhere first, nothing saved"),{conflict:1});
  async function call(body,ms,k,n,exact){
-  const m=X.mcp&&X.mcp();if(!m)throw new Error("The database isn't connected");
+  const m=(X.mcp&&X.mcp())||pageMcp()||await own();if(!m)throw new Error("The database isn't connected");
   const code="async () => { const r = await cloudflare.request({method:\"POST\", path:\""+PATH+"\", body:"+JSON.stringify(body)+"}); return r.result; }";
   const t0=performance.now();let r;
   try{r=await withT(m.callTool("Cloudflare","execute",{account_id:CFA,code,truncate:false}),ms)}
@@ -34,8 +39,11 @@ Use: kitDB.setup({mcp:()=>mcp}) once (a getter, since the connector loads later)
   batch(st,k){st=(st||[]).filter(Boolean);if(!st.length)return Promise.resolve([]);return call({batch:st.map(([sql,params])=>({sql,params:P(params)}))},15000,k||"save",st.length,true)},
   GUARD:["SELECT abs(CASE WHEN changes()=0 THEN -9223372036854775808 ELSE 1 END) ok",[]],
   log:(who,entity,id,field,old,nw,why)=>["INSERT INTO changes (at,who,entity,entity_id,field,old,new,why) SELECT datetime('now'),?,?,?,?,?,?,? WHERE EXISTS (SELECT 1 FROM "+(entity==="person"?"people":"firms")+" WHERE id=?)",[who,entity,id,field,old==null?null:String(old),nw==null?null:String(nw),why,id]],
-  withT,stats,onStat(f){subs.push(f)}
+  withT,stats,onStat(f){subs.push(f)},
+  errText(e,what){return e&&e.conflict?"Changed elsewhere: reload to see it":e&&e.timeout?"No answer in time: reload to check before trying again":"Couldn't "+(what||"save")+": "+String((e&&e.message)||e||"no answer")},
+  async checks(o){if(CK&&!(o&&o.force)&&Date.now()-CK.at<12e4)return CK.m;const rs=await kitDB.q("SELECT * FROM person_checks",[]);const m=new Map();(rs||[]).forEach(x=>m.set(String(x.key||"").toLowerCase(),x));CK={m,at:Date.now()};return m}
  };
+ let CK=null;
  const UP="INSERT INTO page_prefs (key,json,at) VALUES (?,?,datetime('now')) ON CONFLICT(key) DO UPDATE SET json=excluded.json,at=excluded.at";
  const J=s=>{try{return JSON.parse(s==null?"null":s)}catch(e){return null}};
  kitDB.pref={

@@ -73,8 +73,12 @@ LINT = [("raw px size or space", r"(?:font-size|gap|padding(?:-[a-z]+)?|margin(?
         ("own column resize (use COL-RESIZE)", r"\bcr-h\b"),
         ("browser-locale date or time (use kitDate, kitTime, kitWhen or kitAgo, KIT-UTIL)", r"toLocale(?:Date|Time)String\(\s*\[\]|toLocaleString\(\s*\[\]\s*,\s*\{[^}]*(?:day|hour|month)"),
         ("own 'x ago' helper (use kitAgo, KIT-UTIL)", r"\b(?:const|let|var)\s+ago\s*=\s*(?!kit)[^\s]|\bfunction\s+ago\s*\("),
-        ("own Gmail sender-name code (use kitG.who / kitG.learn, GAPI)", r"addressDisplayNames")]
-SKIP = [r"var\(--[\w-]+,[^()]*(?:\([^()]*\))?[^()]*\)", r"env\([^)]*\)", r"<style>:root\{color-scheme.*?</style>"]
+        ("own Gmail sender-name code (use kitG.who / kitG.learn, GAPI)", r"addressDisplayNames"),
+        ("raw px width, height or position (use a KIT:v4 size variable, or name it once in the page's :root; Code Guide s2)", r"(?<![-\w])(?:(?:max-|min-)?(?:width|height)|top|left|right|bottom|flex|grid-template-columns|background-position|box-shadow)\s*:\s*[^;\"'}{]*?\b(?:[4-9]|\d\d+)(?:\.\d+)?px"),
+        ("own LinkedIn, Archive or Trash icon (use kitIcon, KIT-UTIL)", r"M4\.98 3\.5a2\.5|M4 7h16M9 7V4h6v3|<rect x=\"3\" y=\"4\" width=\"18\" height=\"5\""),
+        ("own Gmail archive or trash call (use kitG.mail, GAPI)", r"[\"'](?:un)?(?:label|trash)_thread[\"']\s*,\s*\{\s*threadId"),
+        ("own person_checks read (use kitDB.checks, DB)", r"FROM person_checks\b(?![^\"]*\bWHERE)")]
+SKIP = [r"var\(--[\w-]+,[^()]*(?:\([^()]*\))?[^()]*\)", r"env\([^)]*\)", r"<style>:root\{color-scheme.*?</style>", r"--[\w-]+\s*:\s*[^;}]*", r"@(?:media|container)\s*\([^{]*\{", r"/\*.*?\*/"]
 
 def lint(paths):
     bad = 0

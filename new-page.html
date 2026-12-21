@@ -36,6 +36,8 @@ th{font-size:var(--min-fs);font-weight:600;text-transform:none;letter-spacing:0;
 /* Drop-down menu (Settings, column picker): one home for KIT-HEAD and KIT-TABLE, so a page with a header but no table gets a real menu (Andy 21 Dec 2026, Sequences and Inbox) */
 .kt-menu{position:absolute;right:0;top:calc(100% + 4px);z-index:5;min-width:200px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius-card);padding:var(--s2);display:grid;gap:var(--s1)}.kt-menu[hidden]{display:none}
 claude-header.kh-host{display:flex;align-items:center;container-type:inline-size;overflow:visible}.in-strip{flex:1;min-width:0;margin:0!important;padding:0 var(--s2) 0 0!important;border:0!important;background:none!important;position:static!important}
+/* Sizes beyond text and space (Andy 21 Dec 2026: "any blocks or variables needed do them"; Code Guide s1 "Start from the kit"): one name per role, so no page types its own width or height. Page width is the cap for table pages (Andy views at 915-1000px and 600px, Design Guide s11); read width for a reading column. */
+:root{--page-w:1240px;--read-w:760px;--logo:36px;--logo-lg:48px;--logo-xl:56px;--tag-h:24px;--ctl-sm:28px;--touch:44px;--dot:8px;--pop-w:440px;--pop-w-lg:560px;--list-max:260px;--search-w:200px;--filter-w:150px;--ta-sm:64px;--ta:72px}
 /*KIT:end*/
 /* Page styles: variables only (var(--s1..s3), var(--fs-*), var(--radius*), colour variables). Run sync.py --lint before publishing. */
 </style>
@@ -46,7 +48,8 @@ claude-header.kh-host{display:flex;align-items:center;container-type:inline-size
  kitEsc(s) -> s safe to put in HTML text or a quoted attribute (& < > " ' escaped; null and undefined become ""). KIT-TABLE uses the same function.
  kitUrl(u) -> u if it is an http(s) link, else "" (links built from data, Code Guide s6).
  Dates, one style on every page (Andy 21 Dec 2026: Firms said "3d ago", Home "3 days ago", Inbox "Dec 20, 10:44 AM"; Writing Guide 8.1 short dates). Each takes an ISO time, a YYYY-MM-DD day (read as that local day) or a Date; a blank or bad value gives "".
- kitDate(x) -> "20 Dec", with the year when it isn't this year ("3 Jun 2025"). kitTime(x) -> "10:44" (24-hour). kitWhen(x) -> kitTime today, else kitDate (lists of emails). kitAgo(x) -> "today", "1d ago" .. "30d ago", "2mo ago", "1y ago" (whole local days; a future date says "today").*/
+ kitDate(x) -> "20 Dec", with the year when it isn't this year ("3 Jun 2025"). kitTime(x) -> "10:44" (24-hour). kitWhen(x) -> kitTime today, else kitDate (lists of emails). kitAgo(x) -> "today", "1d ago" .. "30d ago", "2mo ago", "1y ago" (whole local days; a future date says "today").
+ kitIcon(name,size) -> one SVG icon as HTML, the one copy of each (Andy 21 Dec 2026: the LinkedIn mark was pasted on 4 pages, Archive and Trash on 2). Names: li (LinkedIn), arch (archive box), del (trash can). size (px number) sets width and height; leave it out and CSS sizes it. Colour follows the text (currentColor).*/
 (function(){
  window.kitEsc=window.kitEsc||function(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});};
  window.kitUrl=function(u){u=String(u==null?"":u).trim();return /^https?:\/\//i.test(u)?u:"";};
@@ -56,6 +59,8 @@ claude-header.kh-host{display:flex;align-items:center;container-type:inline-size
  window.kitDate=function(x){var d=pd(x);if(!d)return "";return d.getDate()+" "+MON[d.getMonth()]+(d.getFullYear()!==new Date().getFullYear()?" "+d.getFullYear():"");};
  window.kitTime=function(x){var d=pd(x);if(!d)return "";var p=function(n){return (n<10?"0":"")+n;};return p(d.getHours())+":"+p(d.getMinutes());};
  window.kitWhen=function(x){var d=pd(x);if(!d)return "";return day0(d).getTime()===day0(new Date()).getTime()?kitTime(d):kitDate(d);};
+ var ICN={li:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.5h4V21H3zM10 9.5h3.8v1.6h.06c.53-1 1.83-2.06 3.77-2.06 4.03 0 4.77 2.65 4.77 6.1V21h-4v-5.1c0-1.22-.02-2.79-1.7-2.79-1.7 0-1.96 1.33-1.96 2.7V21h-4z"/></svg>',arch:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10h14V9M10 13h4"/></svg>',del:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>'};
+ window.kitIcon=function(n,sz){var s=ICN[n]||"";return sz?s.replace("<svg ",'<svg width="'+sz+'" height="'+sz+'" '):s;};
  window.kitAgo=function(x){var d=pd(x);if(!d)return "";var n=Math.round((day0(new Date())-day0(d))/864e5);return n<=0?"today":n<31?n+"d ago":n<365?Math.round(n/30)+"mo ago":Math.round(n/365)+"y ago";};
 })();
 /*KIT-UTIL:end*/
@@ -86,7 +91,7 @@ var css=".kt-wrap{overflow:auto;border:1px solid var(--line);border-radius:var(-
 +".kt-c.kt-o{-webkit-line-clamp:unset;display:block}.kt-nc{display:block}.kt-np{font-weight:600;overflow-wrap:anywhere;min-width:0}"
 +".kt-cm .btn{display:inline-flex;align-items:center;gap:var(--s2);padding:0 var(--btn-px);font:inherit;font-size:var(--btn-fs);font-weight:600;white-space:nowrap;cursor:pointer}";
 var st=document.createElement("style");st.id="kit-table2-css";st.textContent=css;document.head.appendChild(st);
-var LIICON='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.5h4V21H3zM10 9.5h3.8v1.6h.06c.53-1 1.83-2.06 3.77-2.06 4.03 0 4.77 2.65 4.77 6.1V21h-4v-5.1c0-1.22-.02-2.79-1.7-2.79-1.7 0-1.96 1.33-1.96 2.7V21h-4z"/></svg>';window.kitLI=LIICON;   /* the one LinkedIn icon, shared with page code (Design Guide 5, Andy 18 Dec 2026) */
+var LIICON=kitIcon("li");window.kitLI=LIICON;   /* the one LinkedIn icon, shared with page code (Design Guide 5, Andy 18 Dec 2026) */
 var E=window.kitEsc=window.kitEsc||function(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});};
 window.kitTable2=function(host,key,cols,rows,o){
  o=o||{};var src=cols,ok="kto:"+key,O=[],W={},H={},sk="ktw:"+key,ck="ktc:"+key;var T=kitTable2._t=kitTable2._t||{},sv=function(){if(!o.store||!o.store.set)return;clearTimeout(T[key]);T[key]=setTimeout(function(){try{var g=function(p,d){try{return JSON.parse(localStorage.getItem(p+":"+key)||d);}catch(e){return JSON.parse(d);}};Promise.resolve(o.store.set(key,{o:g("kto","[]"),w:g("ktw","{}"),h:g("ktc","{}"),s:g("kts","null"),f:g("ktf","0")})).catch(function(){});}catch(e){}},800);};try{O=JSON.parse(localStorage.getItem(ok)||"[]");}catch(e){}
@@ -228,17 +233,22 @@ Use: kitDB.setup({mcp:()=>mcp}) once (a getter, since the connector loads later)
  kitDB.pref: the page_prefs table (one JSON value per key; view settings, sync progress, hand-offs between pages), the one copy of its SQL (Andy 20 Dec 2026: eight copies on three pages). get(k) -> value or null; read(k) -> {v,age} (age in seconds by the database's clock, so a fast device clock can't make it look old) or null; set(k,v) saves; st(k,v) is the same save as a batch statement; del(k).
   Hand-off between pages: send(k,o) saves o with at=now; take(k,since,win) returns it once, only to a page loaded after the send (since = that page's load time, win = how old it may be, default 30s), and clears it.
  kitDB.outbox: the one copy of the outbox client (Andy 20-21 Dec 2026: every email a page sends goes through the podvc.com Worker, which threads replies for the recipient and shares the playbook sender's spacing, checks and kill switch; spec PodVC doc claude/playbook-sender.md). on() -> true when page_prefs 'outbox' is {on:true}. send({to:[],cc:[],subject,body,replyThreadId,src}) writes one row (dedupe = hash of to, cc, subject, body and thread, so a second click or retry never makes a second email; a held row re-queues) and waits for the Worker: 'sent' returns {id,threadId,viewUrl} like Gmail; 'held' or 'failed' throws the reason; still queued after 8 minutes throws with e.queued=1 (it still goes out; don't send again). body is plain text, [words](https://..) for links.
+ kitDB.errText(e,what) -> the one wording for a failed save, shown to Andy as is (Andy 21 Dec 2026: Firms, Home and Outreach each worded it their own way): a GUARD conflict -> "Changed elsewhere: reload to see it"; no answer in time -> "No answer in time: reload to check before trying again"; else "Couldn't save: <reason>". what (optional) replaces "save", eg "undo".
+ kitDB.checks({force}) -> Map of D1 person_checks rows (every column) by lowercase key, kept 2 minutes (Outreach send gate, Sweeps; one query, one copy).
+ No setup needed: with no kitDB.setup and no page global mcp, the block asks claude.use("mcp") itself (once, 6s limit).
  Params: null and undefined stay NULL; everything else is sent as text (as the Cloudflare API expects).*/
 (function(){
  const CFA="b33a83bc90e96f89cacaf79cd5031edd",CFD="57c46aad-85e3-4a5f-8096-d7c83566f6e5",PATH="/accounts/"+CFA+"/d1/database/"+CFD+"/query";
  let X={};const stats=[],subs=[];
  const withT=(p,ms)=>{let t;return Promise.race([p,new Promise((_,j)=>{t=setTimeout(()=>j(Object.assign(new Error("no answer from the database in "+Math.round(ms/1000)+"s"),{timeout:1})),ms)})]).finally(()=>clearTimeout(t))};
  const stat=(k,n,ms,ok)=>{stats.push({k,n,ms:Math.round(ms),ok,at:Date.now()});if(stats.length>200)stats.shift();subs.forEach(f=>{try{f(stats)}catch(e){}})};
+ const pageMcp=()=>{try{return typeof mcp!=="undefined"?mcp:null}catch(e){return null}};
+ let auto=null;const own=()=>auto||(auto=(window.claude&&window.claude.use?withT(window.claude.use("mcp"),6000):Promise.resolve(null)).catch(()=>null));
  const P=a=>(a||[]).map(v=>v==null?null:String(v));
  const parse=r=>{let p=r&&r.payload;if(!p&&r&&r.content)p=(r.content.find(x=>x.type==="text")||{}).text;if(typeof p==="string"){try{p=JSON.parse(p)}catch(e){p=null}}if(p&&!Array.isArray(p)&&Array.isArray(p.result))p=p.result;return p};
  const conflict=()=>Object.assign(new Error("it changed elsewhere first, nothing saved"),{conflict:1});
  async function call(body,ms,k,n,exact){
-  const m=X.mcp&&X.mcp();if(!m)throw new Error("The database isn't connected");
+  const m=(X.mcp&&X.mcp())||pageMcp()||await own();if(!m)throw new Error("The database isn't connected");
   const code="async () => { const r = await cloudflare.request({method:\"POST\", path:\""+PATH+"\", body:"+JSON.stringify(body)+"}); return r.result; }";
   const t0=performance.now();let r;
   try{r=await withT(m.callTool("Cloudflare","execute",{account_id:CFA,code,truncate:false}),ms)}
@@ -253,8 +263,11 @@ Use: kitDB.setup({mcp:()=>mcp}) once (a getter, since the connector loads later)
   batch(st,k){st=(st||[]).filter(Boolean);if(!st.length)return Promise.resolve([]);return call({batch:st.map(([sql,params])=>({sql,params:P(params)}))},15000,k||"save",st.length,true)},
   GUARD:["SELECT abs(CASE WHEN changes()=0 THEN -9223372036854775808 ELSE 1 END) ok",[]],
   log:(who,entity,id,field,old,nw,why)=>["INSERT INTO changes (at,who,entity,entity_id,field,old,new,why) SELECT datetime('now'),?,?,?,?,?,?,? WHERE EXISTS (SELECT 1 FROM "+(entity==="person"?"people":"firms")+" WHERE id=?)",[who,entity,id,field,old==null?null:String(old),nw==null?null:String(nw),why,id]],
-  withT,stats,onStat(f){subs.push(f)}
+  withT,stats,onStat(f){subs.push(f)},
+  errText(e,what){return e&&e.conflict?"Changed elsewhere: reload to see it":e&&e.timeout?"No answer in time: reload to check before trying again":"Couldn't "+(what||"save")+": "+String((e&&e.message)||e||"no answer")},
+  async checks(o){if(CK&&!(o&&o.force)&&Date.now()-CK.at<12e4)return CK.m;const rs=await kitDB.q("SELECT * FROM person_checks",[]);const m=new Map();(rs||[]).forEach(x=>m.set(String(x.key||"").toLowerCase(),x));CK={m,at:Date.now()};return m}
  };
+ let CK=null;
  const UP="INSERT INTO page_prefs (key,json,at) VALUES (?,?,datetime('now')) ON CONFLICT(key) DO UPDATE SET json=excluded.json,at=excluded.at";
  const J=s=>{try{return JSON.parse(s==null?"null":s)}catch(e){return null}};
  kitDB.pref={
@@ -292,18 +305,24 @@ Use: kitG.call(server,tool,args[,opts]) -> the same answer mcp.callTool gives. I
  Errors keep their own message. kitG.stats = the last 200 calls {s,t,ms,ok,at}.
  kitG.doc(id,{ms,min,ttl}) -> a Google Doc as plain text (Markdown links, "## " headings, table rows as "a | b"), the one Doc reader for every page (Messaging Templates, Writing Guide, Comms Guide; Andy 20 Dec 2026: four copies drifted). Kept in memory for ttl (default 10 min), one read at a time per Doc, and after a failure it waits 60s before asking Google again (that wait throws at once). Throws "doc looked empty" when the text is shorter than min. ms = time limit (default 30s).
  kitG.docText(doc) turns a read_doc answer into that text.
- Sender names, one way on every page (Andy 21 Dec 2026: Inbox, Firms and Home each guessed names their own way, so one page showed "(unknown)" where another showed the name). kitG.who(message,email,{guess}) -> "Andy" for Andy's own addresses (kitG.ME); else the display name Gmail gave for that address ("Last, First" turned round, a name that is an email ignored); else one learned from an earlier message (kitG.learn(messages) remembers every display name in them, kitG.names holds them by lowercase email); else, unless guess:false, a name from the address ("john.smith@x" -> "John Smith"). Returns "" when nothing fits.*/
+ Sender names, one way on every page (Andy 21 Dec 2026: Inbox, Firms and Home each guessed names their own way, so one page showed "(unknown)" where another showed the name). kitG.who(message,email,{guess}) -> "Andy" for Andy's own addresses (kitG.ME); else the display name Gmail gave for that address ("Last, First" turned round, a name that is an email ignored); else one learned from an earlier message (kitG.learn(messages) remembers every display name in them, kitG.names holds them by lowercase email); else, unless guess:false, a name from the address ("john.smith@x" -> "John Smith"). Returns "" when nothing fits.
+ Names are shared between pages (Andy 21 Dec 2026: Home showed "Sorr" where Inbox showed "Sian Orr", since Gmail search gives no display names): every name learned is saved to D1 page_prefs 'gmail-names' (3s after the last one, merged with what is there), and kitG.namesLoad() fills kitG.names from it (one read per page load, started when the block loads; await it before a first render that shows names; fires window event 'kit-names').
+ kitG.mail(kind,threadId): kind "arch" (out of the Inbox), "unarch" (back to the Inbox), "del" (to Trash), "undel" (out of Trash); the one copy of these Gmail calls for Home and Inbox, so Undo always reverses exactly what was done.
+ No setup needed: with no kitG.setup and no page global mcp, the block asks claude.use("mcp") itself (once, 6s limit).*/
 (function(){
- let X={};const stats=[],docs={},names={};
+ let X={};const stats=[],docs={},names={},fresh={},NK="gmail-names";let saveT=0,loadP=null;
+ const saveNames=async()=>{const add=Object.assign({},fresh);if(!Object.keys(add).length||!window.kitDB||!kitDB.pref)return;try{const v=(await kitDB.pref.get(NK))||{};Object.assign(v,add);await kitDB.pref.set(NK,v);Object.keys(add).forEach(k=>{if(fresh[k]===add[k])delete fresh[k]})}catch(e){}};
  const ME=["andrewtshannon@gmail.com","atshannon1@gmail.com","andy@podvc.com"];
  const turn=n=>{n=String(n||"").trim();let m=n.match(/^(.+?),\s*(.+?)\s*\((.+)\)$/);if(m)return (m[3]+" "+m[1]).trim();m=n.match(/^([^,@]+),\s*([^,@]+)$/);return m?(m[2]+" "+m[1]).trim():n};
  const READ=/^(search_|get_|list_|read_)/;
  const pageMcp=()=>{try{return typeof mcp!=="undefined"?mcp:null}catch(e){return null}};
+ let auto=null;const own=()=>auto||(auto=(window.claude&&window.claude.use?withT(window.claude.use("mcp"),6000,"the connector"):Promise.resolve(null)).catch(()=>null));
+ const getMcp=async()=>(X.mcp?X.mcp():pageMcp())||await own();
  const withT=(p,ms,s)=>{let t;return Promise.race([p,new Promise((_,j)=>{t=setTimeout(()=>j(Object.assign(new Error("no answer from "+s+" in "+Math.round(ms/1000)+"s"),{timeout:1})),ms)})]).finally(()=>clearTimeout(t))};
  window.kitG={
   setup(o){X=Object.assign({},X,o||{})},
   async call(s,t,args,opts){
-   const m=(X.mcp?X.mcp():pageMcp());if(!m)throw new Error(s+" isn't connected");
+   const m=await getMcp();if(!m)throw new Error(s+" isn't connected");
    const o=Object.assign({},opts||{}),ms=o.ms||(READ.test(t)?45000:0);delete o.ms;
    const p=Object.keys(o).length?m.callTool(s,t,args,o):m.callTool(s,t,args);
    const t0=performance.now();let ok=0;
@@ -338,7 +357,9 @@ Use: kitG.call(server,tool,args[,opts]) -> the same answer mcp.callTool gives. I
   },
   stats,
   ME,names,
-  learn(ms){(ms||[]).forEach(m=>((m&&m.addressDisplayNames)||[]).forEach(d=>{const n=String(d.displayName||"").trim();if(n&&!n.includes("@")&&d.emailAddress)names[d.emailAddress.toLowerCase()]=n}))},
+  learn(ms){let nu=0;(ms||[]).forEach(m=>((m&&m.addressDisplayNames)||[]).forEach(d=>{const n=String(d.displayName||"").trim(),k=String(d.emailAddress||"").toLowerCase();if(n&&!n.includes("@")&&k&&!ME.includes(k)&&names[k]!==n){names[k]=n;fresh[k]=n;nu=1}}));if(nu){clearTimeout(saveT);saveT=setTimeout(saveNames,3000)}},
+  namesLoad(){return loadP||(loadP=(async()=>{try{const v=window.kitDB&&kitDB.pref?await kitDB.pref.get(NK):null;if(v&&typeof v==="object")Object.keys(v).forEach(k=>{if(!names[k])names[k]=v[k]});window.dispatchEvent(new Event("kit-names"))}catch(e){}return names})())},
+  async mail(k,id){const A={arch:["unlabel_thread",{labelIds:["INBOX"]}],unarch:["label_thread",{labelIds:["INBOX"]}],del:["trash_thread",{}],undel:["untrash_thread",{}]}[k];if(!A)throw new Error("unknown mail action "+k);return kitG.call("Gmail",A[0],Object.assign({threadId:id},A[1]))},
   who(m,email,o){
    const e=String(email||"").trim(),l=e.toLowerCase();if(!e)return "";
    if(ME.includes(l))return "Andy";
@@ -351,6 +372,7 @@ Use: kitG.call(server,tool,args[,opts]) -> the same answer mcp.callTool gives. I
   }
  };
 })();
+setTimeout(()=>kitG.namesLoad(),0);
 /*GAPI:end*/
 </script>
 <script>

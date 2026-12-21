@@ -8,6 +8,7 @@ Use: kitDB.setup({mcp:()=>mcp}) once (a getter, since the connector loads later)
  kitDB.withT(promise,ms) rejects with e.timeout after ms. kitDB.stats = the last 200 calls {k,n,ms,ok,at}; kitDB.onStat(fn) hears each one.
  kitDB.pref: the page_prefs table (one JSON value per key; view settings, sync progress, hand-offs between pages), the one copy of its SQL (Andy 20 Dec 2026: eight copies on three pages). get(k) -> value or null; read(k) -> {v,age} (age in seconds by the database's clock, so a fast device clock can't make it look old) or null; set(k,v) saves; st(k,v) is the same save as a batch statement; del(k).
   Hand-off between pages: send(k,o) saves o with at=now; take(k,since,win) returns it once, only to a page loaded after the send (since = that page's load time, win = how old it may be, default 30s), and clears it.
+ kitDB.outbox: the one copy of the outbox client (Andy 20-21 Dec 2026: every email a page sends goes through the podvc.com Worker, which threads replies for the recipient and shares the playbook sender's spacing, checks and kill switch; spec PodVC doc claude/playbook-sender.md). on() -> true when page_prefs 'outbox' is {on:true}. send({to:[],cc:[],subject,body,replyThreadId,src}) writes one row (dedupe = hash of to, cc, subject, body and thread, so a second click or retry never makes a second email; a held row re-queues) and waits for the Worker: 'sent' returns {id,threadId,viewUrl} like Gmail; 'held' or 'failed' throws the reason; still queued after 8 minutes throws with e.queued=1 (it still goes out; don't send again). body is plain text, [words](https://..) for links.
  Params: null and undefined stay NULL; everything else is sent as text (as the Cloudflare API expects).*/
 (function(){
  const CFA="b33a83bc90e96f89cacaf79cd5031edd",CFD="57c46aad-85e3-4a5f-8096-d7c83566f6e5",PATH="/accounts/"+CFA+"/d1/database/"+CFD+"/query";
@@ -45,6 +46,21 @@ Use: kitDB.setup({mcp:()=>mcp}) once (a getter, since the connector loads later)
   del(k){return kitDB.q("DELETE FROM page_prefs WHERE key=?",[k])},
   send(k,o){return kitDB.pref.set(k,Object.assign({},o,{at:Date.now()}))},
   async take(k,since,win){const o=await kitDB.pref.get(k);if(!o||!(o.at<=since+2000&&since-o.at<(win||3e4)))return null;await kitDB.pref.del(k);return o}
+ };
+ const sha=async t=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))].map(x=>x.toString(16).padStart(2,'0')).join('');
+ kitDB.outbox={
+  async on(){try{const r=await kitDB.q("SELECT json FROM page_prefs WHERE key='outbox'",[]);return !!(r&&r[0]&&J(r[0].json)&&J(r[0].json).on)}catch(e){return false}},
+  async send(input){
+   const to=(input.to||[]).join(', '),cc=(input.cc||[]).join(', '),th=input.replyThreadId||'';
+   const dd=await sha([to,cc,input.subject||'',input.body||'',th].join('\n'));
+   await kitDB.batch([["INSERT OR IGNORE INTO outbox (dedupe, src, to_email, cc, subject, body, reply_thread_id, state, created_by, created_at) VALUES (?,?,?,?,?,?,?,'queued','page',datetime('now'))",[dd,input.src||'page',to,cc,input.subject||'',input.body||'',th||null]],
+    ["UPDATE outbox SET state='queued', why=NULL WHERE dedupe=? AND state='held'",[dd]]],"outbox");
+   const t0=Date.now();
+   while(Date.now()-t0<8*60e3){const r=(await kitDB.q("SELECT state,why,gmail_id,thread_id FROM outbox WHERE dedupe=?",[dd]))[0];
+    if(r&&r.state==='sent')return {id:r.gmail_id,threadId:r.thread_id,viewUrl:r.thread_id?"https://mail.google.com/mail/?authuser=andrewtshannon@gmail.com#all/"+r.thread_id:""};
+    if(r&&(r.state==='held'||r.state==='failed'))throw new Error((r.state==='held'?'Held by the sender: ':'Send failed: ')+(r.why||r.state));
+    await new Promise(z=>setTimeout(z,5000))}
+   throw Object.assign(new Error("Queued in the outbox, not sent yet: it goes out on its own within a few minutes, so don't send again"),{queued:1})}
  };
 })();
 /*DB:end*/

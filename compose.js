@@ -66,20 +66,9 @@ window.kitCompose=(function(){
   if(action==="send"){const b=await bounced([...(input&&input.to||[]),...(input&&input.cc||[])]);if(b.length)throw new Error("Not sent: "+b.join(', ')+" bounced before. Find a new address first");}
   if(action==="send"&&await outboxOn())return outbox(input);
   const r=await mcp.callTool("Gmail",action==="send"?"send_message":"create_draft",input);let p=r&&r.payload;if(!p&&r&&r.content)p=(r.content.find(x=>x.type==="text")||{}).text;if(typeof p==="string"){try{p=JSON.parse(p)}catch(e){p={}}}return p||{}}
- /* ---- Outbox (Andy 20 Dec 2026: every email a page sends goes through the podvc.com Worker, which threads replies for the recipient and shares the playbook sender's spacing, checks and kill switch). On when D1 page_prefs 'outbox' is {on:true}; off = Gmail connector as before. Send writes one outbox row (dedupe = hash of to, cc, subject, body and thread, so a second click or a retry never makes a second email) and waits for the Worker: 'sent' returns {id,threadId,viewUrl} like Gmail; 'held' or 'failed' throws the reason; still queued after 8 minutes throws with err.queued=true (it still goes out; don't send again). Spec: PodVC project doc claude/playbook-sender.md. ---- */
- async function outboxOn(){if(!X.d1)return false;try{const r=await db("SELECT json FROM page_prefs WHERE key='outbox'",[]);return !!(r&&r[0]&&JSON.parse(r[0].json).on)}catch(e){return false}}
- async function sha(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
- async function outbox(input){
-  const to=(input.to||[]).join(', '),cc=(input.cc||[]).join(', '),th=input.replyThreadId||'';
-  const dd=await sha([to,cc,input.subject||'',input.body||'',th].join('\n'));
-  await db("INSERT OR IGNORE INTO outbox (dedupe, src, to_email, cc, subject, body, reply_thread_id, state, created_by, created_at) VALUES (?,?,?,?,?,?,?,'queued','page',?)",[dd,X.src||'page',to,cc,input.subject||'',input.body||'',th||null,now()]);
-  await db("UPDATE outbox SET state='queued', why=NULL WHERE dedupe=? AND state='held'",[dd]);
-  const t0=Date.now();
-  while(Date.now()-t0<8*60e3){const r=(await db("SELECT state,why,gmail_id,thread_id FROM outbox WHERE dedupe=?",[dd]))[0];
-   if(r&&r.state==='sent')return {id:r.gmail_id,threadId:r.thread_id,viewUrl:r.thread_id?"https://mail.google.com/mail/?authuser=andrewtshannon@gmail.com#all/"+r.thread_id:""};
-   if(r&&(r.state==='held'||r.state==='failed'))throw new Error((r.state==='held'?'Held by the sender: ':'Send failed: ')+(r.why||r.state));
-   await new Promise(z=>setTimeout(z,5000))}
-  const e=new Error("Queued in the outbox, not sent yet: it goes out on its own within a few minutes, so don't send again");e.queued=true;throw e}
+ /* ---- Outbox: the client lives in the DB:v1 block (kitDB.outbox), the one copy shared with the Inbox page; this page needs DB:v1 for it. ---- */
+ async function outboxOn(){return !!(window.kitDB&&kitDB.outbox&&await kitDB.outbox.on())}
+ function outbox(input){return kitDB.outbox.send(Object.assign({src:X.src||'page'},input))}
  /* ---- the panel ---- */
  const okm=x=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x),split=s=>String(s||"").split(/[,;\s]+/).filter(Boolean);
  let css=false;

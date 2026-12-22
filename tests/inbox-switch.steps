@@ -9,14 +9,14 @@ eval:(window.__s=0,sample=async(m,o)=>{__s++;await new Promise(r=>setTimeout(r,7
 wait:1300
 eval:(document.getElementById('dtext').value='say hello',doDraft(false),true)
 wait:300
-eval:(go(1),true)
+eval:(flushSave().then(()=>openThread(step(threads.findIndex(x=>x.id===curT.id),1))),true)
 wait:4000
 eval:curT.id==='t2'&&document.getElementById('dtext').value===''&&!drafted&&!__g.some(c=>c[0]==='create_draft')
 # 3 save running, then Next: Next waits, the save goes to A and B's own draft is not deleted
 eval:(window.__drafts=[{id:'dB',threadId:'t3',date:'2026-12-20',plaintextBody:'B draft text'},{id:'dA',threadId:'t2',date:'2026-12-20',plaintextBody:'A draft text'}],sample=null,openThread(2),true)
 wait:600
 eval:view.draftId==='dA'&&drafted
-eval:(__slow.create_draft=700,__g.length=0,saveDraft(true),go(1),true)
+eval:(__slow.create_draft=700,__g.length=0,saveDraft(true),flushSave().then(()=>openThread(step(threads.findIndex(x=>x.id===curT.id),1))),true)
 wait:2000
 eval:curT.id==='t3'&&view.draftId==='dB'&&__g.filter(c=>c[0]==='delete_draft').map(c=>c[1].draftId).join()==='dA'&&__g.find(c=>c[0]==='create_draft')[1].to[0]==='t2@example.com'
 # 4 Send armed on A, open B: B's Send starts at the check again
@@ -33,7 +33,7 @@ eval:(__drafts=[{id:'dA2',threadId:'t2',date:'2026-12-20',plaintextBody:'A draft
 wait:600
 eval:(kitDB.outbox.send=async o=>{window.__o=o;await new Promise(r=>setTimeout(r,900));return {id:'g1'}},__g.length=0,sendNow(),true)
 wait:300
-eval:(sendNow(),setTimeout(()=>go(1),100),true)
+eval:(sendNow(),setTimeout(()=>flushSave().then(()=>openThread(step(threads.findIndex(x=>x.id===curT.id),1))),100),true)
 wait:2200
 eval:__o.to[0]==='t2@example.com'&&/A draft/.test(__o.body)&&__o.replyThreadId==='t2'
 eval:curT.id==='t3'&&view.draftId==='dB'&&!document.getElementById('send').classList.contains('hide')&&__g.filter(c=>c[0]==='delete_draft').map(c=>c[1].draftId).join()==='dA2'
@@ -42,7 +42,7 @@ eval:(openThread(2),true)
 wait:600
 eval:(kitDB.outbox.send=async o=>{await new Promise(r=>setTimeout(r,700));throw new Error('no answer')},sendNow(),true)
 wait:300
-eval:(sendNow(),setTimeout(()=>go(1),100),true)
+eval:(sendNow(),setTimeout(()=>flushSave().then(()=>openThread(step(threads.findIndex(x=>x.id===curT.id),1))),100),true)
 wait:1800
 eval:/Reply to .*no answer/.test(document.getElementById('status').textContent)
 # 7 sent and still open: no second Send

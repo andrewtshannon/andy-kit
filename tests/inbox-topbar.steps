@@ -1,0 +1,18 @@
+# Open email's buttons in the top row (22 Dec 2026, Andy): Inbox, Archive, Gmail, New chat beside search, Home, Settings; none on the list; no Prev/Next. Run with --data tests/inbox.json
+eval:getComputedStyle(document.getElementById('back')).display==='none'&&getComputedStyle(document.getElementById('arch')).display==='none'
+click:#list .irow[data-t="t1"] .row
+wait:500
+eval:['back','arch','gmlink','chatlink','qb','setb'].every(i=>document.getElementById(i).closest('claude-header')&&document.getElementById(i).offsetWidth>0)&&new Set(['back','arch','gmlink','qb','setb'].map(i=>Math.round(document.getElementById(i).getBoundingClientRect().top))).size===1
+eval:!document.getElementById('prev')&&!document.getElementById('next')&&/New chat|claude\.ai\/new/.test(document.getElementById('chatlink').href)
+eval:(document.querySelector('claude-header').style.width='360px',true)
+wait:500
+eval:!!document.querySelector('#setm #chatlink')
+eval:(document.querySelector('claude-header').style.width='',true)
+wait:500
+eval:!document.querySelector('#setm #chatlink')
+click:#arch
+wait:800
+eval:curT&&curT.id!=='t1'&&document.getElementById('arch').textContent==='Archive'&&!document.getElementById('arch').disabled
+click:#back
+wait:300
+eval:getComputedStyle(document.getElementById('back')).display==='none'&&document.querySelectorAll('#list .irow').length>0

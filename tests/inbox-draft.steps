@@ -17,4 +17,4 @@ wait:300
 eval:/Test flag/.test(document.getElementById('flagbox').textContent)&&document.getElementById('send').textContent==='Send anyway'
 click:#discard
 wait:600
-eval:document.getElementById('dtext').value===''&&document.getElementById('draft').textContent==='Draft'&&view.draftId===null&&__g.filter(c=>c[0]==='delete_draft').length===2&&document.getElementById('send').classList.contains('hide')
+eval:document.getElementById('dtext').value===''&&document.getElementById('draft').textContent==='Draft'&&view.draftId===null&&__g.filter(c=>c[0]==='delete_draft').length===2&&document.getElementById('send').classList.contains('hide')&&document.getElementById('dnote').textContent===''

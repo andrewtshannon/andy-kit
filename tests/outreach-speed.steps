@@ -1,0 +1,11 @@
+# Speed (22 Dec 2026): last cards draw at once with buttons held, live cards release them; never "Nothing here yet" while loading. Run with --data tests/outreach.json
+see:Alex Example
+reload:2500
+see:Alex Example
+eval:document.getElementById('rows').classList.contains('kit-hold')
+wait:7000
+eval:!document.getElementById('rows').classList.contains('kit-hold')
+see:Alex Example
+eval:new Promise(r=>{const q=indexedDB.deleteDatabase('kit-saved');q.onsuccess=q.onblocked=()=>r(true)})
+reload:2500
+eval:!/Nothing here yet/.test(document.body.innerText)

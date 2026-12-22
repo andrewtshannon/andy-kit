@@ -50,6 +50,7 @@ Use: kitDB.setup({mcp:()=>mcp}) once (a getter, since the connector loads later)
  kitDB.pref={
   async read(k){const r=await kitDB.q("SELECT json,(strftime('%s','now')-strftime('%s',at)) age FROM page_prefs WHERE key=?",[k]);return r&&r[0]?{v:J(r[0].json),age:r[0].age==null?null:+r[0].age}:null},
   async get(k){const r=await kitDB.pref.read(k);return r?r.v:null},
+  sel:k=>["SELECT json FROM page_prefs WHERE key=?",[k]],   /* one read to put in a batch */
   st:(k,v)=>[UP,[k,JSON.stringify(v==null?null:v)]],
   set(k,v){return kitDB.q(UP,[k,JSON.stringify(v==null?null:v)])},
   del(k){return kitDB.q("DELETE FROM page_prefs WHERE key=?",[k])},

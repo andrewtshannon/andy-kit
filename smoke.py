@@ -8,7 +8,7 @@ declared, a missing function, a broken save path. It does not replace the live c
 the page's folder, so download them beside the page first.
 
     python3 smoke.py PAGE.html [--data tests/firms.json] [--steps tests/firms.steps] [--step "click:#sel"] [--step "type:#sel:text"]
-                     [--step "select:#sel:value"] [--step "key:Enter"] [--step "wait:500"] [--step "see:text"] [--step "value:#sel:text"] [--step "eval:JS that returns true"] [--shot out.png]
+                     [--step "select:#sel:value"] [--step "key:Enter"] [--step "wait:500"] [--step "see:text"] [--step "value:#sel:text"] [--step "eval:JS that returns true"] [--step "reload:3000[:Gmail/]"] [--shot out.png]
 
 --data: JSON {"sql": [[regex, rows], ...], "calls": {"Server/tool": payload}, "db": {"collection": {"docId": {...}}}, "hot": {...state a reload hands back...}}; the first regex that
 matches a statement gives its rows (default: no rows). Every database call is logged, so a step
@@ -21,10 +21,10 @@ STUB = r"""
  const DATA=__DATA__;window.__sql=[];window.__calls=[];
  const rowsFor=(sql,ps)=>{const full=sql+' '+ps;for(const [rx,rows] of (DATA.sql||[])){const r=new RegExp(rx,'i');if(r.test(sql)||r.test(full))return rows}return []};   /* a pattern matches the statement text alone, or the text, a space, then its params as JSON (to match a value, eg page_prefs key=\? \["gmail-rt"\]) */
  const run=b=>{const list=b.batch?b.batch:[b];return list.map(x=>{window.__sql.push(x.sql+' '+JSON.stringify(x.params||[]));return {success:true,results:rowsFor(x.sql,JSON.stringify(x.params||[])),meta:{changes:1}}})};
- const mcp={invalidate(){return Promise.resolve()},watchTool(server,tool,input,handler){let off=false;mcp.callTool(server,tool,input).then(result=>{if(!off)handler({type:'data',result,cache:{storedAt:Date.now()}})});const u=()=>{off=true};u.unsubscribe=u;return u},
+ const mcp={invalidate(){return Promise.resolve()},watchTool(server,tool,input,handler){let off=false;mcp.callTool(server,tool,input).then(result=>{if(!off)handler({type:'data',result,cache:{storedAt:Date.now()}})}).catch(e=>{if(!off)handler({type:'error',error:e})});const u=()=>{off=true};u.unsubscribe=u;return u},
   async server(name){return new Proxy({},{get:(_,tool)=>async input=>(await mcp.callTool(name,tool,input)).payload})},
   async listTools(){return []},
-  async callTool(server,tool,input){window.__calls.push(server+'/'+tool);
+  async callTool(server,tool,input){window.__calls.push(server+'/'+tool);const SL=+sessionStorage.__slow||0,FL=sessionStorage.__fail;if(SL)await new Promise(z=>setTimeout(z,SL));if(FL&&new RegExp(FL).test(server+'/'+tool))throw new Error('stubbed failure');
    if(server==='Cloudflare'&&tool==='execute'&&/\/queues\//.test(String(input.code))){(window.__queue=window.__queue||[]).push(String(input.code));return {payload:7}}
    if(server==='Cloudflare'&&tool==='execute'){const m=String(input.code).match(/body:\s*(\{[\s\S]*\})\s*\}\);\s*return/);if(!m)return {payload:[]};let b;try{b=JSON.parse(m[1])}catch(e){return {payload:[]}}return {payload:run(b)}}
    const k=server+'/'+tool;return {payload:(DATA.calls||{})[k]||{}}}};
@@ -62,6 +62,9 @@ async def main(a):
                 elif kind == "select":
                     sel, _, val = rest.partition(":"); await pg.select_option(sel, val, timeout=3000)
                 elif kind == "key": await pg.keyboard.press(rest)
+                elif kind == "reload":   # reload:MS[:FAIL] loads the page again with every connector call taking MS, and those matching FAIL (server/tool) failing: what a second visit sees while live data is on its way
+                    ms, _, fl = rest.partition(":")
+                    await pg.evaluate("([a,b])=>{sessionStorage.__slow=a;sessionStorage.__fail=b}", [ms, fl]); await pg.reload(); await pg.wait_for_timeout(500)
                 elif kind == "wait": await pg.wait_for_timeout(int(rest))
                 elif kind == "see":
                     if rest not in await pg.inner_text("body"): errs.append(f"step {st}: text not on the page")
@@ -69,7 +72,8 @@ async def main(a):
                     sel, _, txt = rest.partition(":")
                     if await pg.input_value(sel, timeout=3000) != txt: errs.append(f"step {st}: the box does not hold that text")
                 elif kind == "eval":
-                    if await pg.evaluate(rest) is not True: errs.append(f"step {st}: the check did not return true")
+                    got = await pg.evaluate(rest)
+                    if got is not True: errs.append(f"step {st}: the check did not return true" + (f" ({str(got)[:300]})" if got else ""))
                 elif kind == "sql":
                     sent = await pg.evaluate("window.__sql")
                     if not any(re.search(rest, s or "", re.I) for s in sent): errs.append(f"step {st}: no matching database statement was sent")

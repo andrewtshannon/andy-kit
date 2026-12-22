@@ -1,0 +1,7 @@
+# Speed (22 Dec 2026): last playbooks draw at once with buttons held, live ones release them. Run with --data tests/sequences-guard.json
+wait:800
+eval:(window.name=document.getElementById('seqtable').innerText,window.name.length>40)
+reload:2500
+eval:document.getElementById('seqtable').innerText===window.name&&document.querySelector('.wrap').classList.contains('kit-hold')
+wait:4000
+eval:!document.querySelector('.wrap').classList.contains('kit-hold')&&document.getElementById('seqtable').innerText===window.name

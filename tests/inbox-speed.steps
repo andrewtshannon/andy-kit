@@ -1,0 +1,11 @@
+# Speed (22 Dec 2026): the last list draws at once on a return visit with Archive and Delete held, then live mail releases them; if Gmail fails the old list stays. Run with --data tests/inbox.json
+see:Sian orr
+wait:1500
+reload:3000
+eval:/Sian orr/.test(document.getElementById('list').innerText)&&document.getElementById('list').classList.contains('old')
+eval:getComputedStyle(document.querySelector('#list .ra')).pointerEvents==='none'
+wait:8000
+eval:!document.getElementById('list').classList.contains('old')&&/Sian orr/.test(document.getElementById('list').innerText)
+reload:100:Gmail/
+wait:9000
+eval:/Sian orr/.test(document.body.innerText)

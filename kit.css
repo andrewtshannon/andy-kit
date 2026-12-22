@@ -31,4 +31,6 @@ th{font-size:var(--min-fs);font-weight:600;text-transform:none;letter-spacing:0;
 claude-header.kh-host{display:flex;align-items:center;container-type:inline-size;overflow:visible}.in-strip{flex:1;min-width:0;margin:0!important;padding:0 var(--s2) 0 0!important;border:0!important;background:none!important;position:static!important}
 /* Sizes beyond text and space (Andy 21 Dec 2026: "any blocks or variables needed do them"; Code Guide s1 "Start from the kit"): one name per role, so no page types its own width or height. Page width is the cap for table pages (Andy views at 915-1000px and 600px, Design Guide s11); read width for a reading column. */
 :root{--page-w:1240px;--read-w:760px;--logo:36px;--logo-lg:48px;--logo-xl:56px;--tag-h:24px;--ctl-sm:28px;--touch:44px;--dot:8px;--pop-w:440px;--pop-w-lg:560px;--list-max:260px;--search-w:200px;--filter-w:150px;--ta-sm:64px;--ta:72px}
+/* A saved copy on show (kitHold in kit-util.js): its buttons and boxes wait for live data; links and scrolling still work (Andy 22 Dec 2026) */
+.kit-hold :is(button,input,select,textarea){pointer-events:none;opacity:.55}
 /*KIT:end*/

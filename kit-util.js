@@ -3,6 +3,8 @@
  kitUrl(u) -> u if it is an http(s) link, else "" (links built from data, Code Guide s6).
  Dates, one style on every page (Andy 21 Dec 2026: Firms said "3d ago", Home "3 days ago", Inbox "Dec 20, 10:44 AM"; Writing Guide 8.1 short dates). Each takes an ISO time, a YYYY-MM-DD day (read as that local day) or a Date; a blank or bad value gives "".
  kitDate(x) -> "20 Dec", with the year when it isn't this year ("3 Jun 2025"). kitTime(x) -> "10:44" (24-hour). kitWhen(x) -> kitTime today, else kitDate (lists of emails). kitAgo(x) -> "today", "1d ago" .. "30d ago", "2mo ago", "1y ago" (whole local days; a future date says "today").
+ kitSaved.get(key,days) / kitSaved.set(key,value) -> the last good copy of a page's data, kept in this browser (Andy 22 Dec 2026: "anything else we can speed up?"). A page draws it at once, then the live data replaces it. Save only live data, never an error. get gives null when there is none or it is older than days (default 7); copies over 30 days old are cleared. The database stays the one home.
+ kitHold(el,on) -> greys and blocks the buttons and boxes inside el while a saved copy shows, so nobody acts on old data; links still work.
  kitIcon(name,size) -> one SVG icon as HTML, the one copy of each (Andy 21 Dec 2026: the LinkedIn mark was pasted on 4 pages, Archive and Trash on 2). Names: li (LinkedIn), arch (archive box), del (trash can). size (px number) sets width and height; leave it out and CSS sizes it. Colour follows the text (currentColor).*/
 (function(){
  window.kitEsc=window.kitEsc||function(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});};
@@ -15,6 +17,12 @@
  window.kitWhen=function(x){var d=pd(x);if(!d)return "";return day0(d).getTime()===day0(new Date()).getTime()?kitTime(d):kitDate(d);};
  var ICN={li:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.5h4V21H3zM10 9.5h3.8v1.6h.06c.53-1 1.83-2.06 3.77-2.06 4.03 0 4.77 2.65 4.77 6.1V21h-4v-5.1c0-1.22-.02-2.79-1.7-2.79-1.7 0-1.96 1.33-1.96 2.7V21h-4z"/></svg>',arch:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10h14V9M10 13h4"/></svg>',del:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>'};
  window.kitIcon=function(n,sz){var s=ICN[n]||"";return sz?s.replace("<svg ",'<svg width="'+sz+'" height="'+sz+'" '):s;};
+ var KDB=null,kdb=function(){return KDB||(KDB=new Promise(function(ok,no){var r=indexedDB.open("kit-saved",1);r.onupgradeneeded=function(){r.result.createObjectStore("kv");};r.onsuccess=function(){ok(r.result);setTimeout(function(){try{var c=r.result.transaction("kv","readwrite").objectStore("kv").openCursor();c.onsuccess=function(){var q=c.result;if(!q)return;if(!q.value||Date.now()-q.value.at>30*864e5)q.delete();q.continue();};}catch(e){}},8000);};r.onerror=function(){no(r.error);};}));};
+ window.kitSaved={
+  get:function(k,days){return kdb().then(function(d){return new Promise(function(ok){var q=d.transaction("kv").objectStore("kv").get(k);q.onsuccess=function(){var x=q.result;ok(x&&Date.now()-x.at<(days||7)*864e5?x.v:null);};q.onerror=function(){ok(null);};});}).catch(function(){return null;});},
+  set:function(k,v){return kdb().then(function(d){d.transaction("kv","readwrite").objectStore("kv").put({at:Date.now(),v:v},k);}).catch(function(){});}
+ };
+ window.kitHold=function(el,on){if(el)el.classList.toggle("kit-hold",!!on);};
  window.kitAgo=function(x){var d=pd(x);if(!d)return "";var n=Math.round((day0(new Date())-day0(d))/864e5);return n<=0?"today":n<31?n+"d ago":n<365?Math.round(n/30)+"mo ago":Math.round(n/365)+"y ago";};
 })();
 /*KIT-UTIL:end*/

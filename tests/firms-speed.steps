@@ -1,0 +1,15 @@
+# Speed (22 Dec 2026): a firm's emails draw from the database before Gmail answers, then from the saved copy on a return visit; a failed Gmail read keeps them and says so. Run with --data tests/firms-speed.json
+eval:(sessionStorage.__slow=700,window.__cs=kitG.call,kitG.call=async(s,t,...a)=>{if(t==='search_threads')await new Promise(z=>setTimeout(z,2500));return window.__cs(s,t,...a)},location.hash='firm-TEST1',true)
+wait:1300
+eval:/Subject from the database/.test(document.getElementById('stream').innerText)&&/Loading emails from Gmail/.test(document.getElementById('gstat').innerText)
+wait:2800
+eval:/Snippet from Gmail/.test(document.getElementById('stream').innerText)&&/1 email threads/.test(document.getElementById('gstat').innerText)
+eval:window.__calls.filter(c=>c==='Gmail/search_threads').length<=2
+reload:4000
+eval:(location.hash='firm-TEST1',true)
+wait:300
+eval:/Snippet from Gmail/.test(document.getElementById('stream').innerText)
+reload:300:Gmail/
+eval:(location.hash='firm-TEST1',true)
+wait:9000
+eval:/Snippet from Gmail/.test(document.getElementById('stream').innerText)&&/Gmail didn't answer/.test(document.getElementById('gstat').innerText)

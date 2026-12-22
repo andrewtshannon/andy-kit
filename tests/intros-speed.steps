@@ -1,0 +1,11 @@
+# Speed (22 Dec 2026): last rows draw at once with buttons held, live rows release them. Run with --data tests/intros.json
+see:Test Person
+reload:2500
+see:Test Person
+eval:document.getElementById('out').classList.contains('kit-hold')
+wait:4000
+eval:!document.getElementById('out').classList.contains('kit-hold')
+see:Test Person
+reload:50:Cloudflare/
+wait:8000
+see:Test Person

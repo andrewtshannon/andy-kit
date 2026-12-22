@@ -1,0 +1,6 @@
+# View in CRM from the LinkedIn panel (22 Dec 2026): the hand-off's firm id opens that exact firm with the contact expanded
+see:Test Capital
+eval:(()=>{kitDB.pref.take=async()=>({n:'wrong name',who:'Sam Sample',fid:'f_TEST2'});document.dispatchEvent(new Event('visibilitychange'));return true})()
+wait:500
+see:PE Head
+see:sam@samplepension.org

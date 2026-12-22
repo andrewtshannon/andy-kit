@@ -34,3 +34,11 @@ wait:800
 sql:stop_why='removed by Andy'
 # Automatic playbook steps are not tasks (Andy 22 Dec 2026): open tasks are read through the D1 view open_tasks
 sql:FROM reminders WHERE id IN \(SELECT id FROM open_tasks\)
+# Opened contact: label and value side by side like Lead info; an empty field says "Add X" in italics and opens to edit (Andy 22 Dec 2026)
+click:[data-ex="p_TEST1"]
+wait:500
+eval:(()=>{const b=document.querySelector('[data-fe="p_TEST1|em"]'),d=b.closest('dd').previousElementSibling.getBoundingClientRect();return d.right<=b.getBoundingClientRect().left+12})()
+eval:getComputedStyle(document.querySelector('[data-fe="p_TEST1|note"] .addv')).fontStyle==='italic'
+click:[data-fe="p_TEST1|note"]
+wait:300
+eval:document.activeElement.id==='fein'

@@ -1,0 +1,23 @@
+# Times from the calendar (22 Dec 2026, Andy): free start times worked out in both zones, the draft's times checked back, clashes flagged on Send. Run with --data tests/inbox.json
+eval:(Date.now=()=>Date.parse('2026-12-22T22:00:00Z'),window.__g=[],window.__pairs=[],kitDB.q=async(q,p)=>{if(/^INSERT INTO draft_pairs/.test(q))__pairs.push({id:p[0],c:p[7],f:p[8],proj:p[5],to:p[4]});if(/^UPDATE draft_pairs SET final_text/.test(q))__pairs.find(x=>x.id===p[3]).f=p[0];if(/^SELECT claude_text, final_text FROM draft_pairs WHERE id/.test(q))return __pairs.filter(x=>x.id===p[0]).map(x=>({claude_text:x.c,final_text:x.f}));return []},kitG.doc=async()=>'## 1. Voice\n'+'rule '.repeat(900),kitG.call=async(s,t,a)=>{__g.push([t,a||{}]);if(t==='get_thread')return {payload:{messages:[{id:'x1',sender:'greg@example.com',toRecipients:['andrewtshannon@gmail.com'],ccRecipients:['ann@example.com'],subject:'PodVC deck',date:'2026-12-20T07:00:00Z',plaintextBody:'Can you share more on the fund?'}]}};if(t==='list_events'){if(window.__calFail)throw Object.assign(new Error('x'),{code:'not_granted'});return {payload:a.calendarId?(/family/.test(a.calendarId)?{events:[{summary:'Cleaner',start:{dateTime:'2027-01-07T09:45:00Z'},end:{dateTime:'2027-01-07T14:45:00Z'}}]}:{}):{events:[{summary:'Clayton call',start:{dateTime:'2027-01-07T16:00:00Z'},end:{dateTime:'2027-01-07T17:00:00Z'}},{summary:'Scott call',start:{dateTime:'2027-01-07T17:00:00Z'},end:{dateTime:'2027-01-07T18:00:00Z'}},{summary:'Free hold',transparency:'transparent',start:{dateTime:'2027-01-07T14:00:00Z'},end:{dateTime:'2027-01-07T15:00:00Z'}}]}}}if(t==='create_draft')return {payload:{id:'d'+__g.length,viewUrl:'https://mail.google.com/x'}};return {payload:{}}},sample=async(m,o)=>{const q=m[m.length-1].content;if(/^You are Andy's last-look/.test(q))return {text:'{"flags":["Test flag"]}'};if(/YOU are Claude|You are Claude, Andy's editor/.test(q))return {text:'{"revised":"Hi Greg,\\n\\nHow about Thu (7 Jan) at 9am or 10am ET?\\n\\nAndy","fixes":["one"],"flags":[]}'};if(/Should this reply offer/.test(q)){window.__plan=q;return {text:'{"want":true,"from":"2027-01-07","to":"2027-01-07","tz":"America/New_York","place":"DC","mins":60}'}}if(/List every specific start time/.test(q))return {text:JSON.stringify({times:(window.__times||[['09:00'],['10:00']]).map(x=>({date:'2027-01-07',day:x[1]||'Thu',time:x[0],tz:'America/New_York'}))})};if(/Write the reply now/.test(q))window.__prompt=q;if(/Proofread/.test(q))return {text:'{"typos":[]}'};if(/Do Andy's notes ask/.test(q))return {text:'{"want":false}'};const x=/Revise the email/.test(q)?'Hi Greg,\n\nShorter [a link](https://podvc.com/deck).\n\nAndy':'Hi Greg,\n\nDraft.\n\nAndy';o.onText&&o.onText({text:x});return {text:x}},openThread(1),true)
+wait:800
+type:#dtext:suggest one or two slots on the 7th before my two calls
+click:#draft
+wait:3000
+eval:/FREE START TIMES \(60 minutes, ET\):\nThu 7 Jan: 9am \(2pm UK\), 9:30am \(2:30pm UK\), 10am \(3pm UK\)\n/.test(__prompt)||__prompt.slice(__prompt.indexOf("ANDY'S CALENDAR"),__prompt.indexOf("ANDY'S CALENDAR")+500)
+eval:/4pm to 5pm UK: Clayton call/.test(__prompt)&&!/Free hold/.test(__prompt)
+eval:/Free in your calendar: Thu 7 Jan 9am ET \(2pm yours\), but family: Cleaner · Thu 7 Jan 10am ET \(3pm yours\)/.test(document.getElementById('dnote').textContent)||document.getElementById('dnote').textContent
+eval:(window.__times=[['11:00'],['09:00','Fri']],true)
+click:#send
+wait:600
+eval:/11am ET \(4pm yours\) clashes with Clayton call/.test(document.getElementById('flagbox').textContent)&&/the email says Fri, but that date is a Thu/.test(document.getElementById('flagbox').textContent)||document.getElementById('flagbox').textContent
+# summer time and the date line
+eval:new Date(utcOf('2027-07-01','09:00','America/New_York')).toISOString()==='2027-07-01T13:00:00.000Z'&&new Date(utcOf('2027-03-15','09:00','America/New_York')).toISOString()==='2027-03-15T13:00:00.000Z'&&new Date(utcOf('2027-01-08','09:00','Asia/Tokyo')).toISOString()==='2027-01-08T00:00:00.000Z'
+eval:freeStarts([],'2027-01-07','2027-01-07','America/Los_Angeles',60).map(t=>clock(t,'America/Los_Angeles')+'/'+clock(t,'Europe/London')).join()==='9am/5pm'
+eval:freeStarts([],'2027-01-09','2027-01-10','Europe/London',60).length===0&&zoneName('Europe/Zurich')==='CET'&&zoneName('Asia/Singapore')==='Singapore time'
+# a calendar that can't be read never stops the draft
+eval:(window.__calFail=1,window.__times=null,true)
+type:#rev:offer two times on the 7th
+key:Enter
+wait:2000
+eval:/Calendar isn't allowed on this page yet/.test(document.getElementById('dnote').textContent)&&/Shorter/.test(document.getElementById('dtext').value)||document.getElementById('dnote').textContent

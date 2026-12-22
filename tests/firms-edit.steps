@@ -1,0 +1,26 @@
+# Editing a field (22 Dec 2026). Run with --data tests/firms-playbook.json
+click:text=Test Capital
+wait:800
+click:[data-ex="p_TEST1"]
+wait:400
+# a page redraw while typing keeps the field open, with the text and the cursor, and saves nothing early
+click:[data-fe="p_TEST1|note"]
+type:#fein:half typed
+eval:(window.__n=window.__sql.length,document.querySelector('[data-ex="p_TEST3"]').click(),true)
+wait:500
+eval:document.activeElement.id==='fein'&&document.activeElement.value==='half typed'
+eval:!window.__sql.slice(window.__n).some(s=>/UPDATE people/.test(s))
+# one click on a button elsewhere saves the field and also does what the button does
+click:[data-pbto="p_TEST3"]
+wait:800
+eval:!!document.querySelector('[data-pbpl]')
+sql:UPDATE people SET role=\?,notes=.*half typed
+# one click from field to field
+click:[data-fe="p_TEST1|t"]
+wait:200
+click:[data-fe="p_TEST1|l"]
+wait:400
+eval:document.activeElement.id==='fein'&&document.activeElement.getAttribute('aria-label')==='Location'
+click:[data-ffe="ind"]
+wait:400
+eval:document.activeElement.id==='ffin'

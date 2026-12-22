@@ -13,6 +13,9 @@ Use: kitG.call(server,tool,args[,opts]) -> the same answer mcp.callTool gives. I
  No setup needed: with no kitG.setup and no page global mcp, the block asks claude.use("mcp") itself (once, 6s limit).*/
 (function(){
  let X={};const stats=[],docs={},names={},fresh={},NK="gmail-names";let saveT=0,loadP=null;
+ /* browser copy of the names (Andy 22 Dec 2026: Home showed short names for a few seconds until the database copy came back) */
+ const LK="kit_gmail_names",keep=()=>{try{localStorage.setItem(LK,JSON.stringify(names))}catch(e){}};
+ try{const v=JSON.parse(localStorage.getItem(LK)||"null");if(v&&typeof v==="object")Object.assign(names,v)}catch(e){}
  const saveNames=async()=>{const add=Object.assign({},fresh);if(!Object.keys(add).length||!window.kitDB||!kitDB.pref)return;try{const v=(await kitDB.pref.get(NK))||{};Object.assign(v,add);await kitDB.pref.set(NK,v);Object.keys(add).forEach(k=>{if(fresh[k]===add[k])delete fresh[k]})}catch(e){}};
  const ME=["andrewtshannon@gmail.com","atshannon1@gmail.com","andy@podvc.com"];
  const turn=n=>{n=String(n||"").trim();let m=n.match(/^(.+?),\s*(.+?)\s*\((.+)\)$/);if(m)return (m[3]+" "+m[1]).trim();m=n.match(/^([^,@]+),\s*([^,@]+)$/);return m?(m[2]+" "+m[1]).trim():n};
@@ -21,15 +24,23 @@ Use: kitG.call(server,tool,args[,opts]) -> the same answer mcp.callTool gives. I
  let auto=null;const own=()=>auto||(auto=(window.claude&&window.claude.use?withT(window.claude.use("mcp"),6000,"the connector"):Promise.resolve(null)).catch(()=>null));
  const getMcp=async()=>(X.mcp?X.mcp():pageMcp())||await own();
  const withT=(p,ms,s)=>{let t;return Promise.race([p,new Promise((_,j)=>{t=setTimeout(()=>j(Object.assign(new Error("no answer from "+s+" in "+Math.round(ms/1000)+"s"),{timeout:1})),ms)})]).finally(()=>clearTimeout(t))};
+ let busy=0;const waitQ=[];
  window.kitG={
   setup(o){X=Object.assign({},X,o||{})},
   async call(s,t,args,opts){
+   // Reads run 4 at a time across the page (Andy 22 Dec 2026: 25 at once made the connector drop calls); writes never wait
+   if(READ.test(t)&&!(opts&&opts.noQueue)){while(busy>=4)await new Promise(z=>waitQ.push(z));busy++;try{return await kitG.call(s,t,args,Object.assign({},opts,{noQueue:1}))}finally{busy--;const n=waitQ.shift();if(n)n()}}
+   if(opts&&opts.noQueue){opts=Object.assign({},opts);delete opts.noQueue}
    const m=await getMcp();if(!m)throw new Error(s+" isn't connected");
    const o=Object.assign({},opts||{}),ms=o.ms||(READ.test(t)?45000:0);delete o.ms;
-   const p=Object.keys(o).length?m.callTool(s,t,args,o):m.callTool(s,t,args);
-   const t0=performance.now();let ok=0;
-   try{const r=await(ms?withT(p,ms,s):p);ok=1;return r}
-   finally{stats.push({s,t,ms:Math.round(performance.now()-t0),ok,at:Date.now()});if(stats.length>200)stats.shift()}
+   // Reads retry twice on a passing connector hiccup (server_unavailable / upstream_error), 1.5s then 4s apart; writes never retry, so nothing sends or saves twice (Andy 22 Dec 2026: Inbox said "Gmail didn't answer" while Gmail was fine)
+   for(let a=0;;a++){
+    const p=Object.keys(o).length?m.callTool(s,t,args,o):m.callTool(s,t,args);
+    const t0=performance.now();let ok=0;
+    try{const r=await(ms?withT(p,ms,s):p);ok=1;return r}
+    catch(e){const c=e&&e.code;if(READ.test(t)&&a<2&&(c==="server_unavailable"||c==="upstream_error")){await new Promise(z=>setTimeout(z,a?4000:1500));continue}throw e}
+    finally{stats.push({s,t,ms:Math.round(performance.now()-t0),ok,try:a,at:Date.now()});if(stats.length>200)stats.shift()}
+   }
   },
   docText(doc){
    const out=[],d=(doc&&doc.content)||doc||{};
@@ -59,9 +70,14 @@ Use: kitG.call(server,tool,args[,opts]) -> the same answer mcp.callTool gives. I
   },
   stats,
   ME,names,
-  learn(ms){let nu=0;(ms||[]).forEach(m=>((m&&m.addressDisplayNames)||[]).forEach(d=>{const n=String(d.displayName||"").trim(),k=String(d.emailAddress||"").toLowerCase();if(n&&!n.includes("@")&&k&&!ME.includes(k)&&names[k]!==n){names[k]=n;fresh[k]=n;nu=1}}));if(nu){clearTimeout(saveT);saveT=setTimeout(saveNames,3000)}},
-  namesLoad(){return loadP||(loadP=(async()=>{try{const v=window.kitDB&&kitDB.pref?await kitDB.pref.get(NK):null;if(v&&typeof v==="object")Object.keys(v).forEach(k=>{if(!names[k])names[k]=v[k]});window.dispatchEvent(new Event("kit-names"))}catch(e){}return names})())},
-  watch(s,t,args,h,o){const m=X.mcp?X.mcp():pageMcp();if(!m||!m.watchTool){try{h({type:"error",error:new Error(s+" isn't connected")})}catch(e){}return ()=>{}}return o?m.watchTool(s,t,args,h,o):m.watchTool(s,t,args,h)},
+  learn(ms){let nu=0;(ms||[]).forEach(m=>((m&&m.addressDisplayNames)||[]).forEach(d=>{const n=String(d.displayName||"").trim(),k=String(d.emailAddress||"").toLowerCase();if(n&&!n.includes("@")&&k&&!ME.includes(k)&&names[k]!==n){names[k]=n;fresh[k]=n;nu=1}}));if(nu){keep();clearTimeout(saveT);saveT=setTimeout(saveNames,3000)}},
+  namesLoad(){return loadP||(loadP=(async()=>{try{const v=window.kitDB&&kitDB.pref?await kitDB.pref.get(NK):null;if(v&&typeof v==="object")Object.keys(v).forEach(k=>{if(!names[k])names[k]=v[k]});keep();window.dispatchEvent(new Event("kit-names"))}catch(e){}return names})())},
+  // watch: a passing error is retried twice (1.5s, 4s) before the page hears of it; once data has shown, an error comes with stale:true so the page keeps what it has (Andy 22 Dec 2026: Home said "Couldn't load Gmail" while Inbox loaded)
+  watch(s,t,args,h,o){const m=X.mcp?X.mcp():pageMcp();if(!m||!m.watchTool){try{h({type:"error",error:new Error(s+" isn't connected")})}catch(e){}return ()=>{}}
+   let tries=0,had=false,tm=null;const w=ev=>{if(ev&&ev.type==="data"){tries=0;had=true;return h(ev)}
+    if(ev&&ev.type==="error"&&tries<2&&m.invalidate){const d=tries++?4000:1500;clearTimeout(tm);tm=setTimeout(()=>{Promise.resolve(m.invalidate(s,t)).catch(()=>{})},d);return}
+    return h(ev&&ev.type==="error"?Object.assign({},ev,{stale:had}):ev)};
+   const u=o?m.watchTool(s,t,args,w,o):m.watchTool(s,t,args,w);return ()=>{clearTimeout(tm);if(typeof u==="function")u()}},
   invalidate(s,t){const m=X.mcp?X.mcp():pageMcp();return m&&m.invalidate?Promise.resolve(m.invalidate(s,t)).catch(()=>{}):Promise.resolve()},
   UNDO_FAIL:"Couldn't undo. Find it in Gmail.",
   mailDone(k,who){const E=window.kitEsc||(x=>String(x));return '<span>'+(k==="arch"?"Archived":"Moved to Trash")+': '+E(who)+'</span><button data-undo="'+E(k)+'">Undo</button>'},

@@ -60,11 +60,12 @@ Use: kitDB.setup({mcp:()=>mcp}) once (a getter, since the connector loads later)
   async on(){try{const r=await kitDB.q("SELECT json FROM page_prefs WHERE key='outbox'",[]);return !!(r&&r[0]&&J(r[0].json)&&J(r[0].json).on)}catch(e){return false}},
   async send(input){
    const to=(input.to||[]).join(', '),cc=(input.cc||[]).join(', '),th=input.replyThreadId||'';
-   let dd=await sha([to,cc,input.subject||'',input.body||'',th].join('\n'));
+   const at=input.attach||null; // a deck slug (eg 'deck'): the Worker attaches the live deck PDF (Andy 22 Dec 2026)
+   let dd=await sha([to,cc,input.subject||'',input.body||'',th].concat(at?[at]:[]).join('\n'));
    /* The same email again more than 10 minutes after it went out is a deliberate resend, not a double click: it gets its own row (it would otherwise return the old row's 'sent' without sending; CRM code check 21 Dec 2026) */
    const pr=(await kitDB.q("SELECT state,(strftime('%s','now')-strftime('%s',COALESCE(sent_at,created_at))) age FROM outbox WHERE dedupe=?",[dd]))[0];
    if(pr&&pr.state==='sent'&&+pr.age>600)dd=await sha(dd+'\n'+Date.now());
-   await kitDB.batch([["INSERT OR IGNORE INTO outbox (dedupe, src, to_email, cc, subject, body, reply_thread_id, state, created_by, created_at) VALUES (?,?,?,?,?,?,?,'queued','page',datetime('now'))",[dd,input.src||'page',to,cc,input.subject||'',input.body||'',th||null]],
+   await kitDB.batch([["INSERT OR IGNORE INTO outbox (dedupe, src, to_email, cc, subject, body, reply_thread_id, state, created_by, created_at, attach) VALUES (?,?,?,?,?,?,?,'queued','page',datetime('now'),?)",[dd,input.src||'page',to,cc,input.subject||'',input.body||'',th||null,at]],
     ["UPDATE outbox SET state='queued', why=NULL WHERE dedupe=? AND state='held'",[dd]]],"outbox");
    /* Push (Andy 21 Dec 2026: sends in seconds, not on the next minute): one connector call reads the row's id and puts {outbox_id} on the Cloudflare Queue "outbox-now"; the podvc.com Worker sends it at once. A failed push is only logged: the row stays queued and the Worker's 1-minute run sends it */
    let pushed=false;

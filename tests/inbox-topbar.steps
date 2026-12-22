@@ -16,9 +16,10 @@ eval:curT&&curT.id!=='t1'&&document.getElementById('arch').textContent==='Archiv
 click:#back
 wait:300
 eval:getComputedStyle(document.getElementById('back')).display==='none'&&document.querySelectorAll('#list .irow').length>0
-# The row stays pinned while an email is open, as opening scrolls to the newest message
+# An opened email starts at the top (22 Dec 2026, Andy), and the row stays pinned on scrolling
 click:#list .row >> nth=0
 wait:400
+eval:window.scrollY===0
 eval:(document.querySelector('.wrap').style.paddingBottom='3000px',window.scrollTo(0,900),true)
 wait:200
 eval:window.scrollY>500&&document.getElementById('back').getBoundingClientRect().top>=0&&document.getElementById('back').getBoundingClientRect().top<60

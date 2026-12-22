@@ -4,7 +4,7 @@ wait:800
 type:#dtext:suggest one or two slots on the 7th before my two calls
 click:#draft
 wait:3000
-eval:/FREE START TIMES \(60 minutes, ET\):\nThu 7 Jan: 9am \(2pm UK\), 9:30am \(2:30pm UK\), 10am \(3pm UK\)\n/.test(__prompt)||__prompt.slice(__prompt.indexOf("ANDY'S CALENDAR"),__prompt.indexOf("ANDY'S CALENDAR")+500)
+eval:/FREE START TIMES \(60 minutes, ET\):\nThu 7 Jan: 9am \(2pm UK\), 10am \(3pm UK\)\n/.test(__prompt)||__prompt.slice(__prompt.indexOf("ANDY'S CALENDAR"),__prompt.indexOf("ANDY'S CALENDAR")+500)
 eval:/4pm to 5pm UK: Clayton call/.test(__prompt)&&!/Free hold/.test(__prompt)
 eval:/Free in your calendar: Thu 7 Jan 9am ET \(2pm yours\), but family: Cleaner · Thu 7 Jan 10am ET \(3pm yours\)/.test(document.getElementById('dnote').textContent)||document.getElementById('dnote').textContent
 eval:(window.__times=[['11:00'],['09:00','Fri']],true)
@@ -15,6 +15,9 @@ eval:/11am ET \(4pm yours\) clashes with Clayton call/.test(document.getElementB
 eval:new Date(utcOf('2027-07-01','09:00','America/New_York')).toISOString()==='2027-07-01T13:00:00.000Z'&&new Date(utcOf('2027-03-15','09:00','America/New_York')).toISOString()==='2027-03-15T13:00:00.000Z'&&new Date(utcOf('2027-01-08','09:00','Asia/Tokyo')).toISOString()==='2027-01-08T00:00:00.000Z'
 eval:freeStarts([],'2027-01-07','2027-01-07','America/Los_Angeles',60).map(t=>clock(t,'America/Los_Angeles')+'/'+clock(t,'Europe/London')).join()==='9am/5pm'
 eval:freeStarts([],'2027-01-09','2027-01-10','Europe/London',60).length===0&&zoneName('Europe/Zurich')==='CET'&&zoneName('Asia/Singapore')==='Singapore time'
+# on the hour by default; half hours when one is named, or when no hour is free
+eval:freeStarts([],'2027-01-07','2027-01-07','America/New_York',60,true).length===7&&freeStarts([],'2027-01-07','2027-01-07','America/New_York',60).length===4
+eval:(()=>{const h=x=>Date.parse('2027-01-07T'+x+':00Z'),b=[['07:00','14:30'],['15:30','21:00']].map(([a,c])=>({a:h(a),b:h(c)}));return freeStarts(b,'2027-01-07','2027-01-07','America/New_York',60).map(t=>clock(t,'America/New_York')).join()==='9:30am'})()
 # a calendar that can't be read never stops the draft
 eval:(window.__calFail=1,window.__times=null,true)
 type:#rev:offer two times on the 7th

@@ -26,10 +26,14 @@ Use: kitG.call(server,tool,args[,opts]) -> the same answer mcp.callTool gives. I
   async call(s,t,args,opts){
    const m=await getMcp();if(!m)throw new Error(s+" isn't connected");
    const o=Object.assign({},opts||{}),ms=o.ms||(READ.test(t)?45000:0);delete o.ms;
-   const p=Object.keys(o).length?m.callTool(s,t,args,o):m.callTool(s,t,args);
-   const t0=performance.now();let ok=0;
-   try{const r=await(ms?withT(p,ms,s):p);ok=1;return r}
-   finally{stats.push({s,t,ms:Math.round(performance.now()-t0),ok,at:Date.now()});if(stats.length>200)stats.shift()}
+   // Reads retry twice on a passing connector hiccup (server_unavailable / upstream_error), 1.5s then 4s apart; writes never retry, so nothing sends or saves twice (Andy 22 Dec 2026: Inbox said "Gmail didn't answer" while Gmail was fine)
+   for(let a=0;;a++){
+    const p=Object.keys(o).length?m.callTool(s,t,args,o):m.callTool(s,t,args);
+    const t0=performance.now();let ok=0;
+    try{const r=await(ms?withT(p,ms,s):p);ok=1;return r}
+    catch(e){const c=e&&e.code;if(READ.test(t)&&a<2&&(c==="server_unavailable"||c==="upstream_error")){await new Promise(z=>setTimeout(z,a?4000:1500));continue}throw e}
+    finally{stats.push({s,t,ms:Math.round(performance.now()-t0),ok,try:a,at:Date.now()});if(stats.length>200)stats.shift()}
+   }
   },
   docText(doc){
    const out=[],d=(doc&&doc.content)||doc||{};

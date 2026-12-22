@@ -1,6 +1,6 @@
 # andy-kit
 
-The one master copy of the shared code on Andy Shannon's Claude tool pages (Outreach, Inbox, Sequences, Sweeps, Intros, LP Contact Finder, York, London, Home, People, Component kit). Every new tool page joins this list.
+The one master copy of the shared code on Andy Shannon's Claude tool pages (Outreach, Inbox, Sequences, Sweeps, Intros, LP finder, York, London, Home, People, Component kit). Every new tool page joins this list.
 
 | File | Block it masters |
 |---|---|

@@ -8,6 +8,7 @@ eval:document.querySelector('#li a.lib').nextElementSibling.className==='crm-r'&
 eval:document.querySelector('#li a.lib').href==='https://www.linkedin.com/in/greg-jania-b40b154/'
 eval:/NR · A/.test(document.getElementById('li').innerText)&&!/last /.test(document.getElementById('li').innerText)
 sql:contact_li[\s\S]*greg\.jania@apg-am\.com
+eval:document.getElementById('crmfirm').getAttribute('href').endsWith('#firm-1-1')
 click:#crmfirm
 wait:600
 sql:page_prefs.*open_firm.*APG Asset Management

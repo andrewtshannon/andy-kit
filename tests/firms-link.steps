@@ -1,0 +1,13 @@
+# A link that names the firm (22 Dec 2026): #firm-<id>-<person id> or #name-<firm>; the tag is cleared, and the matching hand-off doesn't open it again. Run with --data tests/firms.json
+see:Test Capital
+eval:!document.getElementById('bar').classList.contains('onfirm')
+eval:(location.hash='firm-TEST2-TEST2',true)
+wait:400
+eval:document.getElementById('bar').classList.contains('onfirm')&&/Sample Pension/.test(document.getElementById('app').innerText)&&!/Test Capital/.test(document.getElementById('app').innerText)&&location.hash===''
+see:sam@samplepension.org
+eval:(kitDB.pref.take=async()=>{window.__t=(window.__t||0)+1;return window.__t===1?{n:'Test Capital'}:null},document.dispatchEvent(new Event('visibilitychange')),true)
+wait:300
+eval:window.__t>=1&&/Sample Pension/.test(document.getElementById('app').innerText)
+eval:(kitDB.pref.take=async()=>null,location.hash='name-test-capital',true)
+wait:400
+eval:/Test Capital/.test(document.getElementById('app').innerText)&&!/Sample Pension/.test(document.getElementById('app').innerText)

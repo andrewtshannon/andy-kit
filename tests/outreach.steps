@@ -6,6 +6,7 @@ eval:CD.mode==='d1'&&allRows.length===3
 sql:SELECT id,data,rev FROM outreach_cards
 eval:!(window.__dbw||[]).some(w=>w.n==='people'||w.n==='lists')
 # F box writes the open_firm handoff
+eval:/#name-[a-z0-9-]+$/.test(document.querySelector('a[data-fk]').getAttribute('href'))
 click:a[data-fk] >> nth=0
 wait:500
 sql:INSERT INTO page_prefs .*open_firm

@@ -37,3 +37,5 @@ eval:(document.querySelector('#cn a[data-cn]').addEventListener('click',e=>e.pre
 click:#cn a[data-cn]
 wait:300
 sql:INSERT INTO page_prefs .*"open_firm"
+# The firm travels in the link (22 Dec 2026), so Firms opens it at its first draw
+eval:/#firm-[0-9A-Za-z]+/.test(document.querySelector('#cn a[data-cn]').getAttribute('href'))

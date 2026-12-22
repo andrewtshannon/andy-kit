@@ -1,0 +1,75 @@
+# Moving between emails mid-way (22 Dec 2026 refactor): a slow load, Draft, save or Send only ever touches the thread it started on. Run with --data tests/inbox.json
+eval:(window.__g=[],window.__slow={},kitDB.q=async()=>[],kitDB.outbox.on=async()=>true,window.th=id=>({payload:{messages:[{id:'x'+id,sender:id+'@example.com',toRecipients:['andrewtshannon@gmail.com'],subject:'S '+id,date:'2026-12-20T07:00:00Z',plaintextBody:'Body of '+id}]}}),kitG.call=async(s,t,a)=>{__g.push([t,JSON.parse(JSON.stringify(a||{}))]);const w=__slow[t+(a.threadId||'')]||__slow[t];if(w)await new Promise(r=>setTimeout(r,w));if(t==='get_thread')return th(a.threadId);if(t==='list_drafts')return {payload:{drafts:window.__drafts||[]}};if(t==='create_draft')return {payload:{id:'d'+__g.length}};return {payload:{}}},true)
+# 1 slow thread A, then B: the reply still goes to B
+eval:(__slow.get_threadt1=900,openThread(1),openThread(2),true)
+wait:1300
+eval:curT.id==='t2'&&recips[0].email==='t2@example.com'&&/Body of t2/.test(document.getElementById('msgs').textContent)
+# 2 Draft on A, move to B while Claude writes: nothing lands on B
+eval:(window.__s=0,sample=async(m,o)=>{__s++;await new Promise(r=>setTimeout(r,700));o&&o.onText&&o.onText({text:'DRAFT FOR A'});return {text:'DRAFT FOR A'}},openThread(1),true)
+wait:1300
+eval:(document.getElementById('dtext').value='say hello',doDraft(false),true)
+wait:300
+eval:(go(1),true)
+wait:4000
+eval:curT.id==='t2'&&document.getElementById('dtext').value===''&&!drafted&&!__g.some(c=>c[0]==='create_draft')
+# 3 save running, then Next: Next waits, the save goes to A and B's own draft is not deleted
+eval:(window.__drafts=[{id:'dB',threadId:'t3',date:'2026-12-20',plaintextBody:'B draft text'},{id:'dA',threadId:'t2',date:'2026-12-20',plaintextBody:'A draft text'}],sample=null,openThread(2),true)
+wait:600
+eval:view.draftId==='dA'&&drafted
+eval:(__slow.create_draft=700,__g.length=0,saveDraft(true),go(1),true)
+wait:2000
+eval:curT.id==='t3'&&view.draftId==='dB'&&__g.filter(c=>c[0]==='delete_draft').map(c=>c[1].draftId).join()==='dA'&&__g.find(c=>c[0]==='create_draft')[1].to[0]==='t2@example.com'
+# 4 Send armed on A, open B: B's Send starts at the check again
+eval:(openThread(2),true)
+wait:600
+eval:(sendNow(),true)
+wait:400
+eval:document.getElementById('send').textContent==='Confirm send'&&!!sendArm
+eval:(openThread(3),true)
+wait:500
+eval:!sendArm&&document.getElementById('send').textContent==='Send'
+# 5 Send on A, move to B while it sends: A's text and address go out, A's draft goes, B is untouched
+eval:(__drafts=[{id:'dA2',threadId:'t2',date:'2026-12-20',plaintextBody:'A draft text'},{id:'dB',threadId:'t3',date:'2026-12-20',plaintextBody:'B draft text'}],openThread(2),true)
+wait:600
+eval:(kitDB.outbox.send=async o=>{window.__o=o;await new Promise(r=>setTimeout(r,900));return {id:'g1'}},__g.length=0,sendNow(),true)
+wait:300
+eval:(sendNow(),setTimeout(()=>go(1),100),true)
+wait:2200
+eval:__o.to[0]==='t2@example.com'&&/A draft/.test(__o.body)&&__o.replyThreadId==='t2'
+eval:curT.id==='t3'&&view.draftId==='dB'&&!document.getElementById('send').classList.contains('hide')&&__g.filter(c=>c[0]==='delete_draft').map(c=>c[1].draftId).join()==='dA2'
+# 6 a Send that fails after leaving is said at the top
+eval:(openThread(2),true)
+wait:600
+eval:(kitDB.outbox.send=async o=>{await new Promise(r=>setTimeout(r,700));throw new Error('no answer')},sendNow(),true)
+wait:300
+eval:(sendNow(),setTimeout(()=>go(1),100),true)
+wait:1800
+eval:/Reply to .*no answer/.test(document.getElementById('status').textContent)
+# 7 sent and still open: no second Send
+eval:(kitDB.outbox.send=async o=>({id:'g2'}),openThread(2),true)
+wait:600
+eval:(sendNow(),true)
+wait:300
+eval:(sendNow(),true)
+wait:600
+eval:(document.getElementById('dtext').onblur(),['send','later','attl'].every(i=>getComputedStyle(document.getElementById(i)).display==='none')&&/^Sent/.test(document.getElementById('snote').textContent)&&!/not logged/.test(document.getElementById('snote').textContent))
+# 8 list: archive keeps its Undo row through a redraw; Next skips an archived email; Undo brings it back
+eval:(closeThread(),true)
+wait:300
+click:#list .irow[data-t="t1"] [data-act="arch"]
+eval:(renderList(),!!document.querySelector('.irow.done[data-t="t1"] [data-undo]'))
+eval:step(0,1)===2
+click:.irow.done[data-t="t1"] [data-undo]
+eval:document.querySelectorAll('#list .irow:not(.done)').length===5
+# 9 search from inside a thread goes back to a filtered list
+eval:(openThread(2),true)
+wait:400
+click:#qb
+type:#q:hargreaves
+wait:400
+eval:!curT&&document.querySelectorAll('#list .irow').length===1&&!document.getElementById('foot').classList.contains('hide')
+type:#q:zzzz
+eval:/Nothing matches/.test(document.getElementById('list').textContent)
+# 10 Deck PDF ticks itself only for a blocked link
+eval:saysBlocked("Thanks but link was blocked by security\n\n____________\nFrom: Andy")&&saysBlocked("I can’t open the deck.")
+eval:!saysBlocked("We take security seriously. Social security and the page count.")&&!saysBlocked("My calendar is blocked Friday. Here is a link to book.")&&!saysBlocked("Thanks will take a look.\n\n____________\nFrom: x\nlink was blocked")

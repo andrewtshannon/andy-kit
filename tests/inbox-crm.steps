@@ -2,7 +2,9 @@
 wait:800
 eval:(openThread(1),true)
 wait:1200
-eval:/APG Asset Management/.test(document.getElementById('crmfirm').textContent)
+# 22 Dec 2026, Andy: the name is the link to the firm, shown once, no dot after the LinkedIn square
+eval:document.getElementById('crmfirm').textContent==='Greg Jania'&&/APG Asset Management/.test(document.getElementById('li').innerText)
+eval:document.querySelector('#li a.lib').nextElementSibling.className==='crm-r'&&!/^·/.test(document.querySelector('.crm-r').textContent)
 eval:document.querySelector('#li a.lib').href==='https://www.linkedin.com/in/greg-jania-b40b154/'
 eval:/NR · A/.test(document.getElementById('li').innerText)&&!/last /.test(document.getElementById('li').innerText)
 sql:contact_li[\s\S]*greg\.jania@apg-am\.com
@@ -36,3 +38,5 @@ eval:document.getElementById('attv').classList.contains('hide')
 # Bare addresses in an email are links (21 Dec 2026), Google redirect stripped
 eval:/<a href="https:\/\/claude\.ai\/code\/s1"[^>]*>https:\/\/claude\.ai\/code\/s1<\/a>\./.test(rich("chat: https://www.google.com/url?q=https://claude.ai/code/s1&sa=E."))
 eval:rich("see [deck](https://podvc.com/d)").split("<a ").length===2
+# Outlook leftovers never show (22 Dec 2026): logo codes with their link, doubled mailto and tel
+eval:rich("Hi\n[cid:x-1]<https://a.com/>\n[cid:x-2]\nWeb<https://a.com/>\nr@a.com<mailto:r@a.com>\n215<tel:215>")==='Hi\n<a href="https://a.com/" target="_blank" rel="noopener">Web</a>\nr@a.com\n215'

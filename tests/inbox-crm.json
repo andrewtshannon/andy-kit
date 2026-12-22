@@ -125,8 +125,7 @@
        "id": "a2",
        "partId": "2"
       }
-     ],
-     "htmlBody": "<p>Thanks</p><img src=\"cid:image001.png@01DB\">"
+     ]
     }
    ]
   },
@@ -135,6 +134,10 @@
    "mimeType": "text/plain",
    "size": 11,
    "content": "SGVsbG8gQW5keQo="
+  },
+  "Gmail/get_message": {
+   "id": "m1",
+   "htmlBody": "<p>Thanks</p><img src=\"cid:image001.png@01DB\">"
   }
  },
  "sql": [

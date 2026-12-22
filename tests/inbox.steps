@@ -1,6 +1,7 @@
-# Inbox (21 Dec 2026): KIT-HEAD header: count of emails, search by sender or subject, Settings holds Refresh, Stats, Log and the update time
+# Inbox (21 Dec 2026): KIT-HEAD header: search by sender or subject, Settings holds Refresh, Stats, Log and the update time
 wait:500
-eval:/5/.test(document.getElementById('khn').textContent)
+# 22 Dec 2026, Andy: no email count in the header
+eval:getComputedStyle(document.getElementById('khn')).display==='none'&&document.querySelectorAll('#list .irow').length===5
 click:#qb
 type:#q:boston
 wait:300

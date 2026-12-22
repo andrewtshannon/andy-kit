@@ -42,3 +42,7 @@ eval:getComputedStyle(document.querySelector('[data-fe="p_TEST1|note"] .addv')).
 click:[data-fe="p_TEST1|note"]
 wait:300
 eval:document.activeElement.id==='fein'
+# The playbook dropdown uses the page's field style (22 Dec 2026: it had none, so it drew grey)
+eval:(()=>{document.querySelector('[data-pbto="p_TEST3"]').click();return true})()
+wait:400
+eval:document.querySelector('[data-pbpl]').classList.contains('fi')

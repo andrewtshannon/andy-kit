@@ -3,7 +3,7 @@ eval:(sessionStorage.__slow=700,window.__cs=kitG.call,kitG.call=async(s,t,...a)=
 wait:1300
 eval:/Subject from the database/.test(document.getElementById('stream').innerText)&&/Loading emails from Gmail/.test(document.getElementById('gstat').innerText)
 wait:2800
-eval:/Snippet from Gmail/.test(document.getElementById('stream').innerText)&&/1 email threads/.test(document.getElementById('gstat').innerText)
+eval:/Snippet from Gmail/.test(document.getElementById('stream').innerText)&&/1 email thread ·/.test(document.getElementById('gstat').innerText)
 eval:window.__calls.filter(c=>c==='Gmail/search_threads').length<=2
 reload:4000
 eval:(location.hash='firm-TEST1',true)

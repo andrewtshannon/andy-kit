@@ -1,0 +1,20 @@
+# Known person, new address (22 Dec 2026, Andy: Cecile Retaureau showed Not in CRM): matched by full name, says the address is new, Save email stores it. Run with --data tests/inbox-alias.json
+wait:800
+eval:(openThread(1),true)
+wait:1200
+eval:(crmLine(curT,{email:'greg@newplace.com',name:'Greg New'}),true)
+wait:900
+eval:/Big Pension/.test(document.getElementById('li').innerText)&&/new email address/.test(document.getElementById('li').innerText)&&!/Not in CRM/.test(document.getElementById('li').innerText)&&!document.getElementById('crmadd')
+click:#crmsave
+wait:600
+sql:INSERT INTO identities .*greg@newplace.com.*p_G
+sql:UPDATE contact_sugg SET status='added'
+eval:!document.getElementById('crmsave')&&!/new email address/.test(document.getElementById('li').innerText)
+# the name can come from the address itself
+eval:(crmLine(curT,{email:'greg.new@newplace.com',name:''}),true)
+wait:900
+eval:/Big Pension/.test(document.getElementById('li').innerText)
+# two people with that name: no guess
+eval:(crmLine(curT,{email:'two@newplace.com',name:'Two Same'}),true)
+wait:900
+eval:/Not in CRM/.test(document.getElementById('li').innerText)&&!!document.getElementById('crmadd')

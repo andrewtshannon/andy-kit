@@ -13,6 +13,9 @@ Use: kitG.call(server,tool,args[,opts]) -> the same answer mcp.callTool gives. I
  No setup needed: with no kitG.setup and no page global mcp, the block asks claude.use("mcp") itself (once, 6s limit).*/
 (function(){
  let X={};const stats=[],docs={},names={},fresh={},NK="gmail-names";let saveT=0,loadP=null;
+ /* browser copy of the names (Andy 22 Dec 2026: Home showed short names for a few seconds until the database copy came back) */
+ const LK="kit_gmail_names",keep=()=>{try{localStorage.setItem(LK,JSON.stringify(names))}catch(e){}};
+ try{const v=JSON.parse(localStorage.getItem(LK)||"null");if(v&&typeof v==="object")Object.assign(names,v)}catch(e){}
  const saveNames=async()=>{const add=Object.assign({},fresh);if(!Object.keys(add).length||!window.kitDB||!kitDB.pref)return;try{const v=(await kitDB.pref.get(NK))||{};Object.assign(v,add);await kitDB.pref.set(NK,v);Object.keys(add).forEach(k=>{if(fresh[k]===add[k])delete fresh[k]})}catch(e){}};
  const ME=["andrewtshannon@gmail.com","atshannon1@gmail.com","andy@podvc.com"];
  const turn=n=>{n=String(n||"").trim();let m=n.match(/^(.+?),\s*(.+?)\s*\((.+)\)$/);if(m)return (m[3]+" "+m[1]).trim();m=n.match(/^([^,@]+),\s*([^,@]+)$/);return m?(m[2]+" "+m[1]).trim():n};
@@ -67,8 +70,8 @@ Use: kitG.call(server,tool,args[,opts]) -> the same answer mcp.callTool gives. I
   },
   stats,
   ME,names,
-  learn(ms){let nu=0;(ms||[]).forEach(m=>((m&&m.addressDisplayNames)||[]).forEach(d=>{const n=String(d.displayName||"").trim(),k=String(d.emailAddress||"").toLowerCase();if(n&&!n.includes("@")&&k&&!ME.includes(k)&&names[k]!==n){names[k]=n;fresh[k]=n;nu=1}}));if(nu){clearTimeout(saveT);saveT=setTimeout(saveNames,3000)}},
-  namesLoad(){return loadP||(loadP=(async()=>{try{const v=window.kitDB&&kitDB.pref?await kitDB.pref.get(NK):null;if(v&&typeof v==="object")Object.keys(v).forEach(k=>{if(!names[k])names[k]=v[k]});window.dispatchEvent(new Event("kit-names"))}catch(e){}return names})())},
+  learn(ms){let nu=0;(ms||[]).forEach(m=>((m&&m.addressDisplayNames)||[]).forEach(d=>{const n=String(d.displayName||"").trim(),k=String(d.emailAddress||"").toLowerCase();if(n&&!n.includes("@")&&k&&!ME.includes(k)&&names[k]!==n){names[k]=n;fresh[k]=n;nu=1}}));if(nu){keep();clearTimeout(saveT);saveT=setTimeout(saveNames,3000)}},
+  namesLoad(){return loadP||(loadP=(async()=>{try{const v=window.kitDB&&kitDB.pref?await kitDB.pref.get(NK):null;if(v&&typeof v==="object")Object.keys(v).forEach(k=>{if(!names[k])names[k]=v[k]});keep();window.dispatchEvent(new Event("kit-names"))}catch(e){}return names})())},
   // watch: a passing error is retried twice (1.5s, 4s) before the page hears of it; once data has shown, an error comes with stale:true so the page keeps what it has (Andy 22 Dec 2026: Home said "Couldn't load Gmail" while Inbox loaded)
   watch(s,t,args,h,o){const m=X.mcp?X.mcp():pageMcp();if(!m||!m.watchTool){try{h({type:"error",error:new Error(s+" isn't connected")})}catch(e){}return ()=>{}}
    let tries=0,had=false,tm=null;const w=ev=>{if(ev&&ev.type==="data"){tries=0;had=true;return h(ev)}

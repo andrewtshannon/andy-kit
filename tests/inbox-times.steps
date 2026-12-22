@@ -21,3 +21,13 @@ type:#rev:offer two times on the 7th
 key:Enter
 wait:2000
 eval:/Calendar isn't allowed on this page yet/.test(document.getElementById('dnote').textContent)&&/Shorter/.test(document.getElementById('dtext').value)||document.getElementById('dnote').textContent
+# a draft reopened after a reload has no conversation: Revise reads the guides and thread again, turns start and end with Andy's side, and a failed try leaves nothing behind
+eval:(window.__calFail=0,convo=[],lastProj='',document.getElementById('dtext').value='Hi Greg,\n\nHow about [ANDY: first slot] ET?\n\nAndy',window.__s=sample,sample=async(m,o)=>{if(m.length>1){window.__turns=m.map(x=>x.role).join();window.__turns1=m[0].content;window.__turnsN=m[m.length-1].content;if(window.__boom){window.__boom=0;throw new Error('stub')}}return window.__s(m,o)},window.__boom=1,true)
+type:#rev:fill in the two slots before my calls
+key:Enter
+wait:2000
+eval:/Drafting failed: stub/.test(document.getElementById('dnote').textContent)&&convo.length===0&&/first slot/.test(document.getElementById('dtext').value)
+type:#rev:fill in the two slots before my calls
+key:Enter
+wait:2500
+eval:__turns==='user,assistant,user'&&/EMAIL THREAD/.test(__turns1)&&/FREE START TIMES/.test(__turnsN)&&/Shorter/.test(document.getElementById('dtext').value)||__turns+document.getElementById('dnote').textContent

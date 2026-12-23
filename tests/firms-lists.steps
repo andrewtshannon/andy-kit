@@ -54,3 +54,7 @@ click:[data-lsrm="LI - Invited"]
 click:[data-lsrmgo]
 wait:600
 sql:SET archived_at=.*NOT EXISTS.*"LI - Invited"
+# a reload on this view, with nothing changed since the saved copy, still ends up editable
+reload:200
+wait:4000
+eval:document.querySelectorAll('[data-lsed]').length>5

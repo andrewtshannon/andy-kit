@@ -34,6 +34,7 @@ BLOCKS = [("KIT:v4", r"/\*KIT:v4 start.*?/\*KIT:end\*/", "kit.css"),
           ("DB", r"/\*DB:v1 start.*?/\*DB:end\*/", "db.js"),
           ("GAPI", r"/\*GAPI:v1 start.*?/\*GAPI:end\*/", "gapi.js"),
           ("KIT-UTIL", r"/\*KIT-UTIL:v1 start.*?/\*KIT-UTIL:end\*/", "kit-util.js"),
+          ("KIT-MSG", r"/\*KIT-MSG:v1 start.*?/\*KIT-MSG:end\*/", "kit-msg.js"),
           ("RTSYNC", r"/\*RTSYNC:v1 start.*?/\*RTSYNC:end\*/", "rtsync.js"),
           ("COL-RESIZE", r"/\*COL-RESIZE:v1 start.*?/\*COL-RESIZE:end\*/", "col-resize.js")]
 
@@ -78,13 +79,14 @@ LINT = [("raw px size or space", r"(?:font-size|gap|padding(?:-[a-z]+)?|margin(?
         ("own LinkedIn, Archive or Trash icon (use kitIcon, KIT-UTIL)", r"M4\.98 3\.5a2\.5|M4 7h16M9 7V4h6v3|<rect x=\"3\" y=\"4\" width=\"18\" height=\"5\""),
         ("own Gmail archive or trash call (use kitG.mail, GAPI)", r"[\"'](?:un)?(?:label|trash)_thread[\"']\s*,\s*\{\s*threadId"),
         ("connector watch or refresh outside GAPI (use kitG.watch / kitG.invalidate)", r"\bmcp\.(?:watchTool|invalidate)\("),
+        ("message in a plain text box, so links show as code (use <kit-msg>, KIT-MSG)", r"<textarea\b(?=[^>]*(?:class=\"draft|aria-label=\"(?:Message|LI note)))"),
         ("own person_checks read (use kitDB.checks, DB)", r"FROM person_checks\b(?![^\"]*\bWHERE)")]
 SKIP = [r"var\(--[\w-]+,[^()]*(?:\([^()]*\))?[^()]*\)", r"env\([^)]*\)", r"<style>:root\{color-scheme.*?</style>", r"--[\w-]+\s*:\s*[^;}]*", r"@(?:media|container)\s*\([^{]*\{", r"/\*.*?\*/"]
 
 def lint(paths):
     bad = 0
     for p in paths:
-        s = pathlib.Path(p).read_text()
+        s = s0 = pathlib.Path(p).read_text()
         for _, rx, _ in BLOCKS:
             s = re.sub(rx, "", s, flags=re.S)
         for rx in SKIP:
@@ -92,6 +94,8 @@ def lint(paths):
         hits = []
         if "KIT-UTIL:v1 start" not in pathlib.Path(p).read_text():
             hits.append("  missing block: KIT-UTIL (kitEsc, kitUrl) - every page carries it")
+        if "<kit-msg" in s0 and "KIT-MSG:v1 start" not in s0:
+            hits.append("  missing block: KIT-MSG - the page uses <kit-msg>, which stays a dead box without it")
         for name, rx in LINT:
             for m in re.finditer(rx, s):
                 hits.append(f"  {name}: ...{s[max(0, m.start()-30):m.end()+10]!r}")

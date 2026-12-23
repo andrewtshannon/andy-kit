@@ -1,5 +1,6 @@
 /*COMPOSE:v1 start. Shared email compose for Andy's tool pages (Andy 19 Dec 2026: "as much shared code as possible"; lifted from the Outreach page's learning loop). Change it once in andy-kit (compose.js), then sync every page that carries it (Outreach, People).
 Pages call kitCompose.setup({mcp:()=>mcp, d1:(sql,params)=>d1(sql,params), sampler:()=>sampler, src:'outreach'}) once (src names the page on outbox rows); getters, because mcp and sample load later.
+Needs KIT-MSG (kit-msg.js): the body box shows links as words.
 Parts:
  - pairs: the draft_pairs learning loop in D1 podvc (same table as Inbox and Outreach). Claude's draft is stored next to what Andy sends; recent edits feed every new draft. pairs.out(key,o) when Claude writes a draft, pairs.edit(key,o) when Andy edits, pairs.final(key,o,status) on send ('sent') or Gmail draft ('saved'), pairs.recent({key,proj,channel,label}) -> prompt text with Andy's recent edits and sends, pairs.last(key,proj) -> newest unsent row (to restore a draft). o = {proj, recipient, subject, text, channel}. key = the page's id for the recipient (card id on Outreach, person id on People). All silent: a failure never blocks writing or sending.
  - checks: mech(body,name) -> flags for placeholders, doubled words, broken links, wrong first name; lastLook(body,{name,firm,context}) -> flags from a quick Claude read (typos, wrong person, unfinished text, claims the context contradicts); checks(body,o) = both.
@@ -80,7 +81,7 @@ window.kitCompose=(function(){
 .kc-f label{flex:none;width:56px;color:var(--mut);font-size:var(--min-fs)}
 .kc-f input{flex:1;min-width:0;height:40px;border:0;background:none;color:var(--fg);font:inherit;font-size:var(--fs);outline:none}
 .kc-f .kc-cc{flex:none;background:none;border:0;padding:0;color:var(--acc);font-weight:600;font-size:var(--min-fs)}
-.kc textarea{display:block;width:100%;min-height:160px;padding:var(--s3);border:0;background:none;color:var(--fg);font:inherit;font-size:var(--fs);line-height:1.5;resize:none;overflow:hidden;outline:none}
+.kc kit-msg{min-height:160px;padding:var(--s3);border:0;background:none;font:inherit;font-size:var(--fs);line-height:1.5;outline:none}
 .kc-fl{margin:0 var(--s3) var(--s3);padding:var(--s2) var(--s3);border-radius:var(--radius);background:var(--warnbg);color:var(--warn);font-size:var(--min-fs);display:grid;gap:var(--s1)}
 .kc-fl[hidden]{display:none}
 .kc-ac{display:flex;align-items:center;gap:var(--s2);padding:var(--s3);border-top:1px solid var(--line)}
@@ -101,26 +102,23 @@ window.kitCompose=(function(){
   style();const S=o.state;
   if(!S.init){S.init=1;S.to=(o.to||[]).join(', ');S.cc='';S.subject=o.subject||'';S.body='';S.flags=[];S.msg='';S.cls='';S.ccOn=false;
    pairs.last(o.key,o.proj).then(r=>{if(r&&!S.body&&!S.touched){S.body=r.final_text||'';S.subject=S.subject||r.subject||'';S.claude=r.claude_text||'';draw()}})}
-  const T=()=>host.querySelector('textarea');
-  const grow=()=>{const t=T();if(t){t.style.height='auto';t.style.height=Math.max(160,t.scrollHeight)+'px'}};
   function draw(){
    host.innerHTML=`<div class="kc" role="group" aria-label="Email ${E(o.name)}">
     <div class="kc-hd">Email ${E(o.name)}<button class="kc-x" data-kc="x" title="Close (the draft stays saved)" aria-label="Close compose">${XI}</button></div>
     <div class="kc-f"><label for="kc-to">To</label><input id="kc-to" data-kf="to" value="${E(S.to)}" autocomplete="off" spellcheck="false">${S.ccOn?'':'<button class="kc-cc" data-kc="cc">Cc</button>'}</div>
     ${S.ccOn?`<div class="kc-f"><label for="kc-cc">Cc</label><input id="kc-cc" data-kf="cc" value="${E(S.cc)}" autocomplete="off" spellcheck="false"></div>`:''}
     <div class="kc-f"><label for="kc-sub">Subject</label><input id="kc-sub" data-kf="subject" value="${E(S.subject)}"></div>
-    <textarea data-kf="body" aria-label="Message" placeholder="Write here, or type a few notes and click Write with Claude">${E(S.body)}</textarea>
+    <kit-msg data-kf="body" aria-label="Message" placeholder="Write here, or type a few notes and click Write with Claude">${E(S.body)}</kit-msg>
     <div class="kc-fl" ${S.flags.length?'':'hidden'}>${S.flags.map(f=>`<div>${E(f)}</div>`).join('')}</div>
     <div class="kc-ac"><button class="btn${S.armed?' arm':''}" data-kc="send" ${S.busy?'disabled':''}>${SEND}${S.armed?'Confirm send':'Send'}</button>
      <button class="btn ghost" data-kc="write" ${S.busy||!X.sampler()?'disabled':''} title="${X.sampler()?'Claude writes it from the history; any text in the box is used as notes':'Claude isn\'t available on this page'}">${PEN}${S.body.trim()?'Rewrite':'Write with Claude'}</button>
      <button class="btn ghost" data-kc="draft" ${S.busy?'disabled':''}>${DR}Save to Gmail drafts</button>
      <span class="kc-st ${S.cls}" title="${E(S.msg)}">${E(S.msg)}</span></div></div>`;
-   grow();
   }
   const say=(m,c)=>{S.msg=m;S.cls=c||'';const s=host.querySelector('.kc-st');if(s){s.textContent=m;s.title=m;s.className='kc-st '+(c||'')}};
   let tm=0;
   host.oninput=e=>{const k=e.target.dataset.kf;if(!k)return;S[k]=e.target.value;S.touched=1;if(S.armed||S.flags.length){S.armed=false;S.flags=[];const b=host.querySelector('[data-kc=send]');if(b){b.classList.remove('arm');b.innerHTML=SEND+'Send'}const f=host.querySelector('.kc-fl');if(f)f.hidden=true}
-   if(k==='body')grow();clearTimeout(tm);tm=setTimeout(()=>{pairs.edit(o.key,{proj:o.proj,recipient:o.name,subject:S.subject,text:S.body,channel:o.channel||'email'});say('Draft saved')},800)};
+   clearTimeout(tm);tm=setTimeout(()=>{pairs.edit(o.key,{proj:o.proj,recipient:o.name,subject:S.subject,text:S.body,channel:o.channel||'email'});say('Draft saved')},800)};
   host.onclick=async e=>{const b=e.target.closest('[data-kc]');if(!b)return;const a=b.dataset.kc;
    if(a==='x'){clearTimeout(tm);if(S.touched)pairs.edit(o.key,{proj:o.proj,recipient:o.name,subject:S.subject,text:S.body,channel:o.channel||'email'});o.onClose&&o.onClose();return}
    if(a==='cc'){S.ccOn=true;draw();const c=host.querySelector('#kc-cc');c&&c.focus();return}

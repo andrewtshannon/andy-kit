@@ -1,0 +1,245 @@
+{
+ "sql": [
+  [
+   "AND t.channel!='email' ORDER",
+   [
+    {
+     "id": "t1",
+     "at": "2026-12-18 10:00:00",
+     "channel": "meeting",
+     "dir": "none",
+     "summary": "PodVC catch-up",
+     "quote": "",
+     "url": "https://calendar.google.com/x",
+     "src": "gcal",
+     "th": null,
+     "ps": "p_TEST1"
+    },
+    {
+     "id": "t2",
+     "at": "2026-12-17 10:00:00",
+     "channel": "note",
+     "dir": "none",
+     "summary": "17 Dec '26 - Alex (Test Capital)",
+     "quote": "",
+     "url": "https://notion.so/x",
+     "src": "notion",
+     "th": null,
+     "ps": "p_TEST1"
+    },
+    {
+     "id": "t3",
+     "at": "2026-12-16 10:00:00",
+     "channel": "li",
+     "dir": "in",
+     "summary": "",
+     "quote": "Thanks Andy",
+     "url": "",
+     "src": "li",
+     "th": null,
+     "ps": "p_TEST1"
+    }
+   ]
+  ],
+  [
+   "AND t.channel='email' AND COALESCE",
+   [
+    {
+     "id": "e1",
+     "at": "2026-12-15 10:00:00",
+     "dir": "in",
+     "summary": "Re: PodVC deck",
+     "url": "",
+     "th": "th1",
+     "ps": "p_TEST1"
+    },
+    {
+     "id": "e2",
+     "at": "2026-12-14 10:00:00",
+     "dir": "out",
+     "summary": "PodVC library",
+     "url": "",
+     "th": "th2",
+     "ps": "p_TEST1"
+    }
+   ]
+  ],
+  [
+   "FROM crm_lists WHERE archived_at IS NULL ORDER",
+   [
+    {
+     "kind": "stage",
+     "key": "LI - Invited",
+     "label": "LI - Invited"
+    },
+    {
+     "kind": "stage",
+     "key": "Met - (A) Close Contact",
+     "label": "Met \u00b7 close contact"
+    },
+    {
+     "kind": "stage",
+     "key": "Met - (B) Interest",
+     "label": "Met \u00b7 interest"
+    },
+    {
+     "kind": "stage",
+     "key": "Met - (C) Keep Updated",
+     "label": "Met \u00b7 keep updated"
+    },
+    {
+     "kind": "stage",
+     "key": "NR (A - Get intro)",
+     "label": "NR \u00b7 A"
+    },
+    {
+     "kind": "stage",
+     "key": "NR (B - Followup later)",
+     "label": "NR \u00b7 B"
+    },
+    {
+     "kind": "stage",
+     "key": "Not a fit - NOT met",
+     "label": "Not a fit"
+    },
+    {
+     "kind": "segment",
+     "key": "LP - General",
+     "label": "LP - General"
+    },
+    {
+     "kind": "segment",
+     "key": "LP - AMS",
+     "label": "LP - AMS"
+    }
+   ]
+  ],
+  [
+   "FROM outreach_cards WHERE person_id IS NOT NULL",
+   [
+    {
+     "person_id": "p_TEST1",
+     "list_id": "boston",
+     "vd": "Card verdict from D1",
+     "nx": "Waiting for reply",
+     "lic": 1,
+     "corr": null,
+     "last": null
+    }
+   ]
+  ],
+  [
+   "sqlite_master",
+   [
+    {
+     "n": 1
+    }
+   ]
+  ],
+  [
+   "SELECT \\(SELECT count\\(\\*\\) FROM firms[^)]*\\) f",
+   [
+    {
+     "f": 2,
+     "p": 2,
+     "d": 0
+    }
+   ]
+  ],
+  [
+   "FROM firms WHERE archived_at IS NULL AND merged_into IS NULL ORDER BY rowid",
+   [
+    {
+     "id": "f_TEST1",
+     "name": "Test Capital",
+     "domain": "testcap.com",
+     "segment": "LP - General",
+     "city": "London",
+     "aum_b": 12,
+     "pm_activity": "Invests in PM funds",
+     "stage": "Met - (B) Interest",
+     "type": "FO",
+     "ll_updated": "2026-12-01",
+     "created_at": "2026-12-01",
+     "notes": "First note",
+     "kind": "LP",
+     "li_url": "",
+     "employees": "",
+     "industry": "",
+     "descr": "About text"
+    },
+    {
+     "id": "f_TEST2",
+     "name": "Sample Pension",
+     "domain": "samplepension.org",
+     "segment": "LP - General",
+     "city": "Boston",
+     "aum_b": 40,
+     "pm_activity": "",
+     "stage": "NR - (A)",
+     "type": "Pension",
+     "ll_updated": "2026-11-01",
+     "created_at": "2026-11-01",
+     "notes": "",
+     "kind": "LP",
+     "li_url": "",
+     "employees": "",
+     "industry": "",
+     "descr": ""
+    }
+   ]
+  ],
+  [
+   "FROM people p WHERE p.archived_at IS NULL",
+   [
+    {
+     "id": "p_TEST1",
+     "firm_id": "f_TEST1",
+     "name": "Alex Example",
+     "role": "CIO - London",
+     "city": "London",
+     "ll_added": "2026-12-01",
+     "notes": null,
+     "notion_url": null,
+     "card": null,
+     "rank": 1,
+     "li": "https://www.linkedin.com/in/alex-example/",
+     "em": "alex@testcap.com",
+     "ph": null
+    },
+    {
+     "id": "p_TEST2",
+     "firm_id": "f_TEST2",
+     "name": "Sam Sample",
+     "role": "PE Head",
+     "city": "Boston",
+     "ll_added": "2026-11-01",
+     "notes": null,
+     "notion_url": null,
+     "card": null,
+     "rank": 1,
+     "li": null,
+     "em": "sam@samplepension.org",
+     "ph": null
+    }
+   ]
+  ],
+  [
+   "^UPDATE .* RETURNING",
+   [
+    {
+     "id": "ok",
+     "version": 2
+    }
+   ]
+  ],
+  [
+   "FROM page_prefs WHERE key=\\? \\[\"gmail-rt\"\\]",
+   [
+    {
+     "json": "{\"at\":\"2026-12-20T09:00:00Z\"}"
+    }
+   ]
+  ]
+ ]
+}

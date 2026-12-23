@@ -1,0 +1,27 @@
+# Cards (Andy 23 Dec 2026): the name opens the firm (no F box), no note box, links show as words while the saved text keeps the address
+wait:1500
+eval:document.querySelectorAll('.kt-ll').length===0&&document.querySelectorAll('td a[data-fk]').length===2
+click:[data-kv=cards]
+wait:500
+eval:document.querySelector('.who a[data-fk] b').textContent==='Pat Probe'&&!document.querySelector('.kt-ll,[data-k=notes]')&&![...document.querySelectorAll('article a')].some(a=>a.textContent==='F')
+eval:(m=>m.value.includes('](https://podvc.com/library/Pat-Probe?firm=Probe)')&&!m.innerText.includes('http')&&m.querySelectorAll('a').length===1)(document.querySelector('kit-msg.draft'))
+# typing saves the text with the link intact; new lines survive
+click:kit-msg.draft
+key:Control+End
+key:Enter
+key:Enter
+key:P
+key:S
+wait:1300
+eval:(v=>v.endsWith('Andy\n\nPS')&&v.startsWith('Hi Pat,\n\nQuick note. [Here')&&v.includes(' library](https://podvc.com/library/Pat-Probe?firm=Probe). Happy'))(document.querySelector('kit-msg.draft').value)||document.querySelector('kit-msg.draft').value
+eval:window.__sql.some(s=>/UPDATE outreach_cards SET data=json_set/.test(s)&&/draftEdited/.test(s)&&s.includes('](https://podvc.com/library/Pat-Probe?firm=Probe)')&&s.includes('PS'))
+# typing right after a link is not part of the link
+eval:(()=>{const m=document.querySelector('kit-msg.draft');m.value='See [lib](https://a.com/x)';m.focus();const r=document.createRange();r.selectNodeContents(m);r.collapse(false);const s=getSelection();s.removeAllRanges();s.addRange(r);document.execCommand('insertText',false,' now');return m.value==='See [lib](https://a.com/x) now'||m.value})()
+# paste: an address over selected words links them; a rich paste keeps its link; plain text stays plain
+eval:(()=>{const m=document.querySelector('kit-msg.draft'),P=o=>{const d=new DataTransfer();for(const k in o)d.setData(k,o[k]);m.dispatchEvent(new ClipboardEvent('paste',{clipboardData:d,bubbles:true,cancelable:true}))};m.value='read this';m.focus();m.select();P({'text/plain':'https://b.com/y'});const a=m.value;m.select();P({'text/html':'<div>Hi <b>all</b>,</div><div><br></div><div>see <a href="https://c.com/(z)">the page</a></div>','text/plain':'x'});const b=m.value;m.select();P({'text/plain':'<b>x</b> & y'});return (a==='[read this](https://b.com/y)'&&b==='Hi all,\n\nsee [the page](https://c.com/(z%29)'&&m.value==='<b>x</b> & y')||JSON.stringify([a,b,m.value])})()
+# emptied box; unsafe text and addresses stay text
+eval:(()=>{const m=document.querySelector('kit-msg.draft');m.value='';const e=m.value===''&&m.childNodes.length===0;m.value='[x](javascript:alert(1)) <img src=x onerror=1> [y](https://a.com/"onclick=1)';return e&&!m.querySelector('img')&&![...m.querySelectorAll('a')].some(a=>a.hasAttribute('onclick'))&&m.value.includes('[x](javascript')||m.innerHTML})()
+click:[data-nav="1"]
+wait:1200
+# WhatsApp can't link words: the message carries words and address, never link code
+eval:(a=>a?!decodeURIComponent(a.href).includes('](')&&decodeURIComponent(a.href).includes('the library: https://podvc.com'):kitMsg.plain('[a](https://b.c)')==='a: https://b.c')(document.querySelector('a[data-act=wasend]'))

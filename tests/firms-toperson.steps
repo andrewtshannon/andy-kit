@@ -1,0 +1,6 @@
+# A link that names a person scrolls to them, with the reason and buttons in view (23 Dec 2026, Andy: "link me directly to that person"). Run with --data tests/firms-hold.json
+see:Test Capital
+eval:(document.documentElement.style.height='',document.getElementById('app').style.paddingTop='1200px',location.hash='firm-TEST1-TEST1',true)
+wait:900
+eval:(()=>{const b=document.querySelector('.c[data-pid="p_TEST1"] .pbh, .c[data-pid="p_TEST1"] + .pbh')||document.querySelector('.pbh'),r=b.getBoundingClientRect();return window.scrollY>300&&r.top>=0&&r.bottom<=innerHeight||JSON.stringify([window.scrollY,r.top,r.bottom])})()
+eval:/isn't proven to work/.test(document.querySelector('.pbh').textContent)

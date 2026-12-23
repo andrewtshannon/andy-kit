@@ -1,0 +1,54 @@
+# Several changes in a row, on a slow database (23 Dec 2026, Andy: a change made while another saved was lost). Run with --data tests/firms-playbook.json
+wait:800
+eval:(kitDB.lists.load=async()=>{},true)
+click:#setb
+click:[data-lsopen]
+wait:300
+eval:(sessionStorage.__slow='1200',true)
+click:[data-lsed="Met - (B) Interest"]
+type:#lsin:Warm
+key:Enter
+# straight on to the next one while the 1st saves: Tab from name to name, a segment, an add
+click:[data-lsed="Met - (A) Close Contact"]
+type:#lsin:Close
+key:Tab
+eval:document.activeElement.id==='lsin'&&document.activeElement.value==='Warm'
+key:Escape
+click:[data-lsed="LP - General"]
+type:#lsin:LP - Core
+key:Enter
+click:[data-lsadd="stage"]
+type:#lsadd:Hold 1
+key:Enter
+type:#lsadd:Hold 2
+key:Enter
+# all of it shows at once, before the database has answered
+eval:['Warm','Close','LP - Core','Hold 1','Hold 2'].every(t=>[...document.querySelectorAll('[data-lsed]')].some(b=>b.textContent===t))
+# typing carries on through the saves: same box, same text, same cursor
+click:[data-lsed="LI - Invited"]
+type:#lsin:LI - half ty
+eval:(window.__el=document.getElementById('lsin'),true)
+wait:3000
+see:changes saved.
+wait:4000
+eval:window.__el===document.activeElement&&document.activeElement.value==='LI - half ty'
+sql:SET label=\?.*"Warm","stage"
+sql:SET label=\?.*"Close","stage"
+sql:SET key=\?,label=\?.*"LP - Core"
+sql:INSERT INTO crm_lists.*"Hold 1"
+sql:INSERT INTO crm_lists.*"Hold 2"
+eval:window.__sql.filter(s=>/^UPDATE crm_lists SET/.test(s)).length===3
+key:Escape
+# a failed save is taken back and named; the ones after it still save
+eval:(window.__b=kitDB.batch,kitDB.batch=(s,k)=>JSON.stringify(s).includes('Broken')?Promise.reject(Object.assign(new Error('x'),{conflict:1})):window.__b(s,k),true)
+eval:(kitDB.lists.load=async()=>{const x=kitDB.lists.data.stage.find(x=>x[1]==='Broken');if(x)x[1]='Close'},true)
+click:[data-lsed="Met - (A) Close Contact"]
+type:#lsin:Broken
+key:Enter
+click:[data-lsed="LI - Invited"]
+type:#lsin:Invited
+key:Enter
+wait:5000
+see:not saved
+eval:['Close','Invited'].every(t=>[...document.querySelectorAll('[data-lsed]')].some(b=>b.textContent===t))
+sql:SET label=\?.*"Invited","stage"

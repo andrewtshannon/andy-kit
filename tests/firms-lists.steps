@@ -1,5 +1,7 @@
 # Stages and segments editor (23 Dec 2026). Run with --data tests/firms-playbook.json
 wait:800
+# the sample database never changes, so its list is not read back here
+eval:(kitDB.lists.load=async()=>{},true)
 eval:[...document.querySelectorAll('.tab')].map(x=>x.dataset.tab).join('|')==='active|Met - (B) Interest|NR - (A)'
 click:#setb
 click:[data-lsopen]
@@ -13,7 +15,7 @@ key:Enter
 wait:600
 sql:UPDATE crm_lists SET label=\?.*\["Met · warm","stage","Met - \(B\) Interest","Met · interest"\]
 eval:!window.__sql.some(s=>/UPDATE firms SET stage/.test(s))
-see:Met · interest is now Met · warm.
+see:Saved.
 # a name already used is refused
 click:[data-lsed="Met - (A) Close Contact"]
 type:#lsin:not a FIT

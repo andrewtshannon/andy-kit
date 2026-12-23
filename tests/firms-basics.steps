@@ -1,6 +1,9 @@
 # Record basics (23 Dec 2026): new firm, contact name, AUM, website, archive, restore. Run with --data tests/firms-basics.json
+# the button is in the Firm column's header, never on a firm's page, and doesn't sort the table
+eval:!!document.querySelector('#tbl th:first-child [data-nfo]')&&!document.querySelector('#views [data-nfo]')
 click:[data-nfo]
 wait:200
+eval:!document.querySelector('#tbl th[aria-sort]')
 click:[data-nfmgo]
 wait:200
 see:Add the firm's name

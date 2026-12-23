@@ -1,0 +1,9 @@
+# Details reads history from the CRM (Andy 23 Dec 2026): emails grouped by thread, meetings, Notion link, no typing needed on the card
+wait:1500
+click:[data-kv=cards]
+wait:500
+click:[data-act=more]
+wait:600
+sql:FROM outreach_cards c JOIN touch_people tp
+eval:(b=>b.querySelectorAll('.hist>div').length===4&&/2 messages, last from them/.test(b.innerText)&&!!b.querySelector('a[href*="app.notion.com"]')&&!b.querySelector('img'))(document.querySelector('[data-hist]'))||document.querySelector('[data-hist]').innerText
+eval:/✓ Email/.test(document.querySelector('.chs').innerText)&&!!document.querySelector('.chs a[href*="app.notion.com"]')

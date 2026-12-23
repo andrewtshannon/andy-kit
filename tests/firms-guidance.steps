@@ -1,0 +1,14 @@
+# Guidance row in the email panel (Andy 23 Dec 2026: "we did not actually have coffee"). Run with --data tests/firms-stream.json
+wait:900
+eval:(async()=>{window.__p=[];kitCompose.setup({sampler:()=>async p=>{window.__p.push(p);return {text:'Hi Pat,\n\nDraft '+window.__p.length+'\n\nAndy'}}});const h=document.createElement('div');h.id='gt';document.body.prepend(h);window.__st={};kitCompose.open(h,{key:'zz',name:'Pat Probe',firm:'Probe',proj:'test',state:window.__st,to:['pat@probe.com'],subject:'Hi',prompt:async()=>'BASE'});return document.querySelector('#gt [data-kf=guide]').placeholder==='Guidance for Claude to write the email'})()
+click:#gt [data-kf=guide]
+key:x
+key:Enter
+wait:700
+eval:(p=>p.startsWith('BASE')&&/only shows a meeting was planned/.test(p)&&/GUIDANCE FOR THIS EMAIL/.test(p)&&p.endsWith('- x'))(window.__p[0])||window.__p[0]
+eval:(i=>i.value===''&&/^Changes to draft/.test(i.placeholder)&&window.__st.body.includes('Draft 1'))(document.querySelector('#gt [data-kf=guide]'))
+# a later rewrite keeps the earlier correction
+click:#gt [data-kc=write]
+wait:700
+eval:window.__p.length===2&&window.__p[1].endsWith('- x')&&window.__st.body.includes('Draft 2')
+eval:(()=>{const r=document.querySelector('#gt .kc-st'),b=document.querySelector('#gt .kc').getBoundingClientRect();return r.scrollWidth<=r.clientWidth+1&&r.getBoundingClientRect().right<=b.right+1||[r.scrollWidth,r.clientWidth]})()

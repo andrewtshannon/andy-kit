@@ -8,7 +8,7 @@ sql:FROM notion_notes WHERE firm_id IS NULL
 sql:INSERT INTO page_prefs .*"notion-sync"
 click:text=Test Capital
 wait:800
-see:Meeting notes · Notion
+see:Show notes
 click:[data-ntx]
 wait:500
 see:Discussed pod model

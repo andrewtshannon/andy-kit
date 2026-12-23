@@ -8,3 +8,5 @@ wait:500
 eval:(()=>{const m=document.querySelector('.kc kit-msg');m.value='a [b](https://c.com/d)';m.dispatchEvent(new InputEvent('input',{bubbles:true}));return !m.innerText.includes('http')&&m.value==='a [b](https://c.com/d)'})()
 wait:1300
 sql:draft_pairs.*a \[b\]\(https://c.com/d\)
+# a meeting is one line: title, Open, age (Andy 23 Dec 2026)
+eval:[...document.querySelectorAll('.ev')].filter(e=>e.querySelector('.ic.meet')).every(e=>e.querySelector('.sub .d')&&!/^\s*Meeting\b/m.test((e.querySelector('.row')||{}).innerText||''))

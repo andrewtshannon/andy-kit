@@ -6,7 +6,8 @@ Parts:
  - checks: mech(body,name) -> flags for placeholders, doubled words, broken links, wrong first name; lastLook(body,{name,firm,context}) -> flags from a quick Claude read (typos, wrong person, unfinished text, claims the context contradicts); checks(body,o) = both.
  - bounced(addrs) -> list of addresses marked bounced in D1 identities; gmail('send') refuses any send to one (Andy 20 Dec 2026), and the first Send click shows it as a note.
  - gmail(action,input): 'send' -> the podvc.com outbox when page_prefs 'outbox' is on (see Outbox below), else send_message; 'draft' -> create_draft, input {to:[],cc:[],subject,body,replyThreadId}; returns the Gmail payload ({id,threadId,viewUrl}).
- - open(host,o): the compose panel (To, Cc, Subject, body, Write/Rewrite with Claude, Save draft, Send with a check and a confirm click). o = {key,name,firm,proj,channel:'email',state (page keeps it so a re-render restores the panel),to:[],subject,prompt:async(rough)->prompt string (page-specific context), onSent(res,{to,cc,subject,body}), onClose()}. The draft text saves to D1 draft_pairs as Andy types (pairs.edit, 800ms after typing stops), so it follows him to every device.*/
+ - Guidance row (Andy 23 Dec 2026: Firms had nowhere to tell Claude the coffee with Jess never happened): one line under the message, like the Inbox page. Enter or Rewrite uses it; it beats the history and the current draft, and stays in force for later rewrites of the same email. Every prompt also gets today's date and the rule that an invite is not a meeting.
+ - open(host,o): the compose panel (To, Cc, Subject, body, guidance, Write/Rewrite with Claude, Save draft, Send with a check and a confirm click). o = {key,name,firm,proj,channel:'email',state (page keeps it so a re-render restores the panel),to:[],subject,prompt:async(rough)->prompt string (page-specific context), onSent(res,{to,cc,subject,body}), onClose()}. The draft text saves to D1 draft_pairs as Andy types (pairs.edit, 800ms after typing stops), so it follows him to every device.*/
 window.kitCompose=(function(){
  const X={mcp:()=>null,d1:null,sampler:()=>null},ids={};
  const E=s=>window.kitEsc(s);   /* KIT-UTIL / KIT-TABLE: one escape for every page */
@@ -84,12 +85,13 @@ window.kitCompose=(function(){
 .kc kit-msg{min-height:160px;padding:var(--s3);border:0;background:none;font:inherit;font-size:var(--fs);line-height:1.5;outline:none}
 .kc-fl{margin:0 var(--s3) var(--s3);padding:var(--s2) var(--s3);border-radius:var(--radius);background:var(--warnbg);color:var(--warn);font-size:var(--min-fs);display:grid;gap:var(--s1)}
 .kc-fl[hidden]{display:none}
-.kc-ac{display:flex;align-items:center;gap:var(--s2);padding:var(--s3);border-top:1px solid var(--line)}
+.kc-g{border-top:1px solid var(--line);border-bottom:0}
+.kc-ac{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2);padding:var(--s3);border-top:1px solid var(--line)}
 .kc-ac .btn{display:inline-flex;align-items:center;gap:var(--s1);padding:0 var(--btn-px);border:1px solid var(--acc);font-weight:600;white-space:nowrap}
 .kc-ac .btn.ghost{border-color:var(--line)}.kc-ac .btn.ghost:hover{color:var(--fg)}
 .kc-ac .btn:disabled{opacity:.5;cursor:default}
 .kc-ac .btn.arm{background:var(--ok);border-color:var(--ok)}
-.kc-st{flex:1;min-width:0;color:var(--mut);font-size:var(--min-fs);text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kc-st{flex:1 1 120px;min-width:0;color:var(--mut);font-size:var(--min-fs);text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .kc-st.err{color:var(--err)}.kc-st.ok{color:var(--ok)}
 .kc-x{display:inline-flex;align-items:center;justify-content:center;width:var(--btn-h);height:var(--btn-h);border:0;border-radius:var(--radius);background:none;color:var(--mut)}.kc-x:hover{background:var(--card);color:var(--fg)}
 .kc-x svg,.kc-ac svg{width:var(--ic);height:var(--ic)}
@@ -98,17 +100,20 @@ window.kitCompose=(function(){
   SEND='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg>',
   PEN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>',
   DR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 3h10l4 4v14H5z"/><path d="M9 13h6"/></svg>';
+ const FACTS=()=>`\n\nToday is ${new Date().toDateString()}. An accepted invite or a calendar entry only shows a meeting was planned. Say Andy and the recipient met or spoke only if a note, a later email or Andy's own words say so, and never make up what was said. If it isn't clear, write the email so it holds either way.`;
  function open(host,o){
   style();const S=o.state;
-  if(!S.init){S.init=1;S.to=(o.to||[]).join(', ');S.cc='';S.subject=o.subject||'';S.body='';S.flags=[];S.msg='';S.cls='';S.ccOn=false;
+  if(!S.init){S.init=1;S.to=(o.to||[]).join(', ');S.cc='';S.subject=o.subject||'';S.body='';S.flags=[];S.msg='';S.cls='';S.ccOn=false;S.guide='';S.said=[];
    pairs.last(o.key,o.proj).then(r=>{if(r&&!S.body&&!S.touched){S.body=r.final_text||'';S.subject=S.subject||r.subject||'';S.claude=r.claude_text||'';draw()}})}
   function draw(){
+   const gl=S.body.trim()?'Changes to draft (eg shorter, we never had the coffee)':'Guidance for Claude to write the email';
    host.innerHTML=`<div class="kc" role="group" aria-label="Email ${E(o.name)}">
     <div class="kc-hd">Email ${E(o.name)}<button class="kc-x" data-kc="x" title="Close (the draft stays saved)" aria-label="Close compose">${XI}</button></div>
     <div class="kc-f"><label for="kc-to">To</label><input id="kc-to" data-kf="to" value="${E(S.to)}" autocomplete="off" spellcheck="false">${S.ccOn?'':'<button class="kc-cc" data-kc="cc">Cc</button>'}</div>
     ${S.ccOn?`<div class="kc-f"><label for="kc-cc">Cc</label><input id="kc-cc" data-kf="cc" value="${E(S.cc)}" autocomplete="off" spellcheck="false"></div>`:''}
     <div class="kc-f"><label for="kc-sub">Subject</label><input id="kc-sub" data-kf="subject" value="${E(S.subject)}"></div>
     <kit-msg data-kf="body" aria-label="Message" placeholder="Write here, or type a few notes and click Write with Claude">${E(S.body)}</kit-msg>
+    ${X.sampler()?`<div class="kc-f kc-g"><input data-kf="guide" value="${E(S.guide)}" placeholder="${gl}" aria-label="${gl}" autocomplete="off" ${S.busy?'disabled':''}></div>`:''}
     <div class="kc-fl" ${S.flags.length?'':'hidden'}>${S.flags.map(f=>`<div>${E(f)}</div>`).join('')}</div>
     <div class="kc-ac"><button class="btn${S.armed?' arm':''}" data-kc="send" ${S.busy?'disabled':''}>${SEND}${S.armed?'Confirm send':'Send'}</button>
      <button class="btn ghost" data-kc="write" ${S.busy||!X.sampler()?'disabled':''} title="${X.sampler()?'Claude writes it from the history; any text in the box is used as notes':'Claude isn\'t available on this page'}">${PEN}${S.body.trim()?'Rewrite':'Write with Claude'}</button>
@@ -117,15 +122,16 @@ window.kitCompose=(function(){
   }
   const say=(m,c)=>{S.msg=m;S.cls=c||'';const s=host.querySelector('.kc-st');if(s){s.textContent=m;s.title=m;s.className='kc-st '+(c||'')}};
   let tm=0;
-  host.oninput=e=>{const k=e.target.dataset.kf;if(!k)return;S[k]=e.target.value;S.touched=1;if(S.armed||S.flags.length){S.armed=false;S.flags=[];const b=host.querySelector('[data-kc=send]');if(b){b.classList.remove('arm');b.innerHTML=SEND+'Send'}const f=host.querySelector('.kc-fl');if(f)f.hidden=true}
+  host.oninput=e=>{const k=e.target.dataset.kf;if(!k)return;S[k]=e.target.value;if(k==='guide')return;S.touched=1;if(S.armed||S.flags.length){S.armed=false;S.flags=[];const b=host.querySelector('[data-kc=send]');if(b){b.classList.remove('arm');b.innerHTML=SEND+'Send'}const f=host.querySelector('.kc-fl');if(f)f.hidden=true}
    clearTimeout(tm);tm=setTimeout(()=>{pairs.edit(o.key,{proj:o.proj,recipient:o.name,subject:S.subject,text:S.body,channel:o.channel||'email'});say('Draft saved')},800)};
+  host.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing&&e.target.dataset.kf==='guide'&&S.guide.trim()){e.preventDefault();const b=host.querySelector('[data-kc=write]');if(b&&!b.disabled)b.click()}};
   host.onclick=async e=>{const b=e.target.closest('[data-kc]');if(!b)return;const a=b.dataset.kc;
    if(a==='x'){clearTimeout(tm);if(S.touched)pairs.edit(o.key,{proj:o.proj,recipient:o.name,subject:S.subject,text:S.body,channel:o.channel||'email'});o.onClose&&o.onClose();return}
    if(a==='cc'){S.ccOn=true;draw();const c=host.querySelector('#kc-cc');c&&c.focus();return}
    if(a==='write'){const sm=X.sampler();if(!sm)return;S.busy=1;S.flags=[];S.armed=false;draw();say('Claude is writing…');
-    try{const rough=S.body.trim(),p=await o.prompt(rough,S.subject);const out=await sm(p,{modelTier:"default",cache:false});
+    try{const g=S.guide.trim(),said=g?[...S.said,g]:S.said,rough=S.body.trim(),p=await o.prompt(rough,S.subject)+FACTS()+(said.length?`\n\nANDY'S GUIDANCE FOR THIS EMAIL (newest last). It wins over everything above, the history and the current draft included. Where it corrects a fact, drop every line that relied on the wrong one, and never mention the correction itself unless he asks:\n${said.map(x=>'- '+x).join('\n')}`:'');const out=await sm(p,{modelTier:"default",cache:false});
      let t=String(out.text||'').trim(),sub='';const m=t.match(/^\s*subject:\s*(.+)\n+/i);if(m){sub=m[1].trim();t=t.slice(m[0].length).trim()}
-     S.body=t;S.claude=t;if(sub&&!S.subject.trim())S.subject=sub;S.busy=0;draw();say('Draft from Claude. Edit it, then Send.');
+     S.body=t;S.claude=t;S.said=said;S.guide='';if(sub&&!S.subject.trim())S.subject=sub;S.busy=0;draw();say('Draft from Claude. Edit it, then Send.');
      pairs.out(o.key,{proj:o.proj,recipient:o.name,subject:S.subject,text:t,channel:o.channel||'email'});
     }catch(err){S.busy=0;draw();say("Couldn't write the draft"+(err&&err.code==='rate_limited'?' (busy, try in a minute)':'')+'.','err')}return}
    const to=split(S.to),cc=split(S.cc);
@@ -136,7 +142,7 @@ window.kitCompose=(function(){
     try{const r=await gmail('draft',input);S.busy=0;draw();say('Saved in Gmail drafts.','ok');pairs.final(o.key,{proj:o.proj,recipient:o.name,subject:S.subject,text:S.body,channel:o.channel||'email'},'saved');o.onDraft&&o.onDraft(r)}
     catch(err){S.busy=0;draw();say('Gmail draft failed: '+((err&&(err.message||err.code))||'unknown')+'.','err')}return}
    if(a==='send'){
-    if(!S.armed){S.busy=1;draw();say('Checking message…');const fl=(await bounced([...to,...cc])).map(x=>x+': this address bounced, so Send is blocked. Find a new address first.').concat(await checks(S.body,{name:o.name,firm:o.firm,context:o.context?await o.context():''}));
+    if(!S.armed){S.busy=1;draw();say('Checking message…');const fl=(await bounced([...to,...cc])).map(x=>x+': this address bounced, so Send is blocked. Find a new address first.').concat(await checks(S.body,{name:o.name,firm:o.firm,context:(o.context?await o.context():'')+(S.said.length?'\nAndy says: '+S.said.join('; '):'')}));
      S.busy=0;S.flags=fl;S.armed=true;draw();say(fl.length?'Check the notes above, edit, or click Confirm send to send anyway.':`Checked. Click Confirm send to send to ${to.join(', ')}.`,fl.length?'err':'');return}
     if(window.kitStyle)kitStyle.learn(S.flags,X.src);
     S.busy=1;S.armed=false;draw();say('Sending…');

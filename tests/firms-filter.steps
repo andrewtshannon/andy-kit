@@ -1,0 +1,38 @@
+# Filters stick (23 Dec 2026, Andy: "I'd like that filter to stick unless I remove it"): back from a firm, another list and back, a reload; All removes it. Run with --data tests/firms.json
+see:Test Capital
+eval:(window.on=()=>document.querySelector('.tab.on').dataset.tab,window.names=()=>document.getElementById('tbl').innerText,window.pill=()=>document.querySelector('[data-v=pipe]').textContent,on()==='active'&&pill()==='Pipeline')
+click:.tab[data-tab="NR - (A)"]
+eval:on()==='NR - (A)'&&/Sample Pension/.test(names())&&!/Test Capital/.test(names())
+click:text=Sample Pension
+eval:pill().startsWith('‹ ')&&/NR/.test(pill())&&!document.querySelector('.tab')
+click:[data-v=pipe]
+eval:on()==='NR - (A)'&&/Sample Pension/.test(names())&&!/Test Capital/.test(names())&&pill()==='Pipeline'
+# clicking Pipeline on the list itself, or visiting another list, keeps it
+click:[data-v=pipe]
+eval:on()==='NR - (A)'
+click:[data-v=people]
+click:[data-v=other]
+eval:on()==='active'
+click:[data-v=pipe]
+eval:on()==='NR - (A)'
+# a reload, on the list and inside a firm
+reload:50
+wait:1500
+eval:document.querySelector('.tab.on').dataset.tab==='NR - (A)'
+click:text=Sample Pension
+reload:50
+wait:1500
+click:[data-v=pipe]
+eval:document.querySelector('.tab.on').dataset.tab==='NR - (A)'
+# All removes it for good
+click:.tab[data-tab="active"]
+click:text=Test Capital
+eval:document.querySelector('[data-v=pipe]').textContent==='‹ Pipeline'
+click:[data-v=pipe]
+eval:document.querySelector('.tab.on').dataset.tab==='active'&&/Test Capital/.test(document.getElementById('tbl').innerText)
+# the list comes back scrolled to where it was
+eval:(()=>{const w=document.querySelector('#tbl.kt-wrap,#tbl .kt-wrap');w.style.height='60px';w.style.maxHeight='60px';w.scrollTop=30;return w.scrollTop===30})()
+eval:([...document.querySelectorAll('#tbl button')].find(b=>/Sample Pension/.test(b.textContent)).click(),true)
+eval:(()=>{const o=Object.getOwnPropertyDescriptor(Element.prototype,'scrollTop');window.__set=[];Object.defineProperty(Element.prototype,'scrollTop',{configurable:true,get(){return o.get.call(this)},set(v){if(this.matches('.kt-wrap'))__set.push(v);o.set.call(this,v)}});return true})()
+click:[data-v=pipe]
+eval:__set[__set.length-1]===30||JSON.stringify(__set)

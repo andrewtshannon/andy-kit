@@ -1,7 +1,7 @@
 {
  "sql": [
   [
-   "AND t.channel!='email' ORDER",
+   "AND t.channel!='email' AND COALESCE\\(t.status,'ok'\\)!='hidden' ORDER",
    [
     {
      "id": "t1",

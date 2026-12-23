@@ -1,0 +1,13 @@
+# A calendar meeting nothing confirms is never written as having happened (Andy 23 Dec 2026, Jess Weiss). Run with --data tests/firms-unmet.json
+wait:900
+eval:(async()=>{window.__p=[];kitCompose.setup({sampler:()=>async p=>{window.__p.push(p);return {text:p.startsWith('Last-look')?'{"flags":[]}':'Hi Alex,\n\nDraft\n\nAndy'}}});return true})()
+click:text=Test Capital
+wait:900
+click:[data-cm=email]
+wait:600
+click:[data-kc=write]
+wait:1500
+eval:(p=>/2026-11-23 calendar entry, NOTHING SHOWS IT HAPPENED[^|]*Alex\/Andy coffee/.test(p)&&/2025-12-01 meeting[^|]*Alex\/Andy tea/.test(p))(window.__p[0]||'')||(window.__p[0]||'none').slice(0,3000)
+click:[data-kc=send]
+wait:1500
+eval:(p=>/nothing shows it happened[^\n]*Alex\/Andy coffee, 2026-11-23/.test(p)&&!/Alex\/Andy tea, 2025/.test(p))(window.__p[1]||'')||(window.__p[1]||'none').slice(0,1500)

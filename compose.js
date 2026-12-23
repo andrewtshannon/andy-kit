@@ -93,7 +93,7 @@ window.kitCompose=(function(){
 .kc-ac .btn.ghost{border-color:var(--line)}.kc-ac .btn.ghost:hover{color:var(--fg)}
 .kc-ac .btn:disabled{opacity:.5;cursor:default}
 .kc-ac .btn.arm{background:var(--ok);border-color:var(--ok)}
-.kc-st{flex:1 1 120px;min-width:0;color:var(--mut);font-size:var(--min-fs);text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kc-st{flex:1 1 120px;min-width:0;color:var(--mut);font-size:var(--min-fs);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .kc-st.err{color:var(--err)}.kc-st.ok{color:var(--ok)}
 .kc-x{display:inline-flex;align-items:center;justify-content:center;width:var(--btn-h);height:var(--btn-h);border:0;border-radius:var(--radius);background:none;color:var(--mut)}.kc-x:hover{background:var(--card);color:var(--fg)}
 .kc-x svg,.kc-ac svg{width:var(--ic);height:var(--ic)}
@@ -119,15 +119,15 @@ window.kitCompose=(function(){
     <kit-msg data-kf="body" aria-label="Message" placeholder="Write here, or type a few notes and click Write with Claude">${E(S.body)}</kit-msg>
     ${X.sampler()?`<div class="kc-f kc-g"><input data-kf="guide" value="${E(S.guide)}" placeholder="${gl}" aria-label="${gl}" autocomplete="off" ${S.busy?'disabled':''}></div>`:''}
     <div class="kc-fl" ${S.flags.length?'':'hidden'}>${S.flags.map(f=>`<div>${E(f)}</div>`).join('')}</div>
-    <div class="kc-ac"><button class="btn${S.armed?' arm':''}" data-kc="send" ${S.busy?'disabled':''}>${SEND}${S.armed?'Confirm '+SW.toLowerCase():SW}</button>
+    <div class="kc-ac"><button class="btn${S.armed?' arm':''}" data-kc="send" ${S.busy?'disabled':''}>${SEND}${S.armed?(o.replyThreadId?'Confirm reply':'Confirm send'):SW}</button>
      <button class="btn ghost" data-kc="write" ${S.busy||!X.sampler()?'disabled':''} title="${X.sampler()?'Claude writes it from the history; any text in the box is used as notes':'Claude isn\'t available on this page'}">${PEN}${S.body.trim()?'Rewrite':'Write with Claude'}</button>
-     <button class="btn ghost" data-kc="draft" ${S.busy?'disabled':''}>${DR}Save to Gmail drafts</button>
+     <button class="btn ghost" data-kc="draft" ${S.busy?'disabled':''}>${DR}Save to drafts</button>
      <span class="kc-st ${S.cls}" title="${E(S.msg)}">${E(S.msg)}</span></div></div>`;
   }
   const say=(m,c)=>{S.msg=m;S.cls=c||'';const s=host.querySelector('.kc-st');if(s){s.textContent=m;s.title=m;s.className='kc-st '+(c||'')}};
   let tm=0;
   host.oninput=e=>{const k=e.target.dataset.kf;if(!k)return;S[k]=e.target.value;if(k==='guide')return;S.touched=1;if(S.armed||S.flags.length){S.armed=false;S.flags=[];const b=host.querySelector('[data-kc=send]');if(b){b.classList.remove('arm');b.innerHTML=SEND+SW}const f=host.querySelector('.kc-fl');if(f)f.hidden=true}
-   clearTimeout(tm);tm=setTimeout(()=>{pairs.edit(o.key,{proj:o.proj,recipient:o.name,subject:S.subject,text:S.body,channel:o.channel||'email'});say('Draft saved')},800)};
+   clearTimeout(tm);tm=setTimeout(()=>{pairs.edit(o.key,{proj:o.proj,recipient:o.name,subject:S.subject,text:S.body,channel:o.channel||'email'});if(!S.armed&&!S.busy)say('Draft saved')},800)};
   host.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing&&e.target.dataset.kf==='guide'&&S.guide.trim()){e.preventDefault();const b=host.querySelector('[data-kc=write]');if(b&&!b.disabled)b.click()}};
   host.onclick=async e=>{const b=e.target.closest('[data-kc]');if(!b)return;const a=b.dataset.kc;
    if(a==='x'){clearTimeout(tm);if(S.touched)pairs.edit(o.key,{proj:o.proj,recipient:o.name,subject:S.subject,text:S.body,channel:o.channel||'email'});o.onClose&&o.onClose();return}
@@ -147,7 +147,7 @@ window.kitCompose=(function(){
     catch(err){S.busy=0;draw();say('Gmail draft failed: '+((err&&(err.message||err.code))||'unknown')+'.','err')}return}
    if(a==='send'){
     if(!S.armed){S.busy=1;draw();say('Checking message…');const fl=(await bounced([...to,...cc])).map(x=>x+': this address bounced, so Send is blocked. Find a new address first.').concat(await checks(S.body,{name:o.name,firm:o.firm,context:(o.context?await o.context():'')+(S.said.length?'\nAndy says: '+S.said.join('; '):'')}));
-     S.busy=0;S.flags=fl;S.armed=true;draw();say(fl.length?'Check the notes above, edit, or click Confirm send to send anyway.':`Checked. Click Confirm send to send to ${to.join(', ')}.`,fl.length?'err':'');return}
+     S.busy=0;S.flags=fl;S.armed=true;draw();say(fl.length?'See the notes above, or confirm to send anyway.':'✓ Checked, nothing flagged.',fl.length?'err':'');return}
     if(window.kitStyle)kitStyle.learn(S.flags,X.src);
     S.busy=1;S.armed=false;draw();say('Sending…');
     try{const r=await gmail('send',input);pairs.final(o.key,{proj:o.proj,recipient:o.name,subject:S.subject,text:S.body,channel:o.channel||'email'},'sent');

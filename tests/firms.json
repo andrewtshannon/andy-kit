@@ -73,7 +73,7 @@
    ]
   ],
   [
-   "SELECT \\(SELECT count\\(\\*\\) FROM firms\\) f",
+   "SELECT \\(SELECT count\\(\\*\\) FROM firms[^)]*\\) f",
    [
     {
      "f": 2,

@@ -1,0 +1,113 @@
+# Record basics (23 Dec 2026): new firm, contact name, AUM, website, archive, restore. Run with --data tests/firms-basics.json
+click:[data-nfo]
+wait:200
+click:[data-nfmgo]
+wait:200
+see:Add the firm's name
+# a firm already in the CRM is offered, by name or website; an archived one too; a taken email too
+type:#nfm-n:test capital
+key:Enter
+wait:300
+see:is already in the CRM
+type:#nfm-n:Brand New
+type:#nfm-w:https://www.TestCap.com/about
+key:Enter
+wait:300
+see:with that website
+type:#nfm-w:
+type:#nfm-n:Old Capital
+key:Enter
+wait:500
+see:is in the CRM but archived
+type:#nfm-n:Brand New
+type:#nfm-e:taken@x.com
+key:Enter
+wait:200
+see:Add the contact's name too
+type:#nfm-c:Nia New
+key:Enter
+wait:500
+see:already belongs to
+eval:!window.__sql.some(s=>/INSERT INTO firms/.test(s))
+type:#nfm-e:Nia@brandnew.com
+type:#nfm-w:www.brandnew.com/
+key:Enter
+wait:800
+sql:INSERT INTO firms .*NOT EXISTS.*"Brand New","brandnew.com","LP"
+sql:INSERT INTO people .*"Nia New"
+sql:INSERT INTO identities .*"nia@brandnew.com"
+sql:INSERT INTO changes.*"created"
+eval:document.querySelector('.fhd h1').textContent==='Brand New'
+# contact name: blank refused, a new one is a guarded save and goes on the trip cards
+click:[data-v="pipe"]
+click:text=Test Capital
+wait:800
+click:[data-ex="p_TEST1"]
+wait:300
+click:[data-fe="p_TEST1|n"]
+type:#fein:
+key:Enter
+wait:300
+see:A contact needs a name
+type:#fein:Alexa Example
+key:Enter
+wait:600
+sql:UPDATE people SET name=\?.*AND name=\?.*"Alexa Example","p_TEST1","Alex Example"
+sql:UPDATE outreach_cards SET data=json_set.*name.*"Alexa Example","p_TEST1"
+eval:document.querySelector('[data-pid="p_TEST1"] .nm').textContent==='Alexa Example'
+# AUM and website
+click:[data-ffe="aum"]
+type:#ffin:lots
+key:Enter
+wait:200
+see:AUM is a number
+type:#ffin:$500m
+key:Enter
+wait:500
+sql:UPDATE firms SET aum_b=.*IS CAST.*"0.5","f_TEST1","12"
+eval:/\$0\.5b AUM/.test(document.querySelector('.fhd').textContent)
+click:[data-ffe="aum"]
+type:#ffin:
+key:Enter
+wait:500
+sql:UPDATE firms SET aum_b=.*null,"f_TEST1","0.5"
+click:[data-ffe="w"]
+type:#ffin:not a site
+key:Enter
+wait:200
+see:a website address
+type:#ffin:https://www.testcap.co.uk/team
+key:Enter
+wait:500
+sql:UPDATE firms SET domain=.*"testcap.co.uk","f_TEST1","testcap.com"
+# archive a contact: asks first, stops playbooks, closes tasks
+click:[data-arperson="p_TEST1"]
+wait:200
+eval:!window.__sql.some(s=>/SET archived_at=\?/.test(s))
+click:[data-argo]
+wait:700
+sql:UPDATE people SET archived_at=\?.*"p_TEST1"
+sql:UPDATE enrolments SET status='removed',stop_why='archived'.*person_id=\?.*"p_TEST1"
+sql:UPDATE reminders SET done_at=\?.*"p_TEST1"
+eval:!document.querySelector('[data-pid="p_TEST1"]')&&/Alexa Example archived/.test(document.getElementById('arnote').textContent)
+# archive the firm, then Undo
+click:[data-fmenu]
+click:[data-arfirm]
+wait:200
+click:[data-argo]
+wait:700
+sql:UPDATE firms SET archived_at=\?.*"f_TEST1"
+sql:UPDATE people SET archived_at=\?.*WHERE firm_id=\?.*"f_TEST1"
+eval:!document.querySelector('.fhd')&&!/Test Capital/.test(document.getElementById('tbl').textContent)
+click:#arnote [data-arback]
+wait:1200
+sql:UPDATE firms SET archived_at=NULL.*archived_at=\?.*"f_TEST1","2026-12-20 22:52:37"
+# the Archived list
+click:#setb
+click:[data-aropen]
+wait:500
+see:Old Capital
+see:Pat Past
+click:[data-arback="firm|f_OLD1"]
+wait:1200
+see:Old Capital restored

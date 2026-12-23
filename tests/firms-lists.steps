@@ -13,6 +13,7 @@ key:Enter
 wait:600
 sql:UPDATE crm_lists SET label=\?.*\["Met · warm","stage","Met - \(B\) Interest","Met · interest"\]
 eval:!window.__sql.some(s=>/UPDATE firms SET stage/.test(s))
+see:Met · interest is now Met · warm.
 # a name already used is refused
 click:[data-lsed="Met - (A) Close Contact"]
 type:#lsin:not a FIT

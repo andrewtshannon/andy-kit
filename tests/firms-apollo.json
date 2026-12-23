@@ -1,19 +1,20 @@
 {
  "sql": [
   [
-   "FROM email_finds e JOIN people p",
+   "LEFT JOIN email_finds e",
    [
     {
      "id": "p_TEST1",
      "name": "Alex Example",
      "firm": "Test Capital",
      "li": "https://www.linkedin.com/in/alex-example/",
-     "doms": "testcap.com|"
+     "doms": "testcap.com|",
+     "fresh": 1
     }
    ]
   ],
   [
-   "UPDATE email_finds SET apollo='asking'.*RETURNING",
+   "INSERT INTO email_finds .*'asking'.*RETURNING",
    [
     {
      "person_id": "p_TEST1"

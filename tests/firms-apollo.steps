@@ -1,7 +1,8 @@
-# Apollo look-up on Firms (23 Dec 2026): a contact Hunter missed is asked for once, saved with a log line, shown first; and how each answer counts
+# Apollo look-up on Firms (23 Dec 2026): a new contact is asked for once, before Hunter, saved with a log line, shown first; and how each answer counts
 wait:9000
 eval:window.__calls.filter(c=>c==='Apollo.io/apollo_people_match').length===1
-sql:UPDATE email_finds SET apollo='asking'.*p_TEST1
+sql:INSERT INTO page_prefs .*apollo-rt
+sql:INSERT INTO email_finds .*'asking'.*p_TEST1
 sql:INSERT INTO identities .*'apollo'.*a\.example@testcap\.com.*Verified
 sql:INSERT INTO changes .*finder.*a\.example@testcap\.com
 click:text=Test Capital

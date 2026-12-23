@@ -1,0 +1,16 @@
+# Pre-send check (Andy 23 Dec 2026): runs on the first Send click, shows flags above the buttons, skips his own wording, learns what he sends anyway. Run with --data tests/outreach-links.json
+wait:1500
+click:[data-kv=cards]
+wait:500
+eval:(window.__snt=[],sampler=async()=>({text:'{"flags":["Grammar: \\"a great holidays\\" should be \\"a great holiday\\"","Typo: \\"a catch up\\" should be \\"a catch-up\\"","Typo: \\"teh deck now\\" should be \\"the deck now\\"","Greeting says \\"Hi Bob\\" but this is Pat"]}'}),mailOf=async()=>({}),kitCompose.gmail=async(a,i)=>{window.__snt.push(i);return {id:'x'}},rows[0].liOn=false,render(),true)
+click:[data-act=arm]
+wait:7000
+eval:(t=>t.includes('teh deck now')&&t.includes('Hi Bob')&&!t.includes('great holiday')&&!t.includes('catch-up'))(document.querySelector('.flag').textContent)||document.querySelector('.flag').textContent
+eval:window.__snt.length===0&&/^Send anyway/.test(document.querySelector('[data-act=send]').textContent)
+click:[data-act=send]
+wait:1500
+eval:window.__snt.length===1||JSON.stringify(window.__snt)
+# only the typo he sent anyway is learned, never the wrong-name flag
+eval:window.__sql.some(s=>/INSERT INTO page_prefs/.test(s)&&/style-ok/.test(s)&&/teh deck now/.test(s)&&!/hi bob/.test(s))
+# after a send the next card still to do shows, and nothing says unconfirmed
+eval:document.querySelector('article.item').dataset.id==='k2'&&!/unconfirmed/i.test(document.body.innerText)&&/Sent to Pat Probe/.test(document.getElementById('toast').textContent)

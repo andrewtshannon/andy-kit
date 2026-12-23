@@ -35,6 +35,7 @@ BLOCKS = [("KIT:v4", r"/\*KIT:v4 start.*?/\*KIT:end\*/", "kit.css"),
           ("GAPI", r"/\*GAPI:v1 start.*?/\*GAPI:end\*/", "gapi.js"),
           ("KIT-UTIL", r"/\*KIT-UTIL:v1 start.*?/\*KIT-UTIL:end\*/", "kit-util.js"),
           ("KIT-MSG", r"/\*KIT-MSG:v1 start.*?/\*KIT-MSG:end\*/", "kit-msg.js"),
+          ("KIT-STYLE", r"/\*KIT-STYLE:v1 start.*?/\*KIT-STYLE:end\*/", "kit-style.js"),
           ("RTSYNC", r"/\*RTSYNC:v1 start.*?/\*RTSYNC:end\*/", "rtsync.js"),
           ("COL-RESIZE", r"/\*COL-RESIZE:v1 start.*?/\*COL-RESIZE:end\*/", "col-resize.js")]
 

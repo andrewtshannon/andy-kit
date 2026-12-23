@@ -2,6 +2,14 @@
  "db": {},
  "sql": [
   [
+   "page_prefs WHERE key=\\? \\[\"style-ok\"\\]",
+   [
+    {
+     "json": "{\"ok\": [{\"p\": \"catch up\"}, {\"p\": \"great holidays\"}]}"
+    }
+   ]
+  ],
+  [
    "page_prefs WHERE key=\\? \\[\"outreach-src\"\\]",
    [
     {

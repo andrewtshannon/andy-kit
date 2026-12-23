@@ -26,7 +26,7 @@ function findDupes(firms,people,ids){
   if(e.why.length>1)e.conf='H';const [go,stay]=keepOf(e.a,e.b);
   out.push({id:'rv_dupf_'+[go.id,stay.id].sort().join('_'),kind:'dup_firm',conf:e.conf,firm_id:go.id,to_firm_id:stay.id,title:`${go.name}: looks like the same firm as ${stay.name}`,
    call:`Same firm as ${stay.name} > Move info to ${stay.name}`,suggestion:`Move info to ${stay.name}`,action:{op:'merge_firm',from:go.id,to:stay.id},
-   evidence:[...e.why,`${go.name}: ${pc.get(go.id)||0} contacts, stage ${go.stage||'none'}${go.city?', '+go.city:''}`,`${stay.name}: ${pc.get(stay.id)||0} contacts, stage ${stay.stage||'none'}${stay.city?', '+stay.city:''} (kept: more contacts and history)`].map(t=>({t}))})}
+   evidence:[...e.why,`${go.name}: ${pc.get(go.id)||0} contacts, stage ${go.stage_name||'none'}${go.city?', '+go.city:''}`,`${stay.name}: ${pc.get(stay.id)||0} contacts, stage ${stay.stage_name||'none'}${stay.city?', '+stay.city:''} (kept: more contacts and history)`].map(t=>({t}))})}
  // people: same LinkedIn profile anywhere, or same name at the same firm
  const byP=new Map(people.map(p=>[p.id,p])),pp=new Map();
  const addP=(a,b,why,conf)=>{if(a.id===b.id)return;const k=[a.id,b.id].sort().join('|');const e=pp.get(k)||{a,b,why:[],conf};e.why.push(why);if(e.why.length>1)e.conf='H';pp.set(k,e)};
@@ -48,7 +48,7 @@ function findDupes(firms,people,ids){
 const CAP=25;
 async function run(env){
  const q=async s=>(await env.DB.prepare(s).all()).results;
- const firms=await q("SELECT f.id,f.name,f.domain,f.li_url,f.stage,f.city,f.created_at,(SELECT count(*) FROM touches t WHERE t.firm_id=f.id) touches FROM firms f WHERE f.merged_into IS NULL AND f.archived_at IS NULL");
+ const firms=await q("SELECT f.id,f.name,f.domain,f.li_url,f.stage,COALESCE((SELECT label FROM crm_lists l WHERE l.kind='stage' AND l.key=f.stage),f.stage) stage_name,f.city,f.created_at,(SELECT count(*) FROM touches t WHERE t.firm_id=f.id) touches FROM firms f WHERE f.merged_into IS NULL AND f.archived_at IS NULL");
  const people=await q("SELECT p.id,p.name,p.firm_id,p.role,p.rank,(SELECT count(*) FROM identities i WHERE i.person_id=p.id) ids,(SELECT count(*) FROM touch_people tp WHERE tp.person_id=p.id) touches FROM people p WHERE p.merged_into IS NULL AND p.archived_at IS NULL");
  const ids=await q("SELECT kind,value,person_id FROM identities WHERE kind='li'");
  const seen=new Set((await q("SELECT id FROM review_items WHERE id LIKE 'rv_dup%'")).map(x=>x.id));

@@ -1,6 +1,56 @@
 {
  "sql": [
   [
+   "FROM crm_lists WHERE archived_at IS NULL ORDER",
+   [
+    {
+     "kind": "stage",
+     "key": "LI - Invited",
+     "label": "LI - Invited"
+    },
+    {
+     "kind": "stage",
+     "key": "Met - (A) Close Contact",
+     "label": "Met \u00b7 close contact"
+    },
+    {
+     "kind": "stage",
+     "key": "Met - (B) Interest",
+     "label": "Met \u00b7 interest"
+    },
+    {
+     "kind": "stage",
+     "key": "Met - (C) Keep Updated",
+     "label": "Met \u00b7 keep updated"
+    },
+    {
+     "kind": "stage",
+     "key": "NR (A - Get intro)",
+     "label": "NR \u00b7 A"
+    },
+    {
+     "kind": "stage",
+     "key": "NR (B - Followup later)",
+     "label": "NR \u00b7 B"
+    },
+    {
+     "kind": "stage",
+     "key": "Not a fit - NOT met",
+     "label": "Not a fit"
+    },
+    {
+     "kind": "segment",
+     "key": "LP - General",
+     "label": "LP - General"
+    },
+    {
+     "kind": "segment",
+     "key": "LP - AMS",
+     "label": "LP - AMS"
+    }
+   ]
+  ],
+  [
    "sqlite_master",
    [
     {

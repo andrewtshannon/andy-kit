@@ -8,7 +8,7 @@ click:text=Test Capital
 wait:600
 click:text=Alex Example
 wait:800
-eval:document.body.innerHTML.includes('a.example@testcap.com')
+eval:document.body.textContent.replace(/\u200b/g,'').includes('a.example@testcap.com')
 eval:!window.__calls.some(c=>/send/.test(c))
 eval:apJudge({li:'https://www.linkedin.com/in/jo/',firm:'Red Apple Group FO',doms:''},{id:'1',linkedin_url:'http://www.linkedin.com/in/jo-senior',email:'jo@redapple.com',email_status:'verified',match_confidence:'high',organization:{name:'Red Apple'}}).miss==='someone else with that name'
 eval:apJudge({li:'https://www.linkedin.com/in/jo/',firm:'BBR Partners MFO',doms:'bbrpartners.com|'},{id:'1',linkedin_url:'http://www.linkedin.com/in/jo',email:'jo@activant.com',email_status:'verified',match_confidence:'high',organization:{name:'Activant Capital'}}).miss==='shows another employer: Activant Capital'

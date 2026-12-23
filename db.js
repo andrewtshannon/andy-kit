@@ -12,7 +12,7 @@ Use: kitDB.setup({mcp:()=>mcp}) once (a getter, since the connector loads later)
  kitDB.outbox: the one copy of the outbox client (Andy 20-21 Dec 2026: every email a page sends goes through the podvc.com Worker, which threads replies for the recipient and shares the playbook sender's spacing, checks and kill switch; spec PodVC doc claude/playbook-sender.md). on() -> true when page_prefs 'outbox' is {on:true}. send({to:[],cc:[],subject,body,replyThreadId,src}) writes one row (dedupe = hash of to, cc, subject, body and thread, so a second click or retry never makes a second email; a held row re-queues; the same email again over 10 minutes after it was sent is a new send; then pushed to the Worker's queue so it sends in seconds, the 1-minute run as backstop) and waits for the Worker: 'sent' returns {id,threadId,viewUrl} like Gmail; 'held' or 'failed' throws the reason; still queued after 8 minutes throws with e.queued=1 (it still goes out; don't send again). body is plain text, [words](https://..) for links.
  kitDB.errText(e,what) -> the one wording for a failed save, shown to Andy as is (Andy 21 Dec 2026: Firms, Home and Outreach each worded it their own way): a GUARD conflict -> "Changed elsewhere: reload to see it"; no answer in time -> "No answer in time: reload to check before trying again"; else "Couldn't save: <reason>". what (optional) replaces "save", eg "undo".
  kitDB.checks({force}) -> Map of D1 person_checks rows (every column) by lowercase key, kept 2 minutes (Outreach send gate, Sweeps; one query, one copy).
- kitDB.lists: the pipeline stages and segments, names and order (D1 crm_lists; Andy 23 Dec 2026: edited on Firms, Settings > Stages and segments). A stage's key is the text saved in firms.stage and never changes, so code that looks for a stage uses the key; every page SHOWS name("stage",key). A segment's key is its name (a rename updates the firms). keys(kind) -> keys in Andy's order; rank(kind,key) -> its place (unlisted last); load() reads it (a copy in this browser shows first); on(fn) runs after a load that changed something.
+ kitDB.lists: the pipeline stages and segments, names and order (D1 crm_lists; Andy 23 Dec 2026: edited on Firms, Settings > Stages and segments). A stage's key is the text saved in firms.stage and never changes, so code that looks for a stage uses the key; every page SHOWS name("stage",key). A segment's key is its name (a rename updates the firms). Each belongs to one pipeline, crm_lists.pipe = firms.kind: LP, PM or Friend (Andy 23 Dec 2026). keys(kind,pipe?) -> keys in Andy's order, of one pipeline when given; pipe(kind,key) -> its pipeline; rank(kind,key) -> its place (unlisted last); load() reads it (a copy in this browser shows first); on(fn) runs after a load that changed something.
  No setup needed: with no kitDB.setup and no page global mcp, the block asks claude.use("mcp") itself (once, 6s limit).
  Params: null and undefined stay NULL; everything else is sent as text (as the Cloudflare API expects).*/
 (function(){
@@ -58,13 +58,14 @@ Use: kitDB.setup({mcp:()=>mcp}) once (a getter, since the connector loads later)
   send(k,o){return kitDB.pref.set(k,Object.assign({},o,{at:Date.now()}))},
   async take(k,since,win){const o=await kitDB.pref.get(k);if(!o||!(o.at<=since+2000&&since-o.at<(win||3e4)))return null;await kitDB.pref.del(k);return o}
  };
- {const LK="kit:lists",none=()=>({stage:[],segment:[]}),subs=[];let D=none();try{D=Object.assign(none(),JSON.parse(localStorage.getItem(LK)||"{}"))}catch(e){}
+ {const LK="kit:lists2",none=()=>({stage:[],segment:[]}),subs=[];let D=none();try{D=Object.assign(none(),JSON.parse(localStorage.getItem(LK)||"{}"))}catch(e){}
   kitDB.lists={
    get data(){return D},on(f){subs.push(f)},
-   keys:k=>(D[k]||[]).map(x=>x[0]),
+   keys:(k,p)=>(D[k]||[]).filter(x=>!p||(x[2]||"LP")===p).map(x=>x[0]),
+   pipe:(k,key)=>{const x=(D[k]||[]).find(x=>x[0]===key);return x?x[2]||"LP":""},
    name:(k,key)=>{const x=(D[k]||[]).find(x=>x[0]===key);return x?x[1]:String(key||"")},
    rank:(k,key)=>{const i=(D[k]||[]).findIndex(x=>x[0]===key);return i<0?999:i},
-   async load(){const r=await kitDB.q("SELECT kind,key,label FROM crm_lists WHERE archived_at IS NULL ORDER BY kind,pos,label",[]);if(!r||!r.length)return D;const n=none();r.forEach(x=>(n[x.kind]||(n[x.kind]=[])).push([x.key,x.label]));
+   async load(){const r=await kitDB.q("SELECT kind,key,label,pipe FROM crm_lists WHERE archived_at IS NULL ORDER BY kind,CASE pipe WHEN 'LP' THEN 1 WHEN 'PM' THEN 2 ELSE 3 END,pos,label",[]);if(!r||!r.length)return D;const n=none();r.forEach(x=>(n[x.kind]||(n[x.kind]=[])).push([x.key,x.label,x.pipe||"LP"]));
     const j=JSON.stringify(n),was=JSON.stringify(D);try{localStorage.setItem(LK,j)}catch(e){}if(j!==was){D=n;subs.forEach(f=>{try{f(D)}catch(e){}})}return D}
   }}
  kitDB.firmUrl=o=>{o=o||{};const id=x=>String(x||'').replace(/^[fp]_/,'').replace(/[^0-9A-Za-z]/g,''),f=id(o.id),p=id(o.pid),n=String(o.n||'').toLowerCase().replace(/\(.*?\)/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');return 'https://claude.ai/artifact/KMcDTRMx5RT8ddCNv6GpZF'+(f?'#firm-'+f+(p?'-'+p:''):n?'#name-'+n:'')};

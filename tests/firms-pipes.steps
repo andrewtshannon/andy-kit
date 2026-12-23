@@ -1,0 +1,85 @@
+# Three pipelines: LPs, PMs, Friends (23 Dec 2026). Run with --data tests/firms-pipes.json
+eval:(kitDB.lists.load=async()=>{},true)
+eval:[...document.querySelectorAll('#views button')].slice(0,3).map(b=>b.textContent).join()==='LPs,PMs,Friends'
+eval:/Test Capital/.test(tbl.textContent)&&!/Pia Pod|Fred Friend/.test(tbl.textContent)
+click:[data-v="pm"]
+wait:200
+eval:/Pia Pod/.test(tbl.textContent)&&!/Fred|Test Capital/.test(tbl.textContent)
+# a stage picker offers that pipeline's stages first, the others under Move to
+click:[data-stp="f_TEST3"]
+eval:[...document.querySelector('.stsel optgroup').children].map(o=>o.textContent).join()==='Pod Potential (B),Pod LOI Signed'
+# a new firm goes in the pipeline showing
+click:[data-nfo]
+see:New firm in PMs
+click:[data-nfmx]
+click:[data-v="friend"]
+wait:200
+eval:/Fred Friend/.test(tbl.textContent)&&!/Pia|Test Capital/.test(tbl.textContent)
+# the editor opens on the pipeline showing, one list each
+click:#setb
+click:[data-lsopen]
+wait:200
+eval:document.querySelectorAll('.lsr').length===1&&document.querySelector('[data-lspipe="Friend"]').classList.contains('on')
+click:[data-lspipe="PM"]
+wait:200
+eval:[...document.querySelectorAll('[data-lsed]')].map(b=>b.textContent).join()==='Pod Potential (B),Pod LOI Signed,Robotics'
+# a stage name can repeat across pipelines (own key); a segment name can't
+click:[data-lsadd="stage"]
+type:#lsadd:Not a fit
+key:Enter
+wait:400
+sql:INSERT INTO crm_lists .*pipe.*\["stage","Not a fit","Not a fit","PM","stage","PM"\]
+type:#lsadd:LI - Invited
+key:Enter
+wait:400
+sql:INSERT INTO crm_lists .*\["stage","LI - Invited \(2\)","LI - Invited","PM","stage","PM"\]
+click:[data-lsx]
+click:[data-lsadd="segment"]
+type:#lsadd:LP - General
+key:Enter
+wait:200
+see:already a segment of LPs
+click:[data-lsx]
+# order: only this pipeline's rows
+eval:(document.querySelector('[data-grip="Pod LOI Signed"]').focus(),true)
+key:ArrowUp
+wait:1500
+sql:UPDATE crm_lists SET pos=CASE key WHEN 'Pod LOI Signed' THEN 1 WHEN 'Pod Potential \(B\)' THEN 2 WHEN 'Not a fit' THEN 3
+eval:!window.__sql.some(s=>/SET pos=.*Met - /.test(s))
+sql:"stage:all PM","order"
+# move a firm to another pipeline: asks for the stage, one save, clears a segment of the old one
+click:[data-v="pipe"]
+click:text=Test Capital
+wait:500
+select:[data-kind]:PM
+wait:200
+eval:!window.__sql.some(s=>/UPDATE firms SET kind/.test(s))
+select:[data-kst]:Pod Potential (B)
+click:[data-kgo]
+wait:500
+sql:UPDATE firms SET kind=\?,stage=\?,segment=\?.*\["PM","Pod Potential \(B\)",null,"f_TEST1","LP","LP"
+sql:INSERT INTO changes.*"kind","LP","PM"
+see:Test Capital moved to PMs
+# Undo puts pipeline, stage and segment back
+click:[data-mvundo]
+wait:500
+sql:UPDATE firms SET kind=.*\["LP","Met - \(B\) Interest","LP - General","f_TEST1","PM"
+see:is back in LPs
+# one pick on the stage tag in the list moves it too, and the row leaves this list
+click:[data-v="pipe"]
+wait:300
+click:[data-stp="f_TEST1"]
+select:.stsel:Fundraising / Introductions
+wait:600
+sql:UPDATE firms SET kind=.*\["Friend","Fundraising / Introductions",null,"f_TEST1","LP"
+eval:!/Test Capital/.test(tbl.textContent)
+see:Test Capital moved to Friends
+click:[data-v="friend"]
+click:text=Test Capital
+wait:500
+# a segment of another pipeline is refused in Lead info
+click:[data-ffe="seg"]
+type:#ffin:LP - General
+key:Enter
+wait:200
+see:is a segment of LPs

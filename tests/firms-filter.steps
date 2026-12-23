@@ -1,17 +1,17 @@
 # Filters stick (23 Dec 2026, Andy: "I'd like that filter to stick unless I remove it"): back from a firm, another list and back, a reload; All removes it. Run with --data tests/firms.json
 see:Test Capital
-eval:(window.on=()=>document.querySelector('.tab.on').dataset.tab,window.names=()=>document.getElementById('tbl').innerText,window.pill=()=>document.querySelector('[data-v=pipe]').textContent,on()==='active'&&pill()==='Pipeline')
+eval:(window.on=()=>document.querySelector('.tab.on').dataset.tab,window.names=()=>document.getElementById('tbl').innerText,window.pill=()=>document.querySelector('[data-v=pipe]').textContent,on()==='active'&&pill()==='LPs')
 click:.tab[data-tab="NR - (A)"]
 eval:on()==='NR - (A)'&&/Sample Pension/.test(names())&&!/Test Capital/.test(names())
 click:text=Sample Pension
 eval:pill().startsWith('‹ ')&&/NR/.test(pill())&&!document.querySelector('.tab')
 click:[data-v=pipe]
-eval:on()==='NR - (A)'&&/Sample Pension/.test(names())&&!/Test Capital/.test(names())&&pill()==='Pipeline'
+eval:on()==='NR - (A)'&&/Sample Pension/.test(names())&&!/Test Capital/.test(names())&&pill()==='LPs'
 # clicking Pipeline on the list itself, or visiting another list, keeps it
 click:[data-v=pipe]
 eval:on()==='NR - (A)'
 click:[data-v=people]
-click:[data-v=other]
+click:[data-v=friend]
 eval:on()==='active'
 click:[data-v=pipe]
 eval:on()==='NR - (A)'
@@ -27,7 +27,7 @@ eval:document.querySelector('.tab.on').dataset.tab==='NR - (A)'
 # All removes it for good
 click:.tab[data-tab="active"]
 click:text=Test Capital
-eval:document.querySelector('[data-v=pipe]').textContent==='‹ Pipeline'
+eval:document.querySelector('[data-v=pipe]').textContent==='‹ LPs'
 click:[data-v=pipe]
 eval:document.querySelector('.tab.on').dataset.tab==='active'&&/Test Capital/.test(document.getElementById('tbl').innerText)
 # the list comes back scrolled to where it was

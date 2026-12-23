@@ -1,7 +1,7 @@
 # No header above the stream (Andy 23 Dec 2026): Add a note when there is none, tasks and filters in the firm box's menu. Run with --data tests/firms-playbook.json
 click:text=Test Capital
 wait:800
-eval:!document.querySelector('.compose')&&!!document.querySelector('.fhd [data-fmenu]')
+eval:!document.querySelector('.compose')&&!!document.querySelector('#setw + #fmtop [data-fmenu]')
 click:[data-ned]
 type:#ned:
 key:Meta+Enter
@@ -29,3 +29,6 @@ eval:!!document.querySelector('.main .fchip')
 click:.fchip
 wait:500
 eval:!document.querySelector('.fchip')
+click:[data-v]
+wait:500
+eval:!document.querySelector('[data-fmenu]')

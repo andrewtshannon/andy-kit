@@ -1,0 +1,12 @@
+# Replying to someone in the thread who isn't a contact of the firm (Jon <> Caleb, 23 Dec 2026): named, greeted and filed as them. Run with --data tests/firms-outsider.json
+wait:900
+click:text=Test Capital
+wait:900
+eval:(()=>{window.__p=[];kitCompose.setup({sampler:()=>async p=>{window.__p.push(p);return {text:'Hi Jon,\n\nGood to hear it.\n\nAndy'}}});return true})()
+click:[data-reply=TX]
+wait:500
+eval:(h=>h.startsWith('Reply to Jon Fults')&&/Last\s+Jon Fults/.test(document.querySelector('.kc').innerText)&&!document.querySelector('#kc-sub')&&document.querySelector('#kc-to').value==='jon.fults@jordanpark.com')(document.querySelector('.kc-hd').innerText)
+click:[data-kc=write]
+wait:900
+eval:/THIS REPLY GOES TO Jon Fults <jon\.fults@jordanpark\.com>, NOT Alex/.test(window.__p[0])||String(window.__p[0]).slice(-400)
+eval:document.querySelector('[data-kc=write]').innerText==='Revise'&&!document.querySelector('[data-kc=send]').hidden

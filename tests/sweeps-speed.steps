@@ -1,8 +1,8 @@
 # Speed (22 Dec 2026): the list draws while the connector is still slow, and a return visit draws the saved copy. Run with --data tests/sweeps.json
-see:Daniel Booth
+see:Ann Example
 wait:800
 reload:3000
-see:Daniel Booth
-click:text=Daniel Booth
+see:Ann Example
+click:text=Ann Example
 wait:500
-eval:document.querySelector('.chips .chip').textContent==='All - 720'
+eval:document.querySelector('.chips .chip').textContent==='All - 40'

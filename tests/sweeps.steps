@@ -1,15 +1,15 @@
 # Sweeps person view (21 Dec 2026): All first, shared chips with counts, no count line, Title and Firm columns, legend below the table
 wait:500
-click:text=Daniel Booth
+click:text=Ann Example
 wait:700
-eval:document.querySelector('.chips .chip').textContent==='All - 720'
+eval:document.querySelector('.chips .chip').textContent==='All - 40'
 eval:document.querySelector('.chip[data-f=fit]').getAttribute('aria-pressed')==='true'
 eval:getComputedStyle(document.getElementById('khn')).display==='none'
 eval:/Name\W*Title\W*Firm/.test([...document.querySelectorAll('#tb th')].map(x=>x.innerText.trim()).join(' '))
 eval:!!(document.querySelector('.legend').compareDocumentPosition(document.getElementById('tb'))&2)
 click:.chip[data-f=all]
 wait:900
-eval:document.querySelectorAll('#tb tbody tr').length===720
+eval:document.querySelectorAll('#tb tbody tr').length===40
 click:#qb
 type:#q:calpers
 wait:500
@@ -17,3 +17,13 @@ eval:getComputedStyle(document.getElementById('khn')).display!=='none'
 click:[data-back]
 wait:300
 eval:/sweeps/.test(document.getElementById('khn').textContent)&&getComputedStyle(document.getElementById('khn')).display!=='none'
+# Rows come from D1 (23 Dec 2026); a sweep with nobody flagged opens on All; no page number is not "pnull"; an empty sweep opens
+sql:FROM sweep_people WHERE archived_at IS NULL
+click:text=Firm research
+wait:400
+eval:document.querySelector('.chip[data-f=all]').getAttribute('aria-pressed')==='true'&&/No contact found/.test(document.getElementById('tb').innerText)&&!/null/.test(document.getElementById('tb').innerText)
+click:[data-back]
+wait:300
+click:text=Head of PM, Testville
+wait:300
+see:No one matches

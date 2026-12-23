@@ -5,7 +5,7 @@ wait:700
 eval:document.querySelector('.chips .chip').textContent==='All - 40'
 eval:document.querySelector('.chip[data-f=fit]').getAttribute('aria-pressed')==='true'
 eval:getComputedStyle(document.getElementById('khn')).display==='none'
-eval:/Name\W*Title\W*Firm/.test([...document.querySelectorAll('#tb th')].map(x=>x.innerText.trim()).join(' '))
+eval:/Name\W*Firm\W*Title/.test([...document.querySelectorAll('#tb th')].map(x=>x.innerText.trim()).join(' '))
 eval:!!(document.querySelector('.legend').compareDocumentPosition(document.getElementById('tb'))&2)
 click:.chip[data-f=all]
 wait:900
@@ -27,3 +27,13 @@ wait:300
 click:text=Head of PM, Testville
 wait:300
 see:No one matches
+# Column settings come from the database (23 Dec 2026, KIT-TABLE auto store): the saved order shows, and a change is saved back
+click:[data-back]
+wait:300
+click:text=Ann Example
+wait:900
+eval:/Name\W*Firm\W*Title/.test([...document.querySelectorAll('#tb th')].map(x=>x.innerText.trim()).join(' '))
+eval:kitTable2.auto.on['sweeps-people']===1
+click:#tb th >> nth=1
+wait:1200
+sql:INSERT INTO page_prefs

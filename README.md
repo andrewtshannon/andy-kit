@@ -5,7 +5,7 @@ The one master copy of the shared code on Andy Shannon's Claude tool pages (Outr
 | File | Block it masters |
 |---|---|
 | kit.css | KIT:v4 (colours, sizes, spacing, buttons, table cell padding) |
-| kit-table.js | KIT-TABLE:v2 (sort, resize, reorder, hide, freeze) |
+| kit-table.js | KIT-TABLE:v2 (sort, resize, reorder, hide, freeze; column settings save to the database by themselves on any page with DB:v1, page_prefs "table:<key>", 23 Dec 2026) |
 | kit-head.js | KIT-HEAD:v2 (one-row table header) |
 | home-button.html | HOME:v1 (the Home button in claude.ai's top strip; also hides the platform Comment button, Andy 18 Dec 2026: unused, cluttered the row) |
 | compose.js | COMPOSE:v1 (email compose: draft box, Write/Rewrite with Claude, Gmail send and draft, last-look checks, draft_pairs learning loop; Outreach and People, Andy 19 Dec 2026) |

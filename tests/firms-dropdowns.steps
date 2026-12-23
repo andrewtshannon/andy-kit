@@ -1,0 +1,33 @@
+# Header dropdowns (23 Dec 2026, Andy: "I click and they disappear in small mode"): Segment and Inactive survive a click and a background redraw, wide and folded into Settings. Run with --data tests/firms.json
+see:Test Capital
+click:#seg
+eval:!!document.getElementById('seg')&&!!document.getElementById('idle')
+key:Escape
+click:#idle
+eval:!!document.getElementById('seg')&&!!document.getElementById('idle')
+eval:(window.__s=document.getElementById('seg'),render(1),render(1),document.getElementById('seg')===__s)
+eval:(document.querySelector('claude-header').style.width='900px',true)
+wait:500
+eval:(document.getElementById('rtpill')&&document.getElementById('rtpill').remove(),true)
+wait:400
+click:#seg
+key:Escape
+click:#idle
+eval:!!document.querySelector('#seg')&&!!document.querySelector('#idle')&&(window.__s=document.getElementById('seg'),render(1),document.getElementById('seg')===__s)
+eval:(document.querySelector('claude-header').style.width='420px',true)
+wait:500
+eval:!!document.querySelector('#setm #seg')&&!!document.querySelector('#setm #idle')
+click:#setb
+click:#seg
+eval:!!document.querySelector('#setm #seg')&&!document.getElementById('setm').hidden
+key:Escape
+click:#idle
+eval:!!document.querySelector('#setm #idle')&&!document.getElementById('setm').hidden
+select:#idle:90
+wait:400
+eval:document.getElementById('idle').value==='90'&&!!document.getElementById('seg')
+select:#idle:
+wait:300
+eval:(document.querySelector('claude-header').style.width='',true)
+wait:500
+eval:!!document.querySelector('#bar > #tf #seg')

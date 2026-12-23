@@ -1,0 +1,22 @@
+# Review card for a contact who left for a firm that isn't an LP (job moves, Andy 23 Dec 2026): op archive_person runs the same guarded batch as a contact's Archive, with Undo
+click:[data-v="review"]
+wait:400
+see:Now CFO at Example Entertainment
+eval:!/Move to|\?/.test(document.querySelector('.rvv').textContent)
+eval:document.querySelector('[data-rvdo]').textContent==='Archive'
+click:[data-rvdo]
+wait:700
+sql:UPDATE review_items SET status=.*"done","rv_arch1"
+sql:UPDATE people SET archived_at=\?.*"p_TEST1"
+sql:UPDATE enrolments SET status='removed',stop_why='archived'.*"p_TEST1"
+sql:INSERT INTO changes.*Review list: Alex Example
+eval:/Alex Example archived/.test(document.getElementById('arnote').textContent)&&!!document.querySelector('#arnote [data-arback="person|p_TEST1"]')
+# a contact already gone: nothing is written, and it says so
+click:[data-rvdo]
+wait:300
+see:Not archived: the contact is no longer in the list
+eval:!window.__sql.some(s=>/"p_GONE"/.test(s))
+click:[data-rvleave]
+wait:500
+sql:UPDATE review_items SET status=.*"left","rv_arch2"
+eval:!document.querySelector('[data-v="review"]')

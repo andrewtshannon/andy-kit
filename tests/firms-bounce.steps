@@ -1,0 +1,20 @@
+# A playbook email that bounced (23 Dec 2026, Andy: "yes" to Bounced plus a new address and Resend). Run with --data tests/firms-bounce.json
+click:text=Test Capital
+wait:800
+eval:/Bounced/.test(document.querySelector('.pbt').textContent)&&!/Running/.test(document.querySelector('.pbt').textContent)&&/alex@testcap.com bounced/.test(document.querySelector('.pbh').textContent)
+type:#pbrin:nonsense
+click:.pbr button
+wait:200
+eval:/Enter one email address/.test(document.querySelector('.pbl').textContent)&&document.getElementById('pbrin').value==='nonsense'
+type:#pbrin:taken@x.com
+click:.pbr button
+wait:400
+eval:/belongs to Someone Else/.test(document.querySelector('.pbl').textContent)&&!__sql.some(x=>/SET status='scheduled'/.test(x))
+type:#pbrin:New@Testcap.com
+click:.pbr button
+wait:600
+sql:UPDATE enrolment_steps SET status='scheduled'.*AND state='sent'\)
+sql:INSERT INTO identities.*'Approved'.*new@testcap.com
+sql:UPDATE OR REPLACE pb_sends SET mode='bounced'
+sql:UPDATE enrolments SET status='active'
+sql:INSERT INTO changes.*scheduled again to new@testcap.com

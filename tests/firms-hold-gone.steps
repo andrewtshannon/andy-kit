@@ -1,0 +1,7 @@
+# Hunter says the mailbox doesn't exist (23 Dec 2026): says so, offers Change email, never Send anyway. Run with --data tests/firms-hold-gone.json
+click:text=Test Capital
+wait:800
+eval:/Not sent: alex@testcap.com doesn't exist \(Hunter check\)/.test(document.querySelector('.pbh').textContent)
+eval:!document.querySelector('.pbh [data-pbok]')
+click:[data-pbem]
+eval:document.activeElement.id==='fein'&&document.activeElement.value==='alex@testcap.com'

@@ -32,13 +32,13 @@ Use: kitG.call(server,tool,args[,opts]) -> the same answer mcp.callTool gives. I
    if(READ.test(t)&&!(opts&&opts.noQueue)){while(busy>=4)await new Promise(z=>waitQ.push(z));busy++;try{return await kitG.call(s,t,args,Object.assign({},opts,{noQueue:1}))}finally{busy--;const n=waitQ.shift();if(n)n()}}
    if(opts&&opts.noQueue){opts=Object.assign({},opts);delete opts.noQueue}
    const m=await getMcp();if(!m)throw new Error(s+" isn't connected");
-   const o=Object.assign({},opts||{}),ms=o.ms||(READ.test(t)?45000:0);delete o.ms;
-   // Reads retry twice on a passing connector hiccup (server_unavailable / upstream_error), 1.5s then 4s apart; writes never retry, so nothing sends or saves twice (Andy 22 Dec 2026: Inbox said "Gmail didn't answer" while Gmail was fine)
+   const o=Object.assign({},opts||{}),ms=o.ms||(READ.test(t)?45000:0),again=READ.test(t)||o.again;delete o.ms;delete o.again;
+   // Reads retry twice on a passing connector hiccup (server_unavailable / upstream_error), 1.5s then 4s apart; writes never retry, so nothing sends or saves twice (Andy 22 Dec 2026: Inbox said "Gmail didn't answer" while Gmail was fine). opts.again:1 lets a write that is harmless twice retry too: archive, trash and their undo (his Archive failed on one blip, 22 Dec 2026)
    for(let a=0;;a++){
     const p=Object.keys(o).length?m.callTool(s,t,args,o):m.callTool(s,t,args);
     const t0=performance.now();let ok=0;
     try{const r=await(ms?withT(p,ms,s):p);ok=1;return r}
-    catch(e){const c=e&&e.code;if(READ.test(t)&&a<2&&(c==="server_unavailable"||c==="upstream_error")){await new Promise(z=>setTimeout(z,a?4000:1500));continue}throw e}
+    catch(e){const c=e&&e.code;if(again&&a<2&&(c==="server_unavailable"||c==="upstream_error")){await new Promise(z=>setTimeout(z,a?4000:1500));continue}throw e}
     finally{stats.push({s,t,ms:Math.round(performance.now()-t0),ok,try:a,at:Date.now()});if(stats.length>200)stats.shift()}
    }
   },
@@ -81,7 +81,7 @@ Use: kitG.call(server,tool,args[,opts]) -> the same answer mcp.callTool gives. I
   invalidate(s,t){const m=X.mcp?X.mcp():pageMcp();return m&&m.invalidate?Promise.resolve(m.invalidate(s,t)).catch(()=>{}):Promise.resolve()},
   UNDO_FAIL:"Couldn't undo. Find it in Gmail.",
   mailDone(k,who){const E=window.kitEsc||(x=>String(x));return '<span>'+(k==="arch"?"Archived":"Moved to Trash")+': '+E(who)+'</span><button data-undo="'+E(k)+'">Undo</button>'},
-  async mail(k,id){const A={arch:["unlabel_thread",{labelIds:["INBOX"]}],unarch:["label_thread",{labelIds:["INBOX"]}],del:["trash_thread",{}],undel:["untrash_thread",{}]}[k];if(!A)throw new Error("unknown mail action "+k);return kitG.call("Gmail",A[0],Object.assign({threadId:id},A[1]))},
+  async mail(k,id){const A={arch:["unlabel_thread",{labelIds:["INBOX"]}],unarch:["label_thread",{labelIds:["INBOX"]}],del:["trash_thread",{}],undel:["untrash_thread",{}]}[k];if(!A)throw new Error("unknown mail action "+k);return kitG.call("Gmail",A[0],Object.assign({threadId:id},A[1]),{again:1})},
   who(m,email,o){
    const e=String(email||"").trim(),l=e.toLowerCase();if(!e)return "";
    if(ME.includes(l))return "Andy";

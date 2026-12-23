@@ -1,0 +1,38 @@
+# Opening an email (22 Dec 2026, Andy: "still not amazingly fast when I open an individual email", and the bugs in the page's own log). Run with --data tests/inbox.json
+eval:(window.__g=[],window.__w=900,kitDB.q=async()=>[],kitDB.outbox.on=async()=>true,window.th=id=>{const t=threads.find(x=>x.id===id),l=t.messages[t.messages.length-1];return {payload:{messages:[{id:l.id,sender:l.sender,toRecipients:['andrewtshannon@gmail.com'],subject:'S '+id,date:'2026-12-20T07:00:00Z',plaintextBody:'Body of '+id}]}}},kitG.call=async(s,t,a,o)=>{__g.push([t,a||{},o||{}]);if(t==='get_thread'){const r=th(a.threadId);await new Promise(z=>setTimeout(z,__w));return r}if(t==='list_drafts')return {payload:{drafts:[]}};return {payload:{}}},TH.clear(),threads.forEach(t=>{t.enriched=false;t.reading=null}),true)
+# 1 not read ahead yet: the first lines and name show at once, nothing can be sent, the read jumps the queue, then the whole email
+eval:(openThread(1),/happy to find a time/.test(document.getElementById('msgs').textContent)&&!!document.getElementById('more-note'))
+eval:(sendNow(),/still loading/.test(document.getElementById('snote').textContent))
+eval:__g.find(c=>c[0]==='get_thread')[2].noQueue===1&&__g.some(c=>c[0]==='list_drafts')
+wait:1000
+eval:/Body of t1/.test(document.getElementById('msgs').textContent)&&!document.getElementById('more-note')
+# 2 read ahead in the background: opens complete in the same instant, with no thread read
+eval:(closeThread(),__w=50,enrich(threads),true)
+wait:900
+eval:(__g.length=0,openThread(2),/Body of t2/.test(document.getElementById('msgs').textContent)&&!!full&&!__g.some(c=>c[0]==='get_thread'))
+# 3 a new message in the thread: the kept copy is not trusted
+eval:(closeThread(),__g.length=0,threads[2].last='newer',openThread(2),!full&&__g.length>=0)
+wait:400
+eval:__g.filter(c=>c[0]==='get_thread').length===1&&!!full
+# 4 opened while its own background read runs: asked once
+eval:(closeThread(),__w=500,__g.length=0,threads[3].last='x3',thRead(threads[3]),openThread(3),true)
+wait:900
+eval:__g.filter(c=>c[0]==='get_thread').length===1&&!!full
+# 5 back to the list lands where it was
+eval:(closeThread(),true)
+wait:200
+eval:(document.querySelector('.wrap').style.paddingBottom='3000px',window.scrollTo(0,300),openThread(1),window.scrollY===0)
+eval:(closeThread(),true)
+wait:200
+eval:window.scrollY===300
+# 6 greeting: Rob, Dan and Bob are fine; a wrong name is still flagged
+eval:(sample=null,openThread(1),true)
+wait:900
+eval:(window.__try=async(n,g)=>{recips=[{name:n,email:'p@x.com',main:true,on:true}];document.getElementById('dtext').value='Hi '+g+',\n\nThanks.\n\nAndy';return (await preSend()).some(f=>/Greeting/.test(f))},true)
+eval:Promise.all([1]).then(async()=>!(await __try('Robert Mileff','Rob'))&&!(await __try('Daniel Booth','Dan'))&&!(await __try('Robert Mileff','Bob'))&&(await __try('Robert Mileff','Greg'))&&(await __try('Daniel Booth','Rob')))
+# 7 a reply just sent: the next open reads the thread again
+eval:(document.getElementById('dtext').value='Hi Greg,\n\nx\n\nAndy',kitDB.outbox.send=async()=>({id:'g'}),setupRecips(),sendNow(),true)
+wait:400
+eval:(sendNow(),true)
+wait:500
+eval:threads[1].last===''&&!thHit(threads[1])

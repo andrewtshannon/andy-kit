@@ -1,0 +1,21 @@
+# Check runs ahead, send runs in the background (Andy 23 Dec 2026: checking and sending each took 5-10s). Run with --data tests/outreach-links.json
+wait:1500
+click:[data-kv=cards]
+wait:300
+eval:(window.__n=0,window.__fail=0,sampler=async()=>{window.__n++;await new Promise(z=>setTimeout(z,1500));return {text:'{"flags":[]}'}},mailOf=async()=>{await new Promise(z=>setTimeout(z,1500));return {}},kitCompose.gmail=async()=>{await new Promise(z=>setTimeout(z,2500));if(window.__fail)throw new Error('address refused');return {id:'x'}},rows.forEach(r=>r.liOn=false),rows[1].method='Personal email',rows[1].draftFor='Personal email',PRE.clear(),filt='review',render(),true)
+wait:9000
+eval:window.__n===1||window.__n
+# the answer is ready: the click arms at once, with no second check
+eval:(async()=>{const t=performance.now();document.querySelector('[data-act=arm]').click();await new Promise(z=>setTimeout(z,150));return !!document.querySelector('[data-act=send]')&&window.__n===1||[window.__n,performance.now()-t]})()
+# confirm: the next card shows at once while the first is still sending
+click:[data-act=send]
+eval:document.querySelector('article.item').dataset.id==='k2'&&!rows.find(r=>r.id==='k1').outreached
+click:kit-msg.draft
+key:Z
+wait:3200
+# sent in the background: still on k2, still typing, nothing redrawn under him
+eval:document.querySelector('article.item').dataset.id==='k2'&&document.activeElement.matches('kit-msg')&&document.activeElement.value.includes('Z')&&rows.find(r=>r.id==='k1').outreached===true
+# a failed send stays in the bar at the top and the card can be sent again
+eval:(document.activeElement.blur(),window.__fail=1,true)
+wait:9000
+eval:(async()=>{document.querySelector('[data-act=arm]').click();await new Promise(z=>setTimeout(z,300));document.querySelector('[data-act=send]').click();await new Promise(z=>setTimeout(z,3200));const r=rows.find(x=>x.id==='k2');return /address refused/.test(document.getElementById('banner').textContent)&&!document.getElementById('banner').hidden&&!r.outreached&&!!document.querySelector('[data-act=arm]')||[document.getElementById('banner').textContent,r.outreached]})()

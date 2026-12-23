@@ -1,0 +1,34 @@
+# Yes, Maybe, No on a calendar invite (23 Dec 2026, Andy: "I'm not able to accept invitations within our email system"). Run with --data tests/inbox.json
+eval:(window.D={"out": "QkVHSU46VkNBTEVOREFSDQpNRVRIT0Q6UkVRVUVTVA0KQkVHSU46VlRJTUVaT05FDQpCRUdJTjpTVEFOREFSRA0KRFRTVEFSVDoxNjAxMDEwMVQwMzAwMDANClJSVUxFOkZSRVE9WUVBUkxZDQpFTkQ6U1RBTkRBUkQNCkVORDpWVElNRVpPTkUNCkJFR0lOOlZFVkVOVA0KVUlEOjA0MDAwMDAwODIwMEUwMDA3NEM1QjcxMDFBODJFMDA4DQogMDAwMDAwMDBBQg0KU1VNTUFSWTtMQU5HVUFHRT1ubC1OTDpUZXN0IGJvYXJkDQpEVFNUQVJUO1RaSUQ9Vy4gRXVyb3BlIFN0YW5kYXJkIFRpbWU6MjAyNzAxMTJUMTgwMDAwDQpFTkQ6VkVWRU5UDQpFTkQ6VkNBTEVOREFSDQo=", "cancel": "QkVHSU46VkNBTEVOREFSDQpNRVRIT0Q6Q0FOQ0VMDQpCRUdJTjpWVElNRVpPTkUNCkJFR0lOOlNUQU5EQVJEDQpEVFNUQVJUOjE2MDEwMTAxVDAzMDAwMA0KUlJVTEU6RlJFUT1ZRUFSTFkNCkVORDpTVEFOREFSRA0KRU5EOlZUSU1FWk9ORQ0KQkVHSU46VkVWRU5UDQpVSUQ6MDQwMDAwMDA4MjAwRTAwMDc0QzVCNzEwMUE4MkUwMDgNCiAwMDAwMDAwMEFCDQpTVU1NQVJZO0xBTkdVQUdFPW5sLU5MOlRlc3QgYm9hcmQNCkRUU1RBUlQ7VFpJRD1XLiBFdXJvcGUgU3RhbmRhcmQgVGltZToyMDI3MDExMlQxODAwMDANCkVORDpWRVZFTlQNCkVORDpWQ0FMRU5EQVINCg==", "reply": "QkVHSU46VkNBTEVOREFSDQpNRVRIT0Q6UkVQTFkNCkJFR0lOOlZUSU1FWk9ORQ0KQkVHSU46U1RBTkRBUkQNCkRUU1RBUlQ6MTYwMTAxMDFUMDMwMDAwDQpSUlVMRTpGUkVRPVlFQVJMWQ0KRU5EOlNUQU5EQVJEDQpFTkQ6VlRJTUVaT05FDQpCRUdJTjpWRVZFTlQNClVJRDowNDAwMDAwMDgyMDBFMDAwNzRDNUI3MTAxQTgyRTAwOA0KIDAwMDAwMDAwQUINClNVTU1BUlk7TEFOR1VBR0U9bmwtTkw6VGVzdCBib2FyZA0KRFRTVEFSVDtUWklEPVcuIEV1cm9wZSBTdGFuZGFyZCBUaW1lOjIwMjcwMTEyVDE4MDAwMA0KRU5EOlZFVkVOVA0KRU5EOlZDQUxFTkRBUg0K", "goog": "QkVHSU46VkNBTEVOREFSDQpNRVRIT0Q6UkVRVUVTVA0KQkVHSU46VlRJTUVaT05FDQpCRUdJTjpTVEFOREFSRA0KRFRTVEFSVDoxNjAxMDEwMVQwMzAwMDANClJSVUxFOkZSRVE9WUVBUkxZDQpFTkQ6U1RBTkRBUkQNCkVORDpWVElNRVpPTkUNCkJFR0lOOlZFVkVOVA0KVUlEOmFiYzEyM0Bnb29nbGUuY29tDQpTVU1NQVJZO0xBTkdVQUdFPW5sLU5MOlRlc3QgYm9hcmQNCkRUU1RBUlQ7VFpJRD1XLiBFdXJvcGUgU3RhbmRhcmQgVGltZToyMDI3MDExMlQxODAwMDANClJSVUxFOkZSRVE9V0VFS0xZDQpFTkQ6VkVWRU5UDQpFTkQ6VkNBTEVOREFSDQo=", "id": "_60q30c1g60o30e1i60o4ac1g60rj8gpl88rj2c1h84s34h9g60s30c1g60o30c1g8510"},Date.now=()=>Date.parse('2026-12-23T15:00:00Z'),window.__g=[],window.__ics='out',window.__st='needsAction',window.__ev=()=>[{id:'other',summary:'Test board',start:{dateTime:'2027-01-12T17:00:00Z'},end:{dateTime:'2027-01-12T18:00:00Z'},attendees:[{self:true,responseStatus:'needsAction'}]},{id:D.id,summary:'Test board',location:'Teams',htmlLink:'https://www.google.com/calendar/event?eid=x',organizer:{email:'r@x.com'},start:{dateTime:'2027-01-12T17:00:00Z'},end:{dateTime:'2027-01-12T18:30:00Z'},attendees:[{self:true,email:'andrewtshannon@gmail.com',responseStatus:__st}]}],kitDB.q=async()=>[],kitG.call=async(s,t,a)=>{__g.push([t,a||{}]);if(t==='get_thread')return {payload:{messages:[{id:'i'+__ics,sender:'r@x.com',toRecipients:['andrewtshannon@gmail.com'],subject:'Mail subject',date:'2026-12-23T10:00:00Z',plaintextBody:'Join',viewUrl:'https://mail.google.com/x',attachments:[{filename:'invite.ics',mimeType:'text/calendar'}]}]}};if(t==='download_gmail_attachment')return {payload:{content:D[__ics]}};if(t==='list_events')return {payload:{events:__ev()}};if(t==='respond_to_event'){if(window.__fail)throw Object.assign(new Error('no'),{code:__fail});__st=a.responseStatus;return {payload:{}}}if(t==='list_drafts')return {payload:{drafts:[]}};return {payload:{}}},window.go=async k=>{__ics=k;TH.clear();threads.forEach(t=>{t.last='z'+k+Math.random()});await openThread(1);await new Promise(r=>setTimeout(r,400));return document.getElementById('inv')},true)
+# 1 right event (by id, not title), UK time, nothing pressed
+eval:go('out').then(b=>/Tue 12 Jan, 5pm to 6:30pm UK · Teams/.test(b.textContent)&&b.querySelectorAll('[data-inv]').length===3&&!b.querySelector('[aria-pressed=true]')||b.textContent)
+click:[data-inv=accepted]
+wait:400
+eval:JSON.stringify(__g.filter(c=>c[0]==='respond_to_event').map(c=>[c[1].eventId===D.id,c[1].responseStatus]))==='[[true,"accepted"]]'
+eval:document.querySelector('[data-inv=accepted]').getAttribute('aria-pressed')==='true'&&/Saved/.test(document.getElementById('inv').textContent)
+# 2 changing the answer, and a click on the current one does nothing
+click:[data-inv=declined]
+wait:400
+click:[data-inv=declined]
+wait:300
+eval:__st==='declined'&&__g.filter(c=>c[0]==='respond_to_event').length===2
+# 3 a failure says so and shows what the calendar really holds
+eval:(window.__fail='server_unavailable',true)
+click:[data-inv=accepted]
+wait:400
+eval:/Not saved/.test(document.getElementById('inv').textContent)&&document.querySelector('[data-inv=declined]').getAttribute('aria-pressed')==='true'
+eval:(window.__fail='approval_required',true)
+click:[data-inv=tentative]
+wait:400
+eval:(window.__fail='',/needs permission/.test(document.getElementById('inv').textContent))
+# 4 cancelled, a reply to Andy's own invite, one not on his calendar, one he organises, one that has passed
+eval:go('cancel').then(b=>/Cancelled by the organiser/.test(b.textContent)&&!b.querySelector('[data-inv]'))
+eval:go('reply').then(b=>b.textContent==='')
+eval:(window.__e0=__ev,__ev=()=>[],go('out').then(b=>/Not on your main calendar/.test(b.textContent)&&!!b.querySelector('a[href^="https://mail.google.com"]')))
+eval:(__ev=()=>{const e=__e0();e[1].organizer.self=true;return e},go('out').then(b=>b.textContent===''))
+eval:(__ev=()=>{const e=__e0();e[1].start.dateTime='2026-12-20T10:00:00Z';e[1].end.dateTime='2026-12-20T11:00:00Z';return e},go('out').then(b=>/past/.test(b.textContent)&&!b.querySelector('[data-inv]')))
+# 5 a repeating Google invite: answers the series
+eval:(__st='needsAction',__g.length=0,__ev=()=>[{...__e0()[1],id:'abc123_20270112T170000Z',recurringEventId:'abc123'}],go('goog').then(b=>/answers all of them/.test(b.textContent)))
+click:[data-inv=tentative]
+wait:400
+eval:__g.find(c=>c[0]==='respond_to_event')[1].eventId==='abc123'

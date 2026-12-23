@@ -1,0 +1,31 @@
+# No header above the stream (Andy 23 Dec 2026): Add a note when there is none, tasks and filters in the firm box's menu. Run with --data tests/firms-playbook.json
+click:text=Test Capital
+wait:800
+eval:!document.querySelector('.compose')&&!!document.querySelector('.fhd [data-fmenu]')
+click:[data-ned]
+type:#ned:
+key:Meta+Enter
+wait:600
+eval:(b=>!!b&&b.innerText.trim()==='Add a note')(document.querySelector('button.addn'))
+click:button.addn
+wait:200
+eval:document.activeElement.id==='ned'
+type:#ned:Fresh note
+key:Meta+Enter
+wait:600
+sql:UPDATE firms SET notes=.*Fresh note
+eval:!document.querySelector('.addn')
+click:[data-fmenu]
+eval:(r=>r.width>0&&r.left>=0&&r.right<=innerWidth)(document.getElementById('fmenu').getBoundingClientRect())
+click:[data-ntask]
+wait:200
+click:[data-tcancel]
+wait:200
+eval:!document.getElementById('tkw')
+click:[data-fmenu]
+eval:(s=>{s.value=s.options[1].value;s.dispatchEvent(new Event('change',{bubbles:true}));return true})(document.getElementById('who'))
+wait:500
+eval:!!document.querySelector('.main .fchip')
+click:.fchip
+wait:500
+eval:!document.querySelector('.fchip')

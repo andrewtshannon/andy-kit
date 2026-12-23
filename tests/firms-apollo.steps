@@ -7,7 +7,7 @@ sql:INSERT INTO identities .*'apollo'.*a\.example@testcap\.com.*Verified
 sql:INSERT INTO changes .*finder.*a\.example@testcap\.com
 click:text=Test Capital
 wait:600
-click:text=Alex Example
+click:.crow:has-text("Alex Example")
 wait:800
 eval:document.body.textContent.replace(/\u200b/g,'').includes('a.example@testcap.com')
 eval:!window.__calls.some(c=>/send/.test(c))

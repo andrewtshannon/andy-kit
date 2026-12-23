@@ -15,7 +15,10 @@ wait:200
 key:Escape
 wait:200
 eval:!document.getElementById('ned')
-click:[data-cm="task"]
+click:[data-fmenu]
+click:[data-ntask]
+wait:200
+eval:document.activeElement.id==="tkw"&&!!document.querySelector(".tk #tkw")
 type:#tkw:Call them
 key:Meta+Enter
 wait:600

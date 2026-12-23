@@ -13,7 +13,7 @@ key:Enter
 wait:500
 sql:UPDATE firms SET industry=.*COALESCE\(industry
 see:Asset management
-click:text=Alex Example
+click:.crow:has-text("Alex Example")
 wait:300
 click:[data-fe="p_TEST1|t"]
 type:#fein:CIO - New York

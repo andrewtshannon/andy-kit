@@ -3,7 +3,7 @@ wait:800
 click:text=Test Capital
 wait:900
 eval:document.querySelectorAll(".ev .ic.meet").length===2&&document.querySelectorAll(".ev .ic.in").length>=1&&getComputedStyle(document.querySelector(".ic.meet")).color!==getComputedStyle(document.querySelector(".ic.in")).color
-click:[data-cm=email]
+click:[data-cmto]
 wait:500
 eval:(()=>{const m=document.querySelector('.kc kit-msg');m.value='a [b](https://c.com/d)';m.dispatchEvent(new InputEvent('input',{bubbles:true}));return !m.innerText.includes('http')&&m.value==='a [b](https://c.com/d)'})()
 wait:1300

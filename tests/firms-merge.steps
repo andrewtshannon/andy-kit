@@ -2,7 +2,7 @@
 see:Test Capital
 click:text=Test Capital
 wait:500
-click:text=Alex Example
+click:.crow:has-text("Alex Example")
 wait:300
 
 click:[data-mgperson="p_TEST1"]

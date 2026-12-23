@@ -12,3 +12,6 @@ click:#gt [data-kc=write]
 wait:700
 eval:window.__p.length===2&&window.__p[1].endsWith('- x')&&window.__st.body.includes('Draft 2')
 eval:(()=>{const r=document.querySelector('#gt .kc-st'),b=document.querySelector('#gt .kc').getBoundingClientRect();return r.scrollWidth<=r.clientWidth+1&&r.getBoundingClientRect().right<=b.right+1||[r.scrollWidth,r.clientWidth]})()
+# the panel says whether it is a reply or a new email (Andy 23 Dec 2026)
+eval:(h=>h.innerText.startsWith('New email to Pat Probe')&&document.querySelector('#gt [data-kc=send]').innerText.trim()==='Send')(document.querySelector('#gt .kc-hd'))
+eval:(()=>{kitCompose.open(document.getElementById('gt'),{key:'re:T9',name:'Pat Probe',firm:'Probe',proj:'test',state:{},to:['pat@probe.com'],subject:'Re: Hi',replyThreadId:'T9',last:{who:'You',when:'21 Oct',text:'Hey Pat, <b>nice</b> to catch up the other day. '+'More text here. '.repeat(20)},prompt:async()=>'B'});const h=document.querySelector('#gt .kc-hd');return h.innerText.startsWith('Reply to Pat Probe')&&/#all\/T9$/.test(h.querySelector('a').href)&&document.querySelector('#gt [data-kc=send]').innerText.trim()==='Send reply'&&(l=>l.innerText.includes('You · 21 Oct · Hey Pat, <b>nice')&&l.getBoundingClientRect().height<48)(document.querySelector('#gt .kc-la'))})()

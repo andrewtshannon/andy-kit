@@ -1,0 +1,17 @@
+# Apollo look-up on Firms (23 Dec 2026): a contact Hunter missed is asked for once, saved with a log line, shown first; and how each answer counts
+wait:9000
+eval:window.__calls.filter(c=>c==='Apollo.io/apollo_people_match').length===1
+sql:UPDATE email_finds SET apollo='asking'.*p_TEST1
+sql:INSERT INTO identities .*'apollo'.*a\.example@testcap\.com.*Verified
+sql:INSERT INTO changes .*finder.*a\.example@testcap\.com
+click:text=Test Capital
+wait:600
+click:text=Alex Example
+wait:800
+eval:document.body.innerHTML.includes('a.example@testcap.com')
+eval:!window.__calls.some(c=>/send/.test(c))
+eval:apJudge({li:'https://www.linkedin.com/in/jo/',firm:'Red Apple Group FO',doms:''},{id:'1',linkedin_url:'http://www.linkedin.com/in/jo-senior',email:'jo@redapple.com',email_status:'verified',match_confidence:'high',organization:{name:'Red Apple'}}).miss==='someone else with that name'
+eval:apJudge({li:'https://www.linkedin.com/in/jo/',firm:'BBR Partners MFO',doms:'bbrpartners.com|'},{id:'1',linkedin_url:'http://www.linkedin.com/in/jo',email:'jo@activant.com',email_status:'verified',match_confidence:'high',organization:{name:'Activant Capital'}}).miss==='shows another employer: Activant Capital'
+eval:apJudge({li:'https://www.linkedin.com/in/jo/',firm:'Hearst',doms:''},{id:'1',linkedin_url:'http://www.linkedin.com/in/jo',email:'jo@gmail.com',email_status:'verified',match_confidence:'high',organization:{name:'Hearst'}}).miss==='personal address only'
+eval:apJudge({li:'https://www.linkedin.com/in/jo/',firm:'Hearst Foundations',doms:''},{id:'1',linkedin_url:'http://www.linkedin.com/in/jo',email:'jo@hearst.com',email_status:'extrapolated',match_confidence:'high',organization:{name:'Hearst'}}).st==='Guess'
+eval:apJudge({li:'',firm:'X',doms:''},null).miss==='no match'

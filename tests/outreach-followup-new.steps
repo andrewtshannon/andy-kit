@@ -1,0 +1,12 @@
+# A follow-up with no thread (Kenly Voght, 24 Dec 2026): it has a Send button, goes as a new email with the card's own subject, and moves to Followup. Run with --data tests/outreach-followup-new.json
+wait:1500
+click:[data-kv=cards]
+wait:700
+eval:(window.__s=[],kitCompose.gmail=async(k,m)=>{__s.push([k,m]);return {id:'gf1',threadId:'tN'}},kitG.call=async()=>({payload:{}}),kitCompose.setup({sampler:()=>async()=>({text:'{"edits":[],"flags":[]}'})}),true)
+click:article [data-act=arm]
+wait:2000
+eval:__s.length===0
+click:article [data-act=send]
+wait:1500
+eval:__s.length===1&&!__s[0][1].replyThreadId&&__s[0][1].subject==='PodVC overview'||JSON.stringify([__s,document.querySelector('article')&&document.querySelector('article').innerText])
+eval:(r=>!!r.fuAt&&r.sentAt==='2026-12-07T09:00:00Z')(allRows.find(x=>x.id==='k1'))

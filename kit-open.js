@@ -16,7 +16,8 @@ var kitOpen=(function(){
   if(want.length){want.forEach(id=>M.set(id,{at:now,r:(M.get(id)||{}).r||null}));   /* marked first, so a redraw meanwhile never asks twice */
    try{const rows=await kitDB.q("SELECT "+COLS+" FROM json_each(?) j JOIN email_track e ON e.gmail_id=j.value",[JSON.stringify(want.slice(0,500))]);(rows||[]).forEach(r=>M.set(r.gmail_id,{at:now,r}));}
    catch(e){want.forEach(id=>M.delete(id));return;}}   /* no answer: the emails show without tags, the next draw asks again */
-  (root||document).querySelectorAll("[data-open]").forEach(e=>{const h=M.get(e.dataset.open),s=h&&h.r&&say(h.r);if(!s)return;e.hidden=false;e.className=cls(s);e.title=s.why;e.textContent=s.text;});
+  document.querySelectorAll("[data-open]").forEach(e=>{   /* the whole page, not root: the panel may have been redrawn while the read was out (24 Dec 2026) */
+   const h=M.get(e.dataset.open),s=h&&h.r&&say(h.r);if(!s)return;e.hidden=false;e.className=cls(s);e.title=s.why;e.textContent=s.text;});
  }
  return {tag,slot,fill,COLS};
 })();

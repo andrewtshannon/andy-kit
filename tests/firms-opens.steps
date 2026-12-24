@@ -9,3 +9,5 @@ eval:[...document.querySelectorAll('[data-open][hidden]')].every(x=>x.getBoundin
 eval:!document.querySelector('[data-open="e1"]')
 sql:FROM json_each\(\?\) j JOIN email_track
 eval:window.__sql.filter(s=>/JOIN email_track/.test(s)).length===1
+# a redraw while the read is out still gets its tag (24 Dec 2026: live, Gmail's answer redrew the stream and the tags landed on the old copy)
+eval:(async()=>{const q=kitDB.q;kitDB.q=async()=>{await new Promise(z=>setTimeout(z,300));return [{gmail_id:'zz',opens:1,unsure:0,last_at:'2026-12-20T15:00:00Z',n_to:1,src:'podvc'}]};const mk=()=>{const d=document.createElement('div');d.id='zzbox';d.innerHTML=kitOpen.slot('zz');return d};const a=mk();document.body.appendChild(a);const p=kitOpen.fill(a);const b=mk();a.replaceWith(b);kitOpen.fill(b);await p;kitDB.q=q;const ok=b.textContent==='Opened'&&!b.firstChild.hidden;b.remove();return ok})()

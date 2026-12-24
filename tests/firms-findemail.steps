@@ -3,6 +3,11 @@ wait:3000
 eval:(window.__feMs=200,true)
 click:text=Test Capital
 wait:800
+# it sits in the opened contact's Email field, not on the closed row (Andy 24 Dec 2026); open the three with none
+eval:!document.querySelector('[data-femail]')
+eval:(['p_FIND2','p_FIND3','p_FIND4'].forEach(i=>{if(!document.querySelector('.c[data-pid="'+i+'"] .cdet'))document.querySelector('[data-ex="'+i+'"]').click()}),true)
+wait:400
+eval:[...document.querySelectorAll('[data-femail]')].every(b=>b.closest('dd')&&b.closest('dd').previousElementSibling.textContent==='Email')
 # only contacts without a working address offer it
 eval:[...document.querySelectorAll('[data-femail]')].map(b=>b.dataset.femail).join()==='p_FIND2,p_FIND3,p_FIND4'
 # Apollo finds it: saved as Verified, asked once, the line goes
@@ -31,3 +36,9 @@ eval:!window.__calls.some(c=>/send/.test(c))
 eval:(r=>r.em==='jo@activant.com'&&r.st==='Verified'&&r.org==='Activant Capital'&&/at Activant Capital/.test(r.why))(apJudge({li:'https://www.linkedin.com/in/jo/',firm:'Single Family Office',doms:'other.com|'},{id:'1',linkedin_url:'http://www.linkedin.com/in/jo',email:'jo@activant.com',email_status:'verified',match_confidence:'high',organization:{name:'Activant Capital'}}))
 eval:!!apJudge({li:'https://www.linkedin.com/in/jo/',firm:'Private Family Office (Jo)',doms:''},{id:'1',linkedin_url:'http://www.linkedin.com/in/jo',email:'jo@activant.com',email_status:'verified',match_confidence:'low',organization:{name:'Activant Capital'}}).miss
 eval:!!apJudge({li:'https://www.linkedin.com/in/jo/',firm:'Cooper FO',doms:''},{id:'1',linkedin_url:'http://www.linkedin.com/in/jo',email:'jo@activant.com',email_status:'verified',match_confidence:'high',organization:{name:'Activant Capital'}}).miss
+# A changed LinkedIn address isn't another person (Andy 24 Dec 2026, Seth S at ELC FO): name and employer decide; a small firm has only its current job, no company record
+eval:(r=>r.em==='s@tss.com'&&r.st==='Guess'&&r.as==='Seth Stroback'&&/now sethstroback/.test(r.why))(apJudge({name:'Seth S',li:'https://www.linkedin.com/in/seth-s-b97/',firm:'ELC FO',doms:''},{id:'1',name:'Seth Stroback',linkedin_url:'http://www.linkedin.com/in/sethstroback',email:'s@tss.com',email_status:'verified',match_confidence:'high',employment_history:[{current:true,organization_name:'ELC Capital, LLC'}]}))
+eval:apJudge({name:'Seth Stroback',li:'https://www.linkedin.com/in/old/',firm:'ELC FO',doms:''},{id:'1',name:'Seth Stroback',linkedin_url:'http://www.linkedin.com/in/new',email:'s@tss.com',email_status:'verified',match_confidence:'high',organization:{name:'ELC Capital'}}).st==='Verified'
+eval:!!apJudge({name:'Seth S',li:'https://www.linkedin.com/in/old/',firm:'ELC FO',doms:''},{id:'1',name:'Seth Miller',linkedin_url:'http://www.linkedin.com/in/new',email:'s@tss.com',email_status:'verified',match_confidence:'high',organization:{name:'ELC Capital'}}).miss
+eval:!!apJudge({name:'Seth S',li:'https://www.linkedin.com/in/old/',firm:'ELC FO',doms:''},{id:'1',name:'Seth Stroback',linkedin_url:'http://www.linkedin.com/in/new',email:'s@tss.com',email_status:'verified',match_confidence:'high',organization:{name:'Other Co'}}).miss
+eval:!!apJudge({name:'John Catsimatidis Jr.',li:'https://www.linkedin.com/in/jr/',firm:'Red Apple Group FO',doms:''},{id:'1',name:'John Catsimatidis',linkedin_url:'http://www.linkedin.com/in/sr',email:'j@redapple.com',email_status:'verified',match_confidence:'high',organization:{name:'Red Apple Group'}}).miss

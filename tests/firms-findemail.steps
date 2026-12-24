@@ -1,0 +1,29 @@
+# Find email on a contact with none (Andy 24 Dec 2026): Gmail first, then Apollo, then Hunter on the server; never sends
+wait:3000
+eval:(window.__feMs=200,true)
+click:text=Test Capital
+wait:800
+# only contacts without a working address offer it
+eval:[...document.querySelectorAll('[data-femail]')].map(b=>b.dataset.femail).join()==='p_FIND2,p_FIND3,p_FIND4'
+# Apollo finds it: saved as Verified, asked once, the line goes
+click:[data-femail="p_FIND2"]
+wait:1200
+eval:window.__calls.indexOf('Gmail/search_threads')<window.__calls.indexOf('Apollo.io/apollo_people_match')
+eval:window.__calls.filter(c=>c==='Apollo.io/apollo_people_match').length===1
+sql:INSERT INTO email_finds .*asked.*p_FIND2
+sql:INSERT INTO identities .*'apollo'.*bea@testcap\.com.*Verified
+eval:!document.querySelector('[data-femail="p_FIND2"]')
+see:Found Bea Apollo's email.
+# Gmail has it: saved as Known with no credit spent
+click:[data-femail="p_FIND4"]
+wait:1200
+sql:INSERT INTO identities .*'gmail'.*dee\.gmail@testcap\.com.*Known
+eval:window.__calls.filter(c=>c==='Apollo.io/apollo_people_match').length===1
+eval:!document.querySelector('[data-femail="p_FIND4"]')
+# Apollo was asked before: no second credit, Hunter goes, and the line says what came back
+click:[data-femail="p_FIND3"]
+wait:1500
+eval:window.__calls.filter(c=>c==='Apollo.io/apollo_people_match').length===1
+sql:UPDATE email_finds SET asked=1.*p_FIND3
+see:Not found yet, Hunter retries later · may have moved to Other Co
+eval:!window.__calls.some(c=>/send/.test(c))

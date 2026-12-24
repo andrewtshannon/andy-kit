@@ -27,3 +27,7 @@ eval:window.__calls.filter(c=>c==='Apollo.io/apollo_people_match').length===1
 sql:UPDATE email_finds SET asked=1.*p_FIND3
 see:Not found yet, Hunter retries later · may have moved to Other Co
 eval:!window.__calls.some(c=>/send/.test(c))
+# Catch-all firms: no employer to compare with, so a sure LinkedIn match counts and the employer is named; a real firm still refuses it
+eval:(r=>r.em==='jo@activant.com'&&r.st==='Verified'&&r.org==='Activant Capital'&&/at Activant Capital/.test(r.why))(apJudge({li:'https://www.linkedin.com/in/jo/',firm:'Single Family Office',doms:'other.com|'},{id:'1',linkedin_url:'http://www.linkedin.com/in/jo',email:'jo@activant.com',email_status:'verified',match_confidence:'high',organization:{name:'Activant Capital'}}))
+eval:!!apJudge({li:'https://www.linkedin.com/in/jo/',firm:'Private Family Office (Jo)',doms:''},{id:'1',linkedin_url:'http://www.linkedin.com/in/jo',email:'jo@activant.com',email_status:'verified',match_confidence:'low',organization:{name:'Activant Capital'}}).miss
+eval:!!apJudge({li:'https://www.linkedin.com/in/jo/',firm:'Cooper FO',doms:''},{id:'1',linkedin_url:'http://www.linkedin.com/in/jo',email:'jo@activant.com',email_status:'verified',match_confidence:'high',organization:{name:'Activant Capital'}}).miss

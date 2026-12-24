@@ -8,7 +8,7 @@ declared, a missing function, a broken save path. It does not replace the live c
 the page's folder, so download them beside the page first.
 
     python3 smoke.py PAGE.html [--data tests/firms.json] [--steps tests/firms.steps] [--step "click:#sel"] [--step "type:#sel:text"]
-                     [--step "select:#sel:value"] [--step "key:Enter"] [--step "wait:500"] [--step "see:text"] [--step "value:#sel:text"] [--step "eval:JS that returns true"] [--step "reload:3000[:Gmail/]"] [--shot out.png]
+                     [--step "select:#sel:value"] [--step "key:Enter"] [--step "wait:500"] [--step "see:text"] [--step "value:#sel:text"] [--step "eval:JS that returns true"] [--step "still:.fv|#box"] [--step "size:700"] [--step "reload:3000[:Gmail/]"] [--shot out.png]
 
 --data: JSON {"sql": [[regex, rows], ...], "calls": {"Server/tool": payload}, "db": {"collection": {"docId": {...}}}, "hot": {...state a reload hands back...}}; the first regex that
 matches a statement gives its rows (default: no rows). Every database call is logged, so a step
@@ -34,6 +34,28 @@ STUB = r"""
  window.claude={use:async n=>caps[n]||null,hot:{snapshot(f){window.__snap=f},ready(cb){setTimeout(()=>cb(DATA.hot||{}),0)}}};
 })();
 """
+
+# still:OPENERS|EDITOR clicks every visible opener (eg .fv) and fails if its text moves, changes size, or pushes anything else on the page (Andy, 24 Dec 2026: the firm name jumped to its own line when clicked)
+STILL_JS = r"""([sel,i])=>{const e=i<0?document.querySelector(sel):[...document.querySelectorAll(sel)].filter(x=>x.offsetParent)[i];if(!e)return null;
+ const c=getComputedStyle(e),b=e.getBoundingClientRect(),n=parseFloat,t=b.top+n(c.borderTopWidth)+n(c.paddingTop),lh=n(c.lineHeight)||n(c.fontSize)*1.2,all={};
+ for(const z of document.querySelectorAll('body *')){if(e.contains(z)||!z.offsetParent)continue;const w=[...z.childNodes].filter(q=>q.nodeType===3).map(q=>q.data.trim()).join('');if(!w)continue;const r=z.getBoundingClientRect();all[w]=w in all?null:[r.left,r.top+scrollY]}
+ return {x:b.left+n(c.borderLeftWidth)+n(c.paddingLeft),y:scrollY+(e.tagName==='INPUT'?(b.top+b.bottom)/2:t+lh/2),fs:c.fontSize,fw:c.fontWeight,all,label:(e.textContent||e.value||'').trim().slice(0,30),clamp:!!e.querySelector('.clamp')}}"""
+
+async def still(pg, rest):
+    op, _, ed = rest.partition("|"); bad = []; i = 0
+    while True:
+        a = await pg.evaluate(STILL_JS, [op, i])
+        if not a: break
+        await pg.evaluate("([s,i])=>[...document.querySelectorAll(s)].filter(x=>x.offsetParent)[i].click()", [op, i]); await pg.wait_for_timeout(120)
+        b = await pg.evaluate(STILL_JS, [ed, -1])
+        if not b: bad.append(f"'{a['label']}': no edit box opened")
+        else:
+            d = [round(b[k] - a[k], 1) for k in "xy"]; push = [w for w, p in a["all"].items() if p and b["all"].get(w) and max(abs(p[0] - b["all"][w][0]), abs(p[1] - b["all"][w][1])) > 1]
+            if max(map(abs, d)) > 1 or a["fs"] != b["fs"] or a["fw"] != b["fw"]: bad.append(f"'{a['label']}' moved {d[0]}px across, {d[1]}px down, font {a['fs']} to {b['fs']}")
+            if push and not a["clamp"]: bad.append(f"'{a['label']}' pushed '{push[0][:30]}'")
+        await pg.keyboard.press("Escape"); await pg.wait_for_timeout(80); i += 1
+    if not i: bad.append("nothing to click")
+    return bad
 
 async def main(a):
     from playwright.async_api import async_playwright
@@ -74,6 +96,8 @@ async def main(a):
                 elif kind == "eval":
                     got = await pg.evaluate(rest)
                     if got is not True: errs.append(f"step {st}: the check did not return true" + (f" ({str(got)[:300]})" if got else ""))
+                elif kind == "still": errs += [f"step {st}: {x}" for x in await still(pg, rest)]
+                elif kind == "size": await pg.set_viewport_size({"width": int(rest), "height": 900}); await pg.wait_for_timeout(200)
                 elif kind == "sql":
                     sent = await pg.evaluate("window.__sql")
                     if not any(re.search(rest, s or "", re.I) for s in sent): errs.append(f"step {st}: no matching database statement was sent")

@@ -1,0 +1,38 @@
+# Click-to-edit stays put (24 Dec 2026, Andy: the firm name jumped to its own line when clicked): every field on a firm and an opened contact, at his panel widths and phone. Run with --data tests/firms-playbook.json
+click:text=Test Capital
+wait:600
+click:.crow
+wait:300
+still:.fhd .fv,.kv .fv|#ffin,#fein
+size:915
+still:.fhd .fv,.kv .fv|#ffin,#fein
+size:700
+still:.fhd .fv,.kv .fv|#ffin,#fein
+size:390
+still:.fhd .fv,.kv .fv|#ffin,#fein
+# a long name wraps the same way in the box, and Enter still saves
+size:700
+click:[data-ffe="n"]
+type:#ffin:The Metropolitan Government Retirement Investment Board
+key:Enter
+wait:600
+sql:UPDATE firms SET name=.*"The Metropolitan Government Retirement Investment Board"
+still:.fhd .fv|#ffin
+size:390
+still:.fhd .fv|#ffin
+# LinkedIn is edited without https://www. and saved in full; leaving it untouched saves nothing
+size:1280
+click:[data-fe="p_TEST1|li"]
+value:#fein:linkedin.com/in/alex-example
+key:Enter
+wait:300
+eval:!window.__sql.some(s=>/(INSERT|UPDATE|DELETE).*identities/.test(s))
+click:[data-ffe="lu"]
+type:#ffin:linkedin.com/company/test-capital
+key:Enter
+wait:500
+sql:UPDATE firms SET li_url=.*"https://www.linkedin.com/company/test-capital"
+# a line break pasted into a one-line field becomes a space; notes keep theirs
+click:[data-ffe="ind"]
+eval:(()=>{const i=document.getElementById('ffin');i.value='Asset\nmanagement';i.dispatchEvent(new Event('input',{bubbles:true}));return i.value==='Asset management'})()
+key:Escape

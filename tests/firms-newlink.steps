@@ -1,0 +1,19 @@
+# View in CRM right after saving (24 Dec 2026): the link names a firm, or a contact, this browser's copy doesn't have yet. The page reads just that firm, before the full load is back (each call slowed to 1.5s; the full load takes three in a row). Run with --data tests/firms-newlink.json
+see:Test Capital
+# a brand-new firm
+eval:(history.replaceState(null,'','#firm-NEW1-NEW1'),true)
+reload:1500
+wait:1500
+eval:document.getElementById('bar').classList.contains('onfirm')&&/Fresh Group/.test(document.getElementById('app').innerText)&&/nina@fresh\.com/.test(document.getElementById('app').innerText)
+eval:!window.__sql.some(q=>/FROM firms WHERE archived_at IS NULL AND merged_into IS NULL ORDER BY rowid/.test(q))
+# a new contact at a firm it knows: the firm shows at once, then the contact opens
+eval:(history.replaceState(null,'','#firm-TEST1-NEW2'),true)
+reload:1500
+eval:/Test Capital/.test(document.getElementById('app').innerText)&&!/Newt Newer/.test(document.getElementById('app').innerText)
+wait:2000
+eval:/newt@testcap\.com/.test(document.getElementById('app').innerText)
+# a firm it already knows costs no extra read
+eval:(history.replaceState(null,'','#firm-TEST2-TEST2'),true)
+reload:1500
+wait:1500
+eval:/sam@samplepension\.org/.test(document.getElementById('app').innerText)&&!window.__sql.some(q=>/FROM firms WHERE id=\? AND archived_at/.test(q))

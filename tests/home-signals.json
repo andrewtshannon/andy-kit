@@ -1,6 +1,18 @@
 {
  "sql": [
   [
+   "FROM identities i JOIN people p ON p.id=i.person_id JOIN firms f",
+   [
+    {
+     "em": "dana.reed@testfo.com",
+     "pid": "p_9",
+     "pn": "Dana Reed",
+     "fid": "f_TestFO",
+     "fn": "Test FO"
+    }
+   ]
+  ],
+  [
    "FROM crm_lists WHERE archived_at IS NULL ORDER",
    [
     {
@@ -364,7 +376,86 @@
    "threads": []
   },
   "Google Calendar/list_events": {
-   "events": []
+   "events": [
+    {
+     "status": "confirmed",
+     "summary": "PodVC <> Test FO",
+     "start": {
+      "dateTime": "2026-12-24T13:00:00Z"
+     },
+     "attendees": [
+      {
+       "email": "nick@example.com",
+       "responseStatus": "needsAction",
+       "displayName": "Nick Chair"
+      },
+      {
+       "email": "Dana.Reed@testfo.com",
+       "responseStatus": "accepted",
+       "displayName": "Dana Reed"
+      },
+      {
+       "email": "andrewtshannon@gmail.com",
+       "responseStatus": "accepted",
+       "self": true
+      }
+     ]
+    },
+    {
+     "status": "confirmed",
+     "summary": "Big board meeting with a very long title that has to wrap on a narrow panel",
+     "start": {
+      "dateTime": "2026-12-24T15:00:00Z"
+     },
+     "attendees": [
+      {
+       "email": "andrewtshannon@gmail.com",
+       "responseStatus": "accepted",
+       "self": true
+      },
+      {
+       "email": "a.one@x.org",
+       "responseStatus": "accepted"
+      },
+      {
+       "email": "b@x.org",
+       "responseStatus": "accepted",
+       "displayName": "Bea Two"
+      },
+      {
+       "email": "c@x.org",
+       "responseStatus": "declined",
+       "displayName": "No Show"
+      },
+      {
+       "email": "d@x.org",
+       "responseStatus": "accepted",
+       "displayName": "Dee Four"
+      },
+      {
+       "email": "e@x.org",
+       "responseStatus": "accepted",
+       "displayName": "Eve Five"
+      },
+      {
+       "email": "f@x.org",
+       "responseStatus": "accepted",
+       "displayName": "Fay Six"
+      },
+      {
+       "email": "andy@andyshannon.com",
+       "responseStatus": "accepted"
+      }
+     ]
+    },
+    {
+     "status": "confirmed",
+     "summary": "Train home",
+     "start": {
+      "dateTime": "2026-12-24T18:00:00Z"
+     }
+    }
+   ]
   }
  }
 }

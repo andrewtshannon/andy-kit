@@ -42,3 +42,5 @@ New page checklist (every new tool page, before Andy sees it):
 6. `python3 sync.py --check` says ok, the design-check skill passes, and one live check in Andy's Chrome is measured in px.
 
 Rules and reasons: Design Guide - Andy, Section 11; values and page list: Component kit - Andy (Google Docs).
+
+Real-use sweep of all CRM pages (24 Dec 2026): `./suite.sh DIR` runs every steps file, `python3 crawl.py DIR` clicks every button at 3 widths and with every connector failing. Steps: Code Guide - Andy, Section 7, Real-use sweep.

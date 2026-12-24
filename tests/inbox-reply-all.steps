@@ -1,0 +1,21 @@
+# Danish "Re: Introduction" (Andy 24 Dec 2026): a reply keeps every person on the last message; a blocked send says Not sent, why and what next, and the old line goes on the next click. Run with --data tests/inbox.json
+eval:(window.__late=0,kitDB.q=async()=>[],sample=async q=>({text:/^Last-look/.test(q)?'{}':'Hi t1,\n\nGood to meet.\n\nAndy'}),kitG.call=async(s,t,a)=>{if(t==='get_thread')return {payload:{messages:[{id:'a1',sender:'t1@example.com',toRecipients:['andrewtshannon@gmail.com','nick@podvc.com'],ccRecipients:['ather@x.com','andy@podvc.com'],subject:'Re: Introduction',date:'2026-12-20T07:00:00Z',plaintextBody:'Good to meet'}].concat(__late?[{id:'a2',sender:'t1@example.com',toRecipients:['andrewtshannon@gmail.com'],subject:'Re: Introduction',date:'2026-12-21T07:00:00Z',plaintextBody:'One more thing'}]:[])}};if(t==='search_threads'&&/from:|to:/.test(a.query||''))return {payload:{threads:[{id:'t1'}]}};return {payload:{}}},window.__s=[],kitCompose.gmail=async(k,m)=>{if(k==='send')__s.push(m);return {id:'gi1',threadId:'t1'}},openThread(1),true)
+wait:1500
+eval:(p=>p.to.join()==='t1@example.com'&&p.cc.join()==='nick@podvc.com,ather@x.com')((document.getElementById('dtext').value='Hi t1,\n\nGood to meet.\n\nAndy',drafted=true,syncSend(),replyParts()))&&/Cc/.test(document.getElementById('rcp').textContent)||JSON.stringify([replyParts().to,replyParts().cc])
+click:#send
+wait:3500
+eval:/Confirm send|Send anyway/.test(document.getElementById('send').textContent)&&__s.length===0||document.getElementById('send').textContent
+# they write while he reads: blocked
+eval:(__late=1,true)
+wait:1500
+click:#send
+wait:2500
+eval:(s=>__s.length===0&&/Not sent\. T[^.]*wrote on 21 Dec 2026.*Read it first, then click Send again/.test(s))(document.body.innerText)||document.getElementById('snote').textContent+'|'+document.body.innerText.slice(0,300)
+eval:(__late=0,true)
+wait:4500
+click:#send
+wait:2500
+eval:!/Not sent\./.test(document.getElementById('snote').textContent)
+click:#send
+wait:2500
+eval:__s.length===1&&__s[0].cc.join()==='nick@podvc.com,ather@x.com'&&__s[0].replyThreadId==='t1'||JSON.stringify([__s,document.getElementById('snote').textContent])

@@ -13,7 +13,7 @@ Blocks, by marker:
   KIT-VIEW    /*KIT-VIEW:v1 start ... /*KIT-VIEW:end*/    master: kit-view.js (every page with a table and cards view)
   KIT-HEAD    /*KIT-HEAD:v2 start ... /*KIT-HEAD:end*/    master: kit-head.js
   HOME        <!--HOME:v1 start--> ... <!--HOME:end-->      master: home-button.html
-  COMPOSE     /*COMPOSE:v1 start ... /*COMPOSE:end*/      master: compose.js (pages that send email: Outreach, People)
+  COMPOSE     /*COMPOSE:v2 start ... /*COMPOSE:end*/      master: compose.js (every page that writes email: Inbox, Outreach, Firms)
   DB          /*DB:v1 start ... /*DB:end*/                master: db.js (every page that reads or writes D1 podvc)
   GAPI        /*GAPI:v1 start ... /*GAPI:end*/            master: gapi.js (every page that calls Gmail, Calendar, Docs or another connector tool; kitG.doc reads Google Docs)
   KIT-UTIL    /*KIT-UTIL:v1 start ... /*KIT-UTIL:end*/    master: kit-util.js (every page: kitEsc, kitUrl)
@@ -31,7 +31,7 @@ BLOCKS = [("KIT:v4", r"/\*KIT:v4 start.*?/\*KIT:end\*/", "kit.css"),
           ("KIT-VIEW", r"/\*KIT-VIEW:v1 start.*?/\*KIT-VIEW:end\*/", "kit-view.js"),
           ("KIT-HEAD", r"/\*KIT-HEAD:v2 start.*?/\*KIT-HEAD:end\*/", "kit-head.js"),
           ("HOME", r"(?<=<!--HOME:v1 start-->).*?(?=<!--HOME:end-->)", "home-button.html"),
-          ("COMPOSE", r"/\*COMPOSE:v1 start.*?/\*COMPOSE:end\*/", "compose.js"),
+          ("COMPOSE", r"/\*COMPOSE:v2 start.*?/\*COMPOSE:end\*/", "compose.js"),
           ("DB", r"/\*DB:v1 start.*?/\*DB:end\*/", "db.js"),
           ("GAPI", r"/\*GAPI:v1 start.*?/\*GAPI:end\*/", "gapi.js"),
           ("KIT-UTIL", r"/\*KIT-UTIL:v1 start.*?/\*KIT-UTIL:end\*/", "kit-util.js"),
@@ -84,6 +84,7 @@ LINT = [("raw px size or space", r"(?:font-size|gap|padding(?:-[a-z]+)?|margin(?
         ("own Gmail archive or trash call (use kitG.mail, GAPI)", r"[\"'](?:un)?(?:label|trash)_thread[\"']\s*,\s*\{\s*threadId"),
         ("connector watch or refresh outside GAPI (use kitG.watch / kitG.invalidate)", r"\bmcp\.(?:watchTool|invalidate)\("),
         ("message in a plain text box, so links show as code (use <kit-msg>, KIT-MSG)", r"<textarea\b(?=[^>]*(?:class=\"draft|aria-label=\"(?:Message|LI note)))"),
+        ("own email draft, send or draft_pairs save (use kitCompose.draft, checks, send, pairs: COMPOSE)", r"[\"'](?:create_draft|send_message)[\"']|(?:INTO|UPDATE) draft_pairs\b|kitDB\.outbox\.send\("),
         ("own person_checks read (use kitDB.checks, DB)", r"FROM person_checks\b(?![^\"]*\bWHERE)")]
 SKIP = [r"var\(--[\w-]+,[^()]*(?:\([^()]*\))?[^()]*\)", r"env\([^)]*\)", r"<style>:root\{color-scheme.*?</style>", r"--[\w-]+\s*:\s*[^;}]*", r"@(?:media|container)\s*\([^{]*\{", r"/\*.*?\*/"]
 
@@ -98,8 +99,10 @@ def lint(paths):
         hits = []
         if "KIT-UTIL:v1 start" not in pathlib.Path(p).read_text():
             hits.append("  missing block: KIT-UTIL (kitEsc, kitUrl) - every page carries it")
-        if "<kit-msg" in s0 and "KIT-MSG:v1 start" not in s0:
+        if ("<kit-msg" in s or "kitCompose.open(" in s) and "KIT-MSG:v1 start" not in s0 and 'src="kit-msg.js"' not in s0:
             hits.append("  missing block: KIT-MSG - the page uses <kit-msg>, which stays a dead box without it")
+        if "COMPOSE:v1 start" in s0 or ("kitCompose" in s and "COMPOSE:v2 start" not in s0 and 'src="compose.js"' not in s0):
+            hits.append("  missing block: COMPOSE:v2 - the page writes email without the current block")
         for name, rx in LINT:
             for m in re.finditer(rx, s):
                 hits.append(f"  {name}: ...{s[max(0, m.start()-30):m.end()+10]!r}")

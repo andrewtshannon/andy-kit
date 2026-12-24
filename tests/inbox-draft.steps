@@ -1,17 +1,22 @@
 # A whole Draft, Revise, save and Delete draft (22 Dec 2026), with Claude and Gmail stood in. Run with --data tests/inbox.json
-eval:(window.__g=[],window.__pairs=[],kitDB.q=async(q,p)=>{if(/^INSERT (OR IGNORE )?INTO draft_pairs/.test(q))__pairs.push({id:p[0],c:p[7],f:p[8],proj:p[5],to:p[4]});if(/^UPDATE draft_pairs SET final_text/.test(q))__pairs.find(x=>x.id===p[3]).f=p[0];if(/^SELECT claude_text, final_text FROM draft_pairs WHERE id/.test(q))return __pairs.filter(x=>x.id===p[0]).map(x=>({claude_text:x.c,final_text:x.f}));return []},kitG.doc=async()=>'## 1. Voice\n'+'rule '.repeat(900),kitG.call=async(s,t,a)=>{__g.push([t,a||{}]);if(t==='get_thread')return {payload:{messages:[{id:'x1',sender:'greg@example.com',toRecipients:['andrewtshannon@gmail.com'],ccRecipients:['ann@example.com'],subject:'PodVC deck',date:'2026-12-20T07:00:00Z',plaintextBody:'Can you share more on the fund?'}]}};if(t==='create_draft')return {payload:{id:'d'+__g.length,viewUrl:'https://mail.google.com/x'}};return {payload:{}}},sample=async(m,o)=>{const q=m[m.length-1].content;if(/^You are Andy's last-look/.test(q))return {text:'{"flags":["Test flag"]}'};if(/YOU are Claude|You are Claude, Andy's editor/.test(q))return {text:'{"revised":"Hi Greg,\\n\\nChecked text with [a link](https://podvc.com/deck).\\n\\nAndy","fixes":["one"],"flags":[]}'};if(/Proofread/.test(q))return {text:'{"typos":[]}'};if(/Do Andy's notes ask/.test(q))return {text:'{"want":false}'};const x=/Revise the email/.test(q)?'Hi Greg,\n\nShorter [a link](https://podvc.com/deck).\n\nAndy':'Hi Greg,\n\nDraft.\n\nAndy';o.onText&&o.onText({text:x});return {text:x}},openThread(1),true)
+eval:(window.__g=[],window.__pairs=[],kitDB.q=async(q,p)=>{if(/^INSERT (OR IGNORE )?INTO draft_pairs/.test(q))__pairs.push({id:p[0],c:p[7],f:p[8],proj:p[5],to:p[4]});if(/^UPDATE draft_pairs SET final_text/.test(q))__pairs.find(x=>x.id===p[3]).f=p[0];if(/^SELECT claude_text, final_text FROM draft_pairs WHERE id/.test(q))return __pairs.filter(x=>x.id===p[0]).map(x=>({claude_text:x.c,final_text:x.f}));return []},kitG.doc=async()=>'## 1. Voice\n'+'rule '.repeat(900)+'\n## 11.4 Revision protocol\nCut pass, every draft: '+'strike words '.repeat(20)+'\n',kitG.call=async(s,t,a)=>{__g.push([t,a||{}]);if(t==='get_thread')return {payload:{messages:[{id:'x1',sender:'greg@example.com',toRecipients:['andrewtshannon@gmail.com'],ccRecipients:['ann@example.com'],subject:'PodVC deck',date:'2026-12-20T07:00:00Z',plaintextBody:'Can you share more on the fund?'}]}};if(t==='create_draft')return {payload:{id:'d'+__g.length,viewUrl:'https://mail.google.com/x'}};return {payload:{}}},sample=async(m,o)=>{const q=typeof m==='string'?m:m[m.length-1].content;if(/^Last-look check/.test(q))return {text:'{"edits":[{"kind":"wordy","find":"really ","replace":"","why":"adds nothing"}],"flags":["Test flag"]}'};if(/Do Andy's notes ask/.test(q))return {text:'{"want":false}'};const x=/CURRENT DRAFT/.test(q)?'Hi Greg,\n\nShorter really [a link](https://podvc.com/deck).\n\nAndy':'Hi Greg,\n\nChecked text really with [a link](https://podvc.com/deck).\n\nAndy';o.onText&&o.onText({text:x});return {text:x}},openThread(1),true)
 wait:800
 type:#dtext:thanks, share the deck
 click:#draft
 wait:2500
-eval:/Checked text/.test(document.getElementById('dtext').value)&&document.querySelector('#dview a').textContent==='a link'&&document.getElementById('draft').textContent==='Revise'
-eval:/Checked vs all PodVC sources: 1 fix/.test(document.getElementById('dnote').textContent)&&/Sources: Writing Guide, Comms Guide/.test(document.getElementById('dnote').textContent)
-eval:/Saved ✓/.test(document.getElementById('snote').textContent)&&(c=>c.to[0]==='greg@example.com'&&c.cc[0]==='ann@example.com'&&/<a href="https:\/\/podvc.com\/deck">a link<\/a>/.test(c.htmlBody)&&/a link \(https/.test(c.body))(__g.find(c=>c[0]==='create_draft')[1])
+eval:/Checked text/.test(document.getElementById('dtext').value)&&document.querySelector('#dtext a').textContent==='a link'&&document.getElementById('draft').textContent==='Revise'
+eval:/Saved in Gmail drafts, not sent/.test(document.getElementById('snote').textContent)&&(c=>c.to[0]==='greg@example.com'&&c.cc[0]==='ann@example.com'&&/<a href="https:\/\/podvc.com\/deck">a link<\/a>/.test(c.htmlBody)&&/a link \(https/.test(c.body))(__g.find(c=>c[0]==='create_draft')[1])
 eval:__pairs.length===1&&__pairs[0].proj==='PodVC'&&__pairs[0].f===__pairs[0].c
 type:#rev:shorter
 key:Enter
 wait:1500
 eval:/Shorter/.test(document.getElementById('dtext').value)&&__pairs.length===1&&__g.filter(c=>c[0]==='delete_draft').length===1
+# the check runs by itself after a draft: the edit shows in the box as a tracked change, the saved text stays as it is until he accepts
+wait:1800
+eval:document.querySelector('#dtext .kc-sg s').textContent==='really '&&/really/.test(document.getElementById('dtext').value)&&/1 suggested edit/.test(document.getElementById('flagbox').textContent)||document.getElementById('flagbox').textContent
+click:#dtext .kc-sg .y
+wait:200
+eval:!document.querySelector('#dtext .kc-sg')&&!/really/.test(document.getElementById('dtext').value)&&/Shorter|text with/.test(document.getElementById('dtext').value)||document.getElementById('dtext').value
 click:#send
 wait:300
 eval:/Test flag/.test(document.getElementById('flagbox').textContent)&&document.getElementById('send').textContent==='Send anyway'

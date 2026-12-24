@@ -1,9 +1,9 @@
-# Inbox send through the outbox (21 Dec 2026): kitDB.outbox (DB:v1) is on and writes one outbox row with the thread, src 'inbox', returning the Worker's Gmail ids; Gmail send_message is never called
+# Inbox send through the outbox (21 Dec 2026; run with --data tests/outbox.json): kitDB.outbox (DB:v1) is on and writes one outbox row with the thread, src 'inbox', returning the Worker's Gmail ids; Gmail send_message is never called
 wait:1500
 eval:(kitDB.setup({mcp:()=>mcp}),kitDB.outbox.on().then(v=>{window.__on=v}),true)
 wait:800
 eval:window.__on===true
-eval:(kitDB.outbox.send({to:['a@b.com'],cc:[],subject:'Re: Hi',body:'Thanks',replyThreadId:'t1',src:'inbox'}).then(r=>{window.__ob=r}),true)
+eval:(kitCompose.gmail('send',{to:['a@b.com'],cc:[],subject:'Re: Hi',body:'Thanks',replyThreadId:'t1',src:'inbox'}).then(r=>{window.__ob=r}),true)
 wait:1500
 eval:window.__ob&&window.__ob.id==='g1'&&window.__ob.threadId==='t1'
 sql:INSERT OR IGNORE INTO outbox

@@ -5,7 +5,7 @@ wait:500
 eval:(window.__snt=[],sampler=async()=>({text:'{"flags":["Grammar: \\"a great holidays\\" should be \\"a great holiday\\"","Typo: \\"a catch up\\" should be \\"a catch-up\\"","Typo: \\"teh deck now\\" should be \\"the deck now\\"","Greeting says \\"Hi Bob\\" but this is Pat"]}'}),mailOf=async()=>({}),kitCompose.gmail=async(a,i)=>{window.__snt.push(i);return {id:'x'}},rows[0].liOn=false,render(),true)
 click:[data-act=arm]
 wait:7000
-eval:(t=>t.includes('teh deck now')&&t.includes('Hi Bob')&&!t.includes('great holiday')&&!t.includes('catch-up'))(document.querySelector('.flag').textContent)||document.querySelector('.flag').textContent
+eval:(t=>t.includes('teh deck now')&&t.includes('Hi Bob')&&!t.includes('great holiday')&&!t.includes('catch-up'))(document.querySelector('.kc-rv').textContent)||document.querySelector('.kc-rv').textContent
 eval:window.__snt.length===0&&/^Send anyway/.test(document.querySelector('[data-act=send]').textContent)
 click:[data-act=send]
 wait:1500

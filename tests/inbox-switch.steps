@@ -24,7 +24,7 @@ eval:(openThread(2),true)
 wait:600
 eval:(sendNow(),true)
 wait:400
-eval:document.getElementById('send').textContent==='Confirm send'&&!!sendArm
+eval:/Confirm send|Send anyway/.test(document.getElementById('send').textContent)&&!!sendArm
 eval:(openThread(3),true)
 wait:500
 eval:!sendArm&&document.getElementById('send').textContent==='Send'
@@ -44,7 +44,7 @@ eval:(kitDB.outbox.send=async o=>{await new Promise(r=>setTimeout(r,700));throw 
 wait:300
 eval:(sendNow(),setTimeout(()=>flushSave().then(()=>openThread(step(threads.findIndex(x=>x.id===curT.id),1))),100),true)
 wait:1800
-eval:/Reply to .*no answer/.test(document.getElementById('status').textContent)
+eval:/Not sent\. no answer\. Fix that, then click Send again/.test(document.getElementById('status').textContent)
 # 7 sent and still open: no second Send
 eval:(kitDB.outbox.send=async o=>({id:'g2'}),openThread(2),true)
 wait:600
@@ -52,7 +52,7 @@ eval:(sendNow(),true)
 wait:300
 eval:(sendNow(),true)
 wait:600
-eval:(document.getElementById('dtext').onblur(),['send','later','attl'].every(i=>getComputedStyle(document.getElementById(i)).display==='none')&&/^Sent/.test(document.getElementById('snote').textContent)&&!/not logged/.test(document.getElementById('snote').textContent))
+eval:(['send','later','attl'].every(i=>getComputedStyle(document.getElementById(i)).display==='none')&&/^Reply sent to/.test(document.getElementById('snote').textContent)&&!/not logged/.test(document.getElementById('snote').textContent))
 # 8 list: archive keeps its Undo row through a redraw; Next skips an archived email; Undo brings it back
 eval:(closeThread(),true)
 wait:300

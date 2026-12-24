@@ -2,7 +2,7 @@
 wait:1500
 click:[data-kv=cards]
 wait:300
-eval:(window.__n=0,window.__fail=0,sampler=async()=>{window.__n++;await new Promise(z=>setTimeout(z,1500));return {text:'{"flags":[]}'}},mailOf=async()=>{await new Promise(z=>setTimeout(z,1500));return {}},kitCompose.gmail=async()=>{await new Promise(z=>setTimeout(z,2500));if(window.__fail)throw new Error('address refused');return {id:'x'}},rows.forEach(r=>r.liOn=false),rows[1].method='Personal email',rows[1].draftFor='Personal email',PRE.clear(),filt='review',render(),true)
+eval:(window.__n=0,window.__fail=0,sampler=async()=>{window.__n++;await new Promise(z=>setTimeout(z,1500));return {text:'{"flags":[]}'}},mailOf=async()=>{await new Promise(z=>setTimeout(z,1500));return {}},kitCompose.gmail=async()=>{await new Promise(z=>setTimeout(z,2500));if(window.__fail)throw new Error('address refused');return {id:'x'}},rows.forEach(r=>r.liOn=false),rows[1].method='Personal email',rows[1].draftFor='Personal email',filt='review',render(),true)
 wait:9000
 eval:window.__n===1||window.__n
 # the answer is ready: the click arms at once, with no second check

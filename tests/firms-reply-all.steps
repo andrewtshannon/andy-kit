@@ -1,0 +1,23 @@
+# Danish "Re: Introduction" (Andy 24 Dec 2026: his reply dropped Nick and Ather). Reply = reply all, the Cc row is open when filled, and the send carries them. Run with --data tests/firms-outsider.json
+wait:900
+click:text=Test Capital
+wait:900
+eval:(()=>{window.__m=[{id:'a1',sender:'andrewtshannon@gmail.com',toRecipients:['jon.fults@jordanpark.com'],date:'2026-12-20T09:00:00Z',subject:'Introduction',plaintextBody:'Hi Jon'},{id:'a2',sender:'jon.fults@jordanpark.com',toRecipients:['andrewtshannon@gmail.com','nick@podvc.com'],ccRecipients:['ather@x.com','andy@podvc.com'],date:'2026-12-23T09:00:00Z',subject:'Re: Introduction',plaintextBody:'Good to meet'}];const o=kitG.call;kitG.call=async(s,t,a,x)=>t==='get_thread'?{payload:{messages:__m}}:o(s,t,a,x);kitCompose.setup({sampler:()=>async q=>({text:/^Last-look/.test(q)?'{}':'Hi Jon,\n\nGood to hear it.\n\nAndy'})});window.__s=[];kitCompose.gmail=async(k,m)=>{__s.push([k,m]);return {id:'gg1',threadId:'TX'}};return true})()
+click:[data-reply=TX]
+wait:900
+eval:document.querySelector('#kc-to').value==='jon.fults@jordanpark.com'&&document.querySelector('#kc-cc').value.replace(/\s/g,'')==='nick@podvc.com,ather@x.com'&&!!document.querySelector('#kc-cc').offsetParent||[document.querySelector('#kc-to').value,(document.querySelector('#kc-cc')||{}).value].join('|')
+click:[data-kc=write]
+wait:2600
+click:[data-kc=send]
+wait:3500
+eval:__s.length===0&&/Confirm/i.test(document.querySelector('[data-kc=send]').innerText)||document.querySelector('.kc').innerText
+click:[data-kc=send]
+wait:1500
+eval:__s.length===1&&__s[0][0]==='send'&&__s[0][1].cc.join()==='nick@podvc.com,ather@x.com'&&__s[0][1].replyThreadId==='TX'||JSON.stringify([__s,(document.querySelector('.kc')||{}).innerText])
+eval:/Reply sent to jon\.fults@jordanpark\.com, nick@podvc\.com, ather@x\.com, in the thread/.test(document.body.innerText)
+# the result stays while the stream redraws, and goes when the next message opens
+wait:2500
+eval:/Reply sent to/.test(document.getElementById('gsay').textContent)
+click:[data-reply=TX]
+wait:600
+eval:document.getElementById('gsay').textContent===''

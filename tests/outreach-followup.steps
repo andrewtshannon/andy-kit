@@ -1,0 +1,18 @@
+# Karen (Andy 24 Dec 2026): a sent card marked Follow-up due sends in the same thread, keeps the cc, sets fuAt not sentAt, moves to Followup, shows no old note, and records once. Run with --data tests/outreach-followup.json
+wait:1500
+click:[data-kv=cards]
+wait:700
+# an old note never shows as current
+eval:!/Email sent|OLD NOTE/.test(document.querySelector('article').innerText)
+eval:(window.__s=[],kitCompose.gmail=async(k,m)=>{__s.push([k,m]);return {id:'gf1',threadId:'tP'}},kitG.call=async(s,t,a)=>t==='search_threads'?{payload:{threads:[{id:'tP'}]}}:t==='get_thread'?{payload:{messages:[{id:'k7',sender:'andrewtshannon@gmail.com',toRecipients:['pat@probe.com'],ccRecipients:['nick@podvc.com'],date:'2026-12-07T09:00:00Z',subject:'PodVC in Boston',plaintextBody:'Hi Pat, in Boston 10-11 Dec, coffee?'}]}}:{payload:{}},window.__q=[],kitCompose.setup({sampler:()=>async q=>{__q.push(q);return {text:'{"edits":[],"flags":[]}'}}}),true)
+eval:/follow-up/i.test(document.querySelector('article [data-act=arm]').innerText)||document.querySelector('article').innerText
+click:article [data-act=arm]
+wait:2000
+# 8: the read is told what the 7 Dec email was
+eval:__q.some(q=>/7 Dec 2026 was the invite for that same trip/.test(q)&&/follow-up after Andy's trip to Boston/i.test(q))||(__q[0]||'none').slice(0,3000)
+eval:__s.length===0
+click:article [data-act=send]
+wait:1500
+eval:__s.length===1&&__s[0][1].replyThreadId==='tP'&&(__s[0][1].cc||[]).join()==='nick@podvc.com'||JSON.stringify([__s,document.querySelector('article')&&document.querySelector('article').innerText])
+eval:(q=>q.length>0&&!q.some(s=>/sentAt/.test(s)))(__sql.filter(s=>/UPDATE outreach_cards/.test(s)&&/fuAt/.test(s)))||JSON.stringify(__sql.filter(s=>/UPDATE outreach_cards/.test(s)))
+eval:(r=>r.fuAt&&r.sentAt==='2026-12-07T09:00:00Z'&&/^Not sent\. The follow-up already went/.test(kitCompose.card.block(r)))(allRows.find(x=>x.id==='k1'))||JSON.stringify(allRows.find(x=>x.id==='k1'))

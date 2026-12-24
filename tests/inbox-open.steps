@@ -28,7 +28,7 @@ eval:window.scrollY===300
 # 6 greeting: Rob, Dan and Bob are fine; a wrong name is still flagged
 eval:(sample=null,openThread(1),true)
 wait:900
-eval:(window.__try=async(n,g)=>{recips=[{name:n,email:'p@x.com',main:true,on:true}];document.getElementById('dtext').value='Hi '+g+',\n\nThanks.\n\nAndy';return (await preSend()).some(f=>/Greeting/.test(f))},true)
+eval:(window.__try=async(n,g)=>{recips=[{name:n,email:'p@x.com',main:true,on:true}];document.getElementById('dtext').value='Hi '+g+',\n\nThanks.\n\nAndy';return kitCompose.mech(document.getElementById('dtext').value,factsIn(view).name,factsIn(view)).some(f=>/Greeting/.test(f))},true)
 eval:Promise.all([1]).then(async()=>!(await __try('Robert Mileff','Rob'))&&!(await __try('Daniel Booth','Dan'))&&!(await __try('Robert Mileff','Bob'))&&(await __try('Robert Mileff','Greg'))&&(await __try('Daniel Booth','Rob')))
 # 7 a reply just sent: the next open reads the thread again
 eval:(document.getElementById('dtext').value='Hi Greg,\n\nx\n\nAndy',kitDB.outbox.send=async()=>({id:'g'}),setupRecips(),sendNow(),true)

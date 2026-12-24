@@ -1,0 +1,125 @@
+{
+ "db": {},
+ "sql": [
+  [
+   "page_prefs WHERE key=\\? \\[\"style-ok\"\\]",
+   [
+    {
+     "json": "{\"ok\": [{\"p\": \"catch up\"}, {\"p\": \"great holidays\"}]}"
+    }
+   ]
+  ],
+  [
+   "page_prefs WHERE key=\\? \\[\"outreach-src\"\\]",
+   [
+    {
+     "json": "{\"src\": \"d1\"}"
+    }
+   ]
+  ],
+  [
+   "SELECT id,data,rev FROM outreach_cards$",
+   [
+    {
+     "id": "k1",
+     "data": "{\"name\": \"Pat Probe\", \"firm\": \"Probe Partners ($5b AUM)\", \"title\": \"Head of Private Markets\", \"email\": \"pat@probe.com\", \"list\": \"nyc\", \"rank\": 1, \"method\": \"Reply in thread\", \"draftFor\": \"Reply in thread\", \"draft\": \"Hi Pat,\\n\\nLooks like we missed each other in Boston earlier this month.\\n\\nAndy\", \"draftEdited\": true, \"status\": \"\", \"li\": \"https://www.linkedin.com/in/x/\", \"waPhone\": \"+441234\", \"wa\": \"\", \"threadId\": \"tP\", \"notes\": \"Found 6 Dec in Gmail\", \"corr\": \"Emailed 3 Dec\", \"outreached\": true, \"sentAt\": \"2026-12-07T09:00:00Z\", \"fuStatus\": \"due\", \"sendMsg\": \"OLD NOTE Email sent\", \"threadSubject\": \"PodVC in Boston\", \"city\": \"Boston\"}",
+     "rev": 1
+    },
+    {
+     "id": "k2",
+     "data": "{\"name\": \"Christopher Prestigiacomo-Vandersloot\", \"firm\": \"State of Wisconsin Investment Board and Retirement Trust\", \"title\": \"Head of Private Markets\", \"email\": \"pat@probe.com\", \"list\": \"nyc\", \"rank\": 2, \"method\": \"WhatsApp\", \"draftFor\": \"WhatsApp\", \"draft\": \"Hi Chris [the library](https://podvc.com/library/Pat-Probe?firm=Probe)\", \"draftEdited\": true, \"status\": \"\", \"li\": \"https://www.linkedin.com/in/x/\", \"waPhone\": \"+441234\", \"wa\": \"\"}",
+     "rev": 2
+    }
+   ]
+  ],
+  [
+   "SELECT id,data,rev FROM outreach_lists$",
+   [
+    {
+     "id": "nyc",
+     "data": "{\"name\": \"Boston\", \"order\": 1, \"proj\": \"Boston trip\", \"tripDate\": \"2026-12-10\", \"tpl\": \"[City] Boston, [dates] 10-11 Dec, [when] next week\"}",
+     "rev": 1
+    }
+   ]
+  ],
+  [
+   "SELECT id,data,rev FROM outreach_cards WHERE id=\\?",
+   [
+    {
+     "id": "k1",
+     "data": "{\"name\": \"Pat Probe\", \"firm\": \"Probe Partners ($5b AUM)\", \"title\": \"Head of Private Markets\", \"email\": \"pat@probe.com\", \"list\": \"nyc\", \"rank\": 1, \"method\": \"Reply in thread\", \"draftFor\": \"Reply in thread\", \"draft\": \"Hi Pat,\\n\\nLooks like we missed each other in Boston earlier this month.\\n\\nAndy\", \"draftEdited\": true, \"status\": \"\", \"li\": \"https://www.linkedin.com/in/x/\", \"waPhone\": \"+441234\", \"wa\": \"\", \"threadId\": \"tP\", \"notes\": \"Found 6 Dec in Gmail\", \"corr\": \"Emailed 3 Dec\", \"outreached\": true, \"sentAt\": \"2026-12-07T09:00:00Z\", \"fuStatus\": \"due\", \"sendMsg\": \"OLD NOTE Email sent\", \"threadSubject\": \"PodVC in Boston\", \"city\": \"Boston\"}",
+     "rev": 1
+    },
+    {
+     "id": "k2",
+     "data": "{\"name\": \"Christopher Prestigiacomo-Vandersloot\", \"firm\": \"State of Wisconsin Investment Board and Retirement Trust\", \"title\": \"Head of Private Markets\", \"email\": \"pat@probe.com\", \"list\": \"nyc\", \"rank\": 2, \"method\": \"WhatsApp\", \"draftFor\": \"WhatsApp\", \"draft\": \"Hi Chris [the library](https://podvc.com/library/Pat-Probe?firm=Probe)\", \"draftEdited\": true, \"status\": \"\", \"li\": \"https://www.linkedin.com/in/x/\", \"waPhone\": \"+441234\", \"wa\": \"\"}",
+     "rev": 2
+    }
+   ]
+  ],
+  [
+   "FROM identities WHERE kind='email' AND lower\\(value\\)=\\? AND bounced_at",
+   [
+    {
+     "bounced_at": "2026-12-19 10:00:00"
+    }
+   ]
+  ],
+  [
+   "FROM person_checks",
+   []
+  ],
+  [
+   "FROM firms WHERE archived_at IS NULL",
+   [
+    {
+     "name": "Test Capital",
+     "aliases": "",
+     "aum_b": 12,
+     "pm_activity": "Invests in PM funds"
+    }
+   ]
+  ],
+  [
+   "FROM rt_events WHERE applied_at IS NULL",
+   [
+    {
+     "id": "gm_test1",
+     "at": "2026-12-19T09:00:00Z",
+     "kind": "replied",
+     "email": "sam@samplepension.org",
+     "thread_id": "t1"
+    },
+    {
+     "id": "gm_test2:alex@testcap.com",
+     "at": "2026-12-18T09:00:00Z",
+     "kind": "sent",
+     "email": "alex@testcap.com",
+     "thread_id": "tA"
+    },
+    {
+     "id": "gm_test3:pat@probe.com",
+     "at": "2026-12-19T10:00:00Z",
+     "kind": "sent",
+     "email": "pat@probe.com",
+     "thread_id": "tP"
+    },
+    {
+     "id": "gm_test4:sam@samplepension.org",
+     "at": "2026-12-19T11:00:00Z",
+     "kind": "booked",
+     "email": "sam@samplepension.org",
+     "thread_id": "tS"
+    }
+   ]
+  ],
+  [
+   "FROM page_prefs WHERE key=\\? \\[\"gmail-rt\"\\]",
+   [
+    {
+     "json": "{\"at\":\"2026-12-20T09:00:00Z\"}"
+    }
+   ]
+  ]
+ ]
+}

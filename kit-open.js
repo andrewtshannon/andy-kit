@@ -6,8 +6,8 @@ var kitOpen=(function(){
  const COLS="e.gmail_id,e.opens,e.unsure,e.last_at,e.n_to,e.src",M=new Map(),TTL=6e4;   /* M: gmail id -> {at, r: row or null} */
  const say=r=>{const n=+r.opens||+r.unsure||0;if(!n)return null;const sure=+r.opens>0,x=n>1?" "+n+"x":"";
   const many=+r.n_to>1?" Sent to "+r.n_to+" people, so it could be any of them.":"";
-  return {sure,text:"Opened"+x+(sure?"":" (unsure)"),
-   why:sure?"Last opened "+kitWhen(r.last_at)+"."+many:r.src==="ll"?"LeadLoft counted "+n+" open"+(n>1?"s":"")+", without dates. Scanners and mail apps open emails too, so it's a hint, not proof.":"Loaded by a scanner, Apple Mail or Gmail, or seconds after the send, so it may not be them."+many};};
+  return {sure,text:sure?"Opened"+x:"Opened (unsure)",   /* an unsure count stays in the hover text: it means little and wrapped the tag (24 Dec 2026) */
+   why:sure?"Last opened "+kitWhen(r.last_at)+"."+many:r.src==="ll"?"LeadLoft counted "+n+" open"+(n>1?"s":"")+", without dates. Scanners and mail apps open emails too, so it's a hint, not proof.":"Loaded"+x+" by a scanner, Apple Mail or Gmail, or seconds after the send, so it may not be them."+many};};
  const cls=s=>"tag open"+(s.sure?" ok":"");
  const tag=(r,base)=>{const s=r&&say(r);if(!s)return "";const c=base?base:cls(s),m=base&&!s.sure?' style="color:var(--mut);border-color:var(--line)"':"";return '<span class="'+c+'"'+m+' title="'+kitEsc(s.why)+'">'+kitEsc(s.text)+"</span>";};
  const slot=id=>{const h=M.get(String(id)),t=h&&h.r?tag(h.r):"";return t?t.replace("<span ",'<span data-open="'+kitEsc(id)+'" '):'<span data-open="'+kitEsc(id)+'" hidden></span>';};

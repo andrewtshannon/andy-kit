@@ -3,7 +3,7 @@ wait:800
 click:text=Test Capital
 wait:900
 eval:document.querySelectorAll('.tag.open:not([hidden])').length===3
-eval:JSON.stringify([...document.querySelectorAll('.tag.open:not([hidden])')].map(x=>x.textContent))===JSON.stringify(['Opened 3x','Opened (unsure)','Opened 7x (unsure)'])
+eval:JSON.stringify([...document.querySelectorAll('.tag.open:not([hidden])')].map(x=>x.textContent))===JSON.stringify(['Opened 3x','Opened (unsure)','Opened (unsure)'])
 eval:document.querySelectorAll('.tag.open.ok').length===1&&/any of them/.test(document.querySelector('.tag.open.ok').title)
 eval:[...document.querySelectorAll('[data-open][hidden]')].every(x=>x.getBoundingClientRect().width===0)
 eval:!document.querySelector('[data-open="e1"]')

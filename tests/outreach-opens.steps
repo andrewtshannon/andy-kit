@@ -3,7 +3,7 @@ wait:1500
 click:[data-kv=table]
 wait:600
 see:Opened 2x
-see:Opened 4x (unsure)
+see:Opened (unsure)
 click:[data-kv=cards]
 wait:600
 eval:document.querySelectorAll('article .state[title*="pened"]').length===1

@@ -1,0 +1,9 @@
+# An email is filed on a firm only through a known contact (Andy 24 Dec 2026). Run with --data tests/firms.json
+wait:1500
+# emails waiting for Andy's answer on Home never count as last activity
+sql:max\(at\).*status NOT IN \('hidden','bounce','delay','unsure'\)
+eval:!window.__sql.some(s=>/max\(at\)/.test(s)&&/NOT IN \('hidden','bounce','delay'\)/.test(s))
+# an unknown address is asked about, a system address is not, and the touch needs a known address
+eval:(()=>{const q=touchSQL({key:'gm_1',at:'2026-12-01',channel:'email',dir:'in',summary:'x',url:'',thread:'t',from:'a@b.com',addrs:['a@b.com','no-reply@b.com']});return q.includes('["a@b.com"]')&&!q.includes('["a@b.com","no-reply@b.com"]')&&/'ok' WHERE EXISTS \(SELECT 1 FROM identities/.test(q)&&!/FROM firms WHERE domain IN/.test(q)})()
+# a big mailing list asks about nobody
+eval:touchSQL({key:'gm_2',at:'2026-12-01',channel:'email',dir:'in',summary:'x',url:'',thread:'t',from:'a@b.com',addrs:[1,2,3,4,5,6,7,8,9].map(n=>n+'@b.com')}).includes("json_each('[]')")

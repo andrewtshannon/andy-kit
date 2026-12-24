@@ -1,0 +1,31 @@
+# Unknown address at a CRM firm = a question, never filed by its domain (Andy 24 Dec 2026)
+wait:2000
+click:[data-sgmore]
+# always asked, even with a low score; no firm and a low score stays hidden
+see:Is John Tilak at
+see:Harvard ↗
+eval:!document.body.innerText.includes('Low Score')
+# someone already in the CRM under another address: Same person first
+see:Looks like Kenzo King, already here
+see:Looks like Matthew Webster (Cercano)
+# a known display name beats the address: Charlene Bradley is not Bradley Stelzer
+eval:!document.querySelector('[data-sg="bradley@kf.org"] [data-sga=same]')
+eval:!document.querySelector('[data-sg="jt@harvard.edu"] [data-sga=same]')
+click:[data-sg="kking@optrust.com"] [data-sga=same]
+wait:800
+sql:INSERT INTO identities .*SELECT 'email',.*"kking@optrust.com","p2"
+eval:!window.__sql.some(s=>/INSERT INTO people/.test(s))
+see:Saved kking@optrust.com on Kenzo King
+# Not this firm: blocked, never asked again, with Undo
+click:[data-sg="jt@harvard.edu"] [data-sga=no]
+wait:800
+sql:INSERT OR IGNORE INTO contact_blocks .*"jt@harvard.edu"
+see:Not at Harvard: John Tilak
+click:[data-sgundo]
+wait:500
+sql:UPDATE contact_sugg SET status='open'
+# Add: a new contact at the firm
+click:[data-sg="bradley@kf.org"] [data-sga=add]
+wait:800
+sql:INSERT INTO people
+see:Added Charlene Bradley to Knight Foundation

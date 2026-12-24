@@ -1,0 +1,16 @@
+# The old draft trip plan, its Rules tab and Moving off LL are gone (Andy 24 Dec 2026); a browser left on one of them opens the list. Run with --data tests/sequences-guard.json
+eval:(sessionStorage['place:sequences']=JSON.stringify({view:'trip'}),true)
+reload:100
+wait:1500
+eval:document.querySelectorAll('#seqtable tbody tr').length>0
+eval:!/Trip follow-up|Moving off LL|need your OK|Rules/.test(document.querySelector('.wrap').innerText)
+click:[data-flive=arch]
+wait:200
+eval:document.querySelectorAll('#seqtable tbody tr').length>0
+click:#seqtable tbody tr
+wait:300
+see:Who got it
+click:[data-step]
+click:[data-back]
+wait:200
+eval:!!document.getElementById('seqtable')

@@ -23,3 +23,5 @@ eval:document.querySelectorAll('#cal .it')[2].querySelector('.cw')===null
 # Today and Warm signals sit between the inbox and Contact next
 eval:(o=>o('next')<o('cal')&&o('cal')<o('sig')+1&&o('sig')<o('cn'))(i=>document.getElementById(i).getBoundingClientRect().top)
 eval:[...document.querySelectorAll('#cal .it')].every(x=>x.getBoundingClientRect().height<24)
+# Inbox title is back (Andy 24 Dec 2026), spaced like the other section titles
+eval:(()=>{const g=(t,b)=>Math.round(document.getElementById(b).getBoundingClientRect().top-document.getElementById(t).getBoundingClientRect().bottom);return document.getElementById('inh').textContent==='Inbox'&&g('inh','next')===g('cnh','cn')})()

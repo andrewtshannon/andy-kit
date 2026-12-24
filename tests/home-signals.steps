@@ -1,0 +1,17 @@
+# Home Warm signals (Andy 24 Dec 2026): scanner visits left out, each name opens its firm, Dashboard link, real document counts. Run with --data tests/home-signals.json
+wait:1500
+see:Dashboard ↗
+eval:document.querySelector('.hl a').href==='https://podvc.com/admin#people'
+sql:vid NOT IN \(SELECT vid FROM events
+see:Jessica Weiss opened doc + library 3x + team + 2 bios
+see:Ryan Erickson opened deck + 2 docs
+eval:!/librarys/.test(document.body.innerText)
+# exact name, short forms (Jess, Pete), "Jonathan G", firm only
+eval:[...document.querySelectorAll('#sig a[data-cn]')].map(a=>a.dataset.cn).join('|')==='Hamilton Lane|Cortes FO|Southern Ute Tribe|U of Massachusetts|Korea Investment Corporation|HighVista Strategies|Known Firm'
+# not in the CRM, or two people with that name: plain text, never a guess
+eval:[...document.querySelectorAll('#sig .sl')].filter(x=>!x.querySelector('a')).map(x=>x.querySelector('b').textContent).join('|')==='Jordan Breighner|Sam Twin'
+eval:/#firm-HamiltonLane-1$/.test(document.querySelector('#sig a').getAttribute('href'))
+eval:(document.querySelector('#sig a').addEventListener('click',e=>e.preventDefault()),true)
+click:#sig a[data-cn]
+wait:300
+sql:INSERT INTO page_prefs .*"open_firm".*Hamilton Lane

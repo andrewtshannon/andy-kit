@@ -19,7 +19,7 @@ eval:!window.__sql.some(s=>/UPDATE pipeline_/.test(s))
 eval:(render(),true)
 click:[data-pla="dll"][data-d="nc3-link"]
 wait:500
-sql:UPDATE pipeline_steps SET body=\? WHERE pipeline_id=\? AND step_no=\? AND body=\?.*a \[brief 'concept summary'\]\(\{\{concept\}\}\) to get
+sql:UPDATE pipeline_steps SET body=\? WHERE pipeline_id=\? AND step_no=\? AND body=\?.*a \[brief 'concept summary'\]\(\{\{concept\}\}\) to the
 sql:UPDATE pipeline_drift SET state=.*\["ll","ll","nc3-link","open"\]
 sql:INSERT INTO changes.*LL check: Linked words
 see:Step 2: LL wording taken.

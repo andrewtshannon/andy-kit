@@ -9,6 +9,13 @@
      "pn": "Dana Reed",
      "fid": "f_TestFO",
      "fn": "Test FO"
+    },
+    {
+     "em": "nick@example.com",
+     "pid": "p_8",
+     "pn": "Nick Chair",
+     "fid": "f_NickChair",
+     "fn": "Nick Chair"
     }
    ]
   ],
@@ -454,6 +461,126 @@
      "start": {
       "dateTime": "2026-12-24T18:00:00Z"
      }
+    },
+    {
+     "status": "confirmed",
+     "summary": "Call 2 with Test FO",
+     "start": {
+      "dateTime": "2026-12-24T18:30:00Z"
+     },
+     "attendees": [
+      {
+       "email": "nick@example.com",
+       "responseStatus": "needsAction",
+       "displayName": "Nick Chair"
+      },
+      {
+       "email": "Dana.Reed@testfo.com",
+       "responseStatus": "accepted",
+       "displayName": "Dana Reed"
+      },
+      {
+       "email": "andrewtshannon@gmail.com",
+       "responseStatus": "accepted",
+       "self": true
+      }
+     ]
+    },
+    {
+     "status": "confirmed",
+     "summary": "Call 3 with Test FO",
+     "start": {
+      "dateTime": "2026-12-24T19:30:00Z"
+     },
+     "attendees": [
+      {
+       "email": "nick@example.com",
+       "responseStatus": "needsAction",
+       "displayName": "Nick Chair"
+      },
+      {
+       "email": "Dana.Reed@testfo.com",
+       "responseStatus": "accepted",
+       "displayName": "Dana Reed"
+      },
+      {
+       "email": "andrewtshannon@gmail.com",
+       "responseStatus": "accepted",
+       "self": true
+      }
+     ]
+    },
+    {
+     "status": "confirmed",
+     "summary": "Call 4 with Test FO",
+     "start": {
+      "dateTime": "2026-12-24T20:30:00Z"
+     },
+     "attendees": [
+      {
+       "email": "nick@example.com",
+       "responseStatus": "needsAction",
+       "displayName": "Nick Chair"
+      },
+      {
+       "email": "Dana.Reed@testfo.com",
+       "responseStatus": "accepted",
+       "displayName": "Dana Reed"
+      },
+      {
+       "email": "andrewtshannon@gmail.com",
+       "responseStatus": "accepted",
+       "self": true
+      }
+     ]
+    },
+    {
+     "status": "confirmed",
+     "summary": "Call 5 with Test FO",
+     "start": {
+      "dateTime": "2026-12-24T21:30:00Z"
+     },
+     "attendees": [
+      {
+       "email": "nick@example.com",
+       "responseStatus": "needsAction",
+       "displayName": "Nick Chair"
+      },
+      {
+       "email": "Dana.Reed@testfo.com",
+       "responseStatus": "accepted",
+       "displayName": "Dana Reed"
+      },
+      {
+       "email": "andrewtshannon@gmail.com",
+       "responseStatus": "accepted",
+       "self": true
+      }
+     ]
+    },
+    {
+     "status": "confirmed",
+     "summary": "Call 6 with Test FO",
+     "start": {
+      "dateTime": "2026-12-24T22:30:00Z"
+     },
+     "attendees": [
+      {
+       "email": "nick@example.com",
+       "responseStatus": "needsAction",
+       "displayName": "Nick Chair"
+      },
+      {
+       "email": "Dana.Reed@testfo.com",
+       "responseStatus": "accepted",
+       "displayName": "Dana Reed"
+      },
+      {
+       "email": "andrewtshannon@gmail.com",
+       "responseStatus": "accepted",
+       "self": true
+      }
+     ]
     }
    ]
   }

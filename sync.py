@@ -18,6 +18,7 @@ Blocks, by marker:
   GAPI        /*GAPI:v1 start ... /*GAPI:end*/            master: gapi.js (every page that calls Gmail, Calendar, Docs or another connector tool; kitG.doc reads Google Docs)
   KIT-UTIL    /*KIT-UTIL:v1 start ... /*KIT-UTIL:end*/    master: kit-util.js (every page: kitEsc, kitUrl)
   RTSYNC      /*RTSYNC:v1 start ... /*RTSYNC:end*/        master: rtsync.js (pages that show replies: Firms, Outreach)
+  KIT-OPEN    /*KIT-OPEN:v1 start ... /*KIT-OPEN:end*/    master: kit-open.js (pages that show email opens: Firms, Outreach)
   COL-RESIZE  /*COL-RESIZE:v1 start ... /*COL-RESIZE:end*/ master: col-resize.js (pages with plain tables: Sequences)
 Also:
     python3 sync.py --lint PAGE.html ...            # flags raw px sizes, hex colours and direct mcp.callTool outside the kit blocks
@@ -37,6 +38,7 @@ BLOCKS = [("KIT:v4", r"/\*KIT:v4 start.*?/\*KIT:end\*/", "kit.css"),
           ("KIT-MSG", r"/\*KIT-MSG:v1 start.*?/\*KIT-MSG:end\*/", "kit-msg.js"),
           ("KIT-STYLE", r"/\*KIT-STYLE:v1 start.*?/\*KIT-STYLE:end\*/", "kit-style.js"),
           ("RTSYNC", r"/\*RTSYNC:v1 start.*?/\*RTSYNC:end\*/", "rtsync.js"),
+          ("KIT-OPEN", r"/\*KIT-OPEN:v1 start.*?/\*KIT-OPEN:end\*/", "kit-open.js"),
           ("COL-RESIZE", r"/\*COL-RESIZE:v1 start.*?/\*COL-RESIZE:end\*/", "col-resize.js")]
 
 def master(fname):
@@ -72,6 +74,7 @@ LINT = [("raw px size or space", r"(?:font-size|gap|padding(?:-[a-z]+)?|margin(?
         ("own page_prefs SQL (use kitDB.pref)", r"\bpage_prefs\b"),
         ("own escape function (use kitEsc, KIT-UTIL)", r"\b(?:const|let|var)\s+(?:E|esc|escH|escapeHtml)\s*=\s*(?:function\s*)?\(?\s*s\s*\)?\s*(?:=>)?\s*\{?\s*(?:return\s+)?String\("),
         ("own Gmail sync pill (use RTSYNC, kitRT.start)", r"rtpill"),
+        ("own email opened tag (use KIT-OPEN, kitOpen.tag or slot)", r"[\"'`>]Opened \(unsure\)"),
         ("own column resize (use COL-RESIZE)", r"\bcr-h\b"),
         ("browser-locale date or time (use kitDate, kitTime, kitWhen or kitAgo, KIT-UTIL)", r"toLocale(?:Date|Time)String\(\s*\[\]|toLocaleString\(\s*\[\]\s*,\s*\{[^}]*(?:day|hour|month)"),
         ("own 'x ago' helper (use kitAgo, KIT-UTIL)", r"\b(?:const|let|var)\s+ago\s*=\s*(?!kit)[^\s]|\bfunction\s+ago\s*\("),

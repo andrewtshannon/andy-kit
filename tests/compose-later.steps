@@ -11,6 +11,12 @@ eval:(()=>{const d=document.querySelector('#lb [type=date]');d.value='2020-01-06
 click:#lb [data-lt=go]
 wait:300
 eval:/time has passed/.test(document.querySelector('#lb').innerText)&&__ob.length===0||document.querySelector('#lb').innerText
+# an unfilled blank is refused now, not days later by the sender
+eval:(window.__v=document.querySelector('#lb kit-msg').value,document.querySelector('#lb kit-msg').value=__v+' [ANDY: dates]',true)
+click:#lb .kc-sc [data-lt^="at:"]
+wait:400
+eval:/still a blank in \[brackets\]/.test(document.querySelector('#lb').innerText)&&__ob.length===0||document.querySelector('#lb').innerText
+eval:(document.querySelector('#lb kit-msg').value=__v,true)
 # the check finds something: nothing is scheduled until he says so
 eval:(__fl='{"edits":[],"flags":["Trip date looks wrong"]}',true)
 click:#lb .kc-sc [data-lt^="at:"]
@@ -20,7 +26,7 @@ click:#lb [data-lt=any]
 wait:900
 eval:(r=>__ob.length===1&&r.state==='scheduled'&&r.to_email==='pat@probe.com'&&r.card==='c1'&&r.person==='p1'&&/Good to meet you/.test(r.body)&&/^\d{4}-\d\d-\d\dT.*Z$/.test(r.send_at)&&JSON.parse(r.ctx).tz==='America/New_York'&&__later.length===1)(__ob[0]||{})||JSON.stringify(__ob)
 # locked, with its time, and Send hidden
-eval:(h=>/Goes (Mon|Tue|Wed|Thu|Fri) .* ET/.test(h.innerText)&&/Change time/.test(h.innerText)&&h.querySelector('kit-msg').hasAttribute('readonly')&&getComputedStyle(document.getElementById('lsend')).display==='none')(document.querySelector('#lb'))||document.querySelector('#lb').innerText
+eval:(h=>/Goes (Mon|Tue|Wed|Thu|Fri) .* ET.*, to pat@probe\.com/.test(h.innerText)&&/Change time/.test(h.innerText)&&h.querySelector('kit-msg').hasAttribute('readonly')&&getComputedStyle(document.getElementById('lsend')).display==='none')(document.querySelector('#lb'))||document.querySelector('#lb').innerText
 # a second one for the same person or thread, or a plain Send, is refused
 eval:(async()=>{try{await kitCompose.send({to:['pat@probe.com'],subject:'x',body:'y'},{key:'L1',proj:'t'});return 'sent'}catch(e){return /^Not sent\. An email to them is already scheduled for/.test(e.message)||e.message}})()
 # change the time

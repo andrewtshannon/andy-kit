@@ -6,6 +6,7 @@ kitCompose.setup({mcp:()=>mcp,d1:(sql,params)=>d1(sql,params),sampler:()=>sample
  - review(key,text,facts,force) -> {flags,edits,stale,ok}: the checks. In code: placeholders, names, links, Gmail and CRM for a newer reply, bounce or booking, repeats, clashing times. By Claude (read): typos, wordy phrases, facts against the thread, the records and the latest meeting note. facts = the draft() facts plus {purpose (what this message is, eg a post-trip follow-up, with its dates),context,aliases:[],used:[],attached,question:1,seen (ISO time of the newest message on screen)}. One answer per exact text, kept 10 minutes.
  - attach({key,el,bar,facts,auto,onState}): shows a review where Andy is looking (24 Dec 2026): edits as tracked changes inside the <kit-msg> (old struck through, new in bold, Accept or Reject each), flags and Accept all in the bar under it. Safe to call after every redraw. Also polls D1 draft_suggestions every 10s, so Claude in chat can push edits: INSERT INTO draft_suggestions (key,edits,note,created_at) VALUES (<draft key>,'[{"find":"..","replace":"..","why":".."}]','..',datetime('now')).
  - send(input,o) -> the Gmail payload plus pair. Writes a note of the send in this browser first, looks once more for a new reply, bounce or booking (blocks with "Not sent", why, next step), then the outbox row, draft_pairs, the CRM touch and the page's onSent(meta), once each. resume() finishes a send a page update cut off; the outbox never sends the same row twice. Card and playbook states and the opens picture are set by the podvc.com Worker for every email. o = {key,proj,recipient,channel,firm,person,meta (plain JSON for onSent),gate:{emails,threadId,seen,known:[]},noHand:1 (don't log a message Claude never drafted),any:1 (find the draft by key alone),cmp:1}.
+ - later({key,emails,th,facts,make,done}): Send later. Shows the times under the message (the page has called attach for key; attach's lock:()=>[buttons] are hidden while an email is scheduled). make() -> {input,o} exactly as send() takes them, plus ctx {card (Outreach card id),fu:1 (a follow-up),draft (Gmail draft to delete once it has gone)}. setup's onLater(row) runs once when a scheduled email with ctx.draft has gone. scheduled(key,threadId) -> the waiting row.
  - people(msg) -> {to,cc}: a reply keeps everyone on the last message, less Andy. card.due(c) / card.patch(c): a sent card marked Follow-up due may send once more; that send sets fuAt, never sentAt.
  - pairs: the draft_pairs learning loop in D1: pairs.out(key,o) when Claude writes a draft, pairs.edit(key,o) when Andy edits, pairs.final(key,o,status), pairs.recent({key,proj,channel,label}) -> prompt text with his recent edits, pairs.last(key,proj) -> newest unsent row, pairs.put for a standard wording he changed. key = the page's id for the recipient or thread. All silent: a failure never blocks writing or sending.
  - gmail(action,input): 'send' -> the outbox (else Gmail), refused for an address marked bounced; 'draft' -> a Gmail draft with real links, as a reply when replyThreadId is given.
@@ -268,7 +269,7 @@ Two lists. EDITS: changes to the text itself, each quoting the exact words as th
  function attach(o){style();const el=o.el,bar=o.bar;AT.set(o.key,o);if(o.auto&&!SEEN.has(o.key)&&el.value.trim())SEEN.set(o.key,el.value.trim());
   if(!el._kc){el._kc=1;el.addEventListener('click',ev=>{const b=ev.target.closest('[data-rv]');if(b){ev.preventDefault();ev.stopPropagation();act(el._kk,b.dataset.rv)}});el.addEventListener('input',()=>{if(el._skip)return;soon(el._kk)})}
   el._kk=o.key;if(bar&&!bar._kc){bar._kc=1;bar.addEventListener('click',ev=>{const b=ev.target.closest('[data-rv]');if(b){ev.preventDefault();ev.stopPropagation();act(bar._kk,b.dataset.rv)}})}if(bar)bar._kk=o.key;
-  show(o.key);const e=RV.get(o.key);if(o.auto&&!(e&&e.text===el.value.trim()))soon(o.key,1500);if(!pollT)pollT=setInterval(poll,10000)}
+  show(o.key);later1(o.key);const e=RV.get(o.key);if(o.auto&&!(e&&e.text===el.value.trim()))soon(o.key,1500);if(!pollT)pollT=setInterval(poll,10000)}
  function soon(key,ms){const o=AT.get(key);if(!o)return;show(key);clearTimeout(o.tm);if(o.auto)o.tm=setTimeout(()=>{if(AT.get(key)===o)check(key)},ms||4000)}
  function check(key,force){const o=AT.get(key);if(!o||!o.el.isConnected||o.off&&o.off())return Promise.resolve(null);const t=o.el.value.trim();if(!t||!X.sampler())return Promise.resolve(null);const p=review(key,t,o.facts,force);show(key);return p.then(r=>{show(key);return r},()=>{show(key);return null})}
  function show(key){const o=AT.get(key);if(!o||!o.el.isConnected)return;const e=RV.get(key),t=o.el.value.trim(),cur=e&&e.text===t,r=cur&&e.res,E1=r?r.edits:[];
@@ -305,6 +306,61 @@ Two lists. EDITS: changes to the text itself, each quoting the exact words as th
  /* ---- Outbox: the client lives in the DB:v1 block (kitDB.outbox), the one copy shared with the Inbox page; this page needs DB:v1 for it. ---- */
  async function outboxOn(){return !!(window.kitDB&&kitDB.outbox&&await kitDB.outbox.on())}
  function outbox(input){return kitDB.outbox.send(Object.assign({src:X.src||'page'},input))}
+ /* ---- Send later (Andy, 24 Dec 2026: "yes build send later"). The clock beside Send opens times under the message, in the reader's own time zone. A picked time writes one outbox row, state 'scheduled'; the podvc.com Worker looks once more when its minute comes (a reply, a booking, an email Andy sent since) and sends it, or holds it and says why, with no page open. Until then the message is locked here and shows its time, with Change time and Cancel. Same checks as Send. ---- */
+ const SC=new Map(),LO=new Map(),LP=new Map(),HOL=/-(12-2[456]|12-31|01-01)$/;let scT=0;
+ const schedOf=(key,th)=>[...SC.values()].find(r=>r.state!=='held'&&(r.key===key||(th&&r.th===th))),heldOf=key=>[...SC.values()].find(r=>r.state==='held'&&r.key===key);
+ const whenOf=(at,tz)=>{const t=Date.parse(at),z=okTz(tz)?tz:UK,a=wall(t,z),b=wall(t,UK);return `${dayName(a.d)}, ${clock(t,z)} ${zoneName(z)}`+(a.d===b.d&&a.hm===b.hm?'':` (${a.d===b.d?'':dayName(b.d)+' '}${clock(t,UK)} yours)`)};
+ /* 9am and 2pm on the next working day, then 9am on the next week's first; no weekends or the playbooks' holiday days */
+ function slots(tz){const out=[],from=wall(Date.now(),tz).d,day=i=>new Date(Date.parse(from+'T12:00:00Z')+i*DAY).toISOString().slice(0,10),wk=d=>{const g=new Date(d+'T12:00:00Z').getUTCDay();return g&&g<6&&!HOL.test(d)};
+  for(let i=0;i<21&&out.length<2;i++)if(wk(day(i)))for(const h of ['09:00','14:00']){const t=utcOf(day(i),h,tz);if(out.length<2&&t>Date.now()+6e5)out.push(t)}
+  const l=wall(out[out.length-1],tz).d,g=(new Date(l+'T12:00:00Z').getUTCDay()+6)%7;for(let i=0;i<30;i++){const d=day(i);if(Date.parse(d)>=Date.parse(l)+(7-g)*DAY&&wk(d)){out.push(utcOf(d,'09:00',tz));break}}return out}
+ async function loadSC(){if(!X.d1||!X.mcp())return;let rs;try{rs=await db("SELECT id,src,to_email,reply_thread_id th,send_at,state,why,ctx FROM outbox WHERE send_at IS NOT NULL AND (state IN ('scheduled','queued','claimed') OR (state IN ('held','failed') AND send_at>=?) OR (state='sent' AND json_extract(ctx,'$.draft') IS NOT NULL)) ORDER BY send_at",[new Date(Date.now()-7*DAY).toISOString()])}catch(e){return}
+  const was=new Map(SC);SC.clear();for(const r of rs||[]){let c={};try{c=JSON.parse(r.ctx)||{}}catch(e){}const x=Object.assign(r,{key:c.key,tz:c.tz,name:c.name||r.to_email,draft:c.draft});
+   if(r.state==='sent'){if(r.src===X.src&&X.onLater){try{await X.onLater(x);await db("UPDATE outbox SET ctx=json_remove(ctx,'$.draft') WHERE id=?",[r.id])}catch(e){}}}else SC.set(r.id,x.state==='failed'?Object.assign(x,{state:'held',why:'Unclear if it went. '+(r.why||'')+'. Check Gmail Sent first'}):x)}
+  for(const [id,x] of was)if(!SC.has(id)&&x.state!=='held'&&x.src===X.src)X.notice(`The scheduled email to ${x.name} has gone.`);
+  for(const k of AT.keys())later1(k);
+  clearInterval(scT);if([...SC.values()].some(x=>x.state!=='held'))scT=setInterval(()=>{if(document.visibilityState!=='hidden')loadSC()},60000)}
+ /* the strip between the message and its checks */
+ function later1(key){const o=AT.get(key);if(!o||!o.el||!o.el.isConnected)return;const L=LP.get(key),on=schedOf(key,LO.get(key)&&LO.get(key).th),bad=!on&&heldOf(key);let h=o.el._sc;
+  const lock=!!on;if(lock!==!!o.el._lock){o.el._lock=lock;if(lock)o.el.setAttribute('readonly','');else o.el.removeAttribute('readonly')}
+  (o.lock?o.lock():[]).forEach(b=>{if(b)b.style.display=lock?'none':''});
+  if(!on&&!bad&&!L){if(h){h.remove();o.el._sc=null}return}
+  if(!h||!h.isConnected){h=o.el._sc=document.createElement('div');h.className='kc-sc';const at=o.bar&&o.bar.parentNode?o.bar:o.el.nextSibling;o.el.parentNode.contains(at)&&at?at.parentNode.insertBefore(h,at):o.el.after(h);h.addEventListener('click',ev=>{ev.stopPropagation();const b=ev.target.closest('[data-lt]');if(b){ev.preventDefault();laterAct(key,b.dataset.lt)}});h.addEventListener('input',()=>{const x=LP.get(key);if(x){x.d=h.querySelector('[type=date]').value;x.t=h.querySelector('[type=time]').value;const e=h.querySelector('[data-lm]');if(e)e.textContent=yours(x)}})}
+  const B=(a,t,c)=>`<button type="button" data-lt="${a}"${c?` class="${c}"`:''}${L&&L.busy?' disabled':''}>${E(t)}</button>`,rest=[...SC.values()].filter(x=>x.state!=='held'&&x!==on);
+  let H='';
+  if(on)H+=`<div class="ok"><b>${on.state==='scheduled'?`Goes ${E(whenOf(on.send_at,on.tz))}`:'Going out now'}</b>${on.state==='scheduled'?` ${B('chg',L?'Close':'Change time')} ${B('del:'+on.id,'Cancel')}`:''}</div>`+(on.state==='scheduled'&&!L?'<div>If they reply or book first, it stays here and you get an email. Cancel to edit it.</div>':'');
+  if(bad)H+=`<div class="w"><b>The scheduled email didn't go.</b> ${E(bad.why||'')}. ${B('del:'+bad.id,'OK')}</div>`;
+  if(L){H+=(on?'':`<div class="hd"><b>Send later</b>${B('x','Close')}</div>`)+(L.tz===undefined?'<div>Finding their time zone…</div>':
+    `<div class="op">${slots(L.tz||UK).map(t=>B('at:'+new Date(t).toISOString(),whenOf(new Date(t).toISOString(),L.tz||UK),'b')).join('')}</div><div class="op"><input type="date" aria-label="Day" value="${E(L.d)}"${L.busy?' disabled':''}><input type="time" step="900" aria-label="Time" value="${E(L.t)}"${L.busy?' disabled':''}>${B('go','Schedule','b')}<span data-lm>${E(yours(L))}</span></div>`+(L.tz?'':'<div>Their time zone isn\'t on file, so these are UK times.</div>'))
+    +(L.msg?`<div class="${L.err?'w':''}">${E(L.msg)}${L.any?' '+B('any','Schedule anyway'):''}</div>`:'')
+    +(rest.length?`<div>Also waiting: ${rest.slice(0,8).map(x=>`${E(x.name)}, ${E(whenOf(x.send_at,x.tz))} ${B('del:'+x.id,'Cancel')}`).join(' · ')}</div>`:'')}
+  h.innerHTML=H}
+ const yours=x=>{const z=x.tz||UK;if(!x.d||!x.t)return '';const t=utcOf(x.d,x.t,z);return z===UK||wall(t,UK).hm===x.t?zoneName(z):`${zoneName(z)}, ${wall(t,UK).d===x.d?'':dayName(wall(t,UK).d)+' '}${clock(t,UK)} yours`};
+ /* o = {key,emails,th,facts,make:async()=>({input,o,ctx}) or throws with what's missing,done:row=>{}} */
+ async function later(o){LO.set(o.key,o);if(LP.has(o.key)){LP.delete(o.key);later1(o.key);return}
+  const L={tz:undefined,d:'',t:'09:00',msg:''};LP.set(o.key,L);later1(o.key);const el=(AT.get(o.key)||{}).el;if(el&&el._sc)el._sc.scrollIntoView({block:'nearest'});
+  const em=(o.emails||[]).map(x=>String(x).toLowerCase()),r=em.length?await cap(db("SELECT p.tz FROM identities i JOIN people p0 ON p0.id=i.person_id JOIN people p ON p.id=COALESCE(p0.merged_into,p0.id) WHERE i.kind='email' AND i.value=? AND COALESCE(p.tz,'')<>'' LIMIT 1",[em[0]]),4000,[]):[];
+  const z=r&&r[0]&&r[0].tz;L.tz=okTz(z)?z:'';L.d=wall(slots(L.tz||UK)[0],L.tz||UK).d;later1(o.key)}
+ async function laterAct(key,a){const L=LP.get(key),o=LO.get(key);
+  if(a==='x'){LP.delete(key);later1(key);return}
+  if(a==='chg'){if(L){LP.delete(key);later1(key)}else{const on=schedOf(key);later(o||{key,emails:[on.to_email.split(',')[0].trim()],th:on.th})}return}
+  if(a.startsWith('del:')){const id=+a.slice(4),x=SC.get(id);try{await db("UPDATE outbox SET state='cancelled', why='Cancelled by Andy' WHERE id=? AND state IN ('scheduled','held')",[id]);const n=(await db("SELECT state FROM outbox WHERE id=?",[id]))[0];if(n&&!/^(cancelled|failed)$/.test(n.state)){X.notice('Too late to cancel: it is going out now.',1);return loadSC()}
+     if(x){SC.delete(id);if(x.key)await db("UPDATE draft_pairs SET status='edited', updated=? WHERE thread_id=? AND status='scheduled'",[now(),x.key]);if(x.state!=='held')X.notice(`Cancelled. The email to ${x.name} won't go.`)}for(const k of AT.keys())later1(k)}catch(e){X.notice('Not cancelled: '+((e&&e.message)||'no answer')+'. Try again.',1)}return}
+  if(!L||L.busy)return;
+  const at=a==='go'?(L.d&&L.t?new Date(utcOf(L.d,L.t,L.tz||UK)).toISOString():''):a==='any'?L.any:a.slice(3),say=(m,err,any)=>{Object.assign(L,{msg:m,err:err?1:0,any:any||'',busy:0});later1(key)};
+  if(!at)return say('Pick a day and a time.',1);if(Date.parse(at)<Date.now()+12e4)return say('That time has passed. Pick a later one.',1);if(Date.parse(at)>Date.now()+180*DAY)return say('That is more than 6 months away. Pick an earlier day.',1);
+  L.busy=1;L.msg='';L.any='';const on=schedOf(key);
+  try{if(on){L.msg='Changing the time…';later1(key);await db("UPDATE outbox SET send_at=?, ctx=json_set(ctx,'$.tz',?) WHERE id=? AND state='scheduled'",[at,L.tz||'',on.id]);LP.delete(key);await loadSC();const n=SC.get(on.id);if(!n||n.send_at!==at)throw new Error('it is already going out');X.notice(`Moved to ${whenOf(at,L.tz)}.`);return}
+   L.msg='Checking message…';later1(key);const m=await o.make(),bx=(AT.get(key)||{}).el,text=(bx?bx.value:String(m.input.body||'')).trim();if(!text)return say('Write the message first.',1);
+   const b=await bounced([...(m.input.to||[]),...(m.input.cc||[])]);if(b.length)return say('Not scheduled: '+b.join(', ')+' bounced before. Find a new address first.',1);
+   if(!(await outboxOn()))return say('Not scheduled: the podvc.com sender is switched off.',1);
+   if(a!=='any'){let v=null;try{v=await review(key,text,o.facts)}catch(e){}show(key);if(!v||v.flags.length||v.edits.some(x=>!x.gone))return say(v?'The check found something: see the notes below.':"The check didn't run. Read it yourself.",1,at)}else overrode(key,text);
+   L.msg='Scheduling…';later1(key);const i=m.input,c=Object.assign({key,tz:L.tz||'',name:m.o.recipient||''},m.ctx||{}),id0='later:'+Date.now()+':'+Math.random().toString(36).slice(2);
+   await db("INSERT INTO outbox (dedupe,src,person_id,card_id,to_email,cc,subject,body,reply_thread_id,state,created_by,created_at,attach,send_at,ctx) SELECT ?,?,?,?,?,?,?,?,?,'scheduled','page',datetime('now'),?,?,? WHERE NOT EXISTS (SELECT 1 FROM outbox WHERE state IN ('scheduled','queued') AND send_at IS NOT NULL AND json_extract(ctx,'$.key')=?)",[id0,X.src||'page',m.o.person||null,c.card||null,(i.to||[]).join(', '),(i.cc||[]).join(', '),i.subject||'',i.body||'',i.replyThreadId||null,i.attach||null,at,JSON.stringify(c),key]);
+   for(const x of [...SC.values()])if(x.state==='held'&&x.key===key)await db("UPDATE outbox SET state='cancelled' WHERE id=? AND state='held'",[x.id]);
+   await loadSC();if(!schedOf(key))throw new Error("the database didn't confirm it");
+   await pairs.final(m.o.key,Object.assign({subject:i.subject,text:i.body},m.o),'scheduled');LP.delete(key);later1(key);X.notice(`Scheduled for ${whenOf(at,L.tz)}.`);if(o.done)await o.done(schedOf(key))
+  }catch(e){if(LP.get(key)===L)say('Not scheduled: '+String((e&&e.message)||'no answer').replace(/[.\s]+$/,'')+'. Try again.',1);else X.notice('Time not changed: '+((e&&e.message)||'no answer')+'.',1)}}
  /* ---- Send: the one way an email leaves a page ---- */
  async function touch(r,m,o){const id=r&&r.id,to=[...(m.to||[]),...(m.cc||[])].map(x=>String(x).trim().toLowerCase());if(!id||!X.d1||!to.length)return;const inn=to.map(()=>'?').join(',');o=o||{};
   try{await db(`INSERT OR IGNORE INTO touches (id,at,channel,dir,firm_id,summary,url,src,src_id,thread_id,created_at) SELECT ?,?,'email','out',COALESCE(?,(SELECT p.firm_id FROM identities i JOIN people p ON p.id=i.person_id WHERE i.kind='email' AND i.value=?)),?,?,'gmail',?,?,datetime('now') WHERE ? IS NOT NULL OR EXISTS (SELECT 1 FROM identities WHERE kind='email' AND value IN (${inn}))`,['gm_'+id,now(),o.firm||null,to[0],String(m.subject||'(no subject)').slice(0,200),r.viewUrl||'',id,r.threadId||'',o.firm||null,...to]);
@@ -316,12 +372,12 @@ Two lists. EDITS: changes to the text itself, each quoting the exact words as th
  const stop=(why,next)=>Object.assign(new Error(`Not sent. ${why.replace(/[.\s]+$/,'')}. ${next}`),{blocked:1});
  const failText=e=>e&&e.blocked?e.message:e&&/^Send failed/.test(e.message||'')?`Unclear if it went. ${e.message}. Check Gmail Sent before you send it again.`:e&&e.queued?e.message+'.':'Not sent. '+String((e&&(e.message||e.code))||'No answer').replace(/^Not sent[:.]\s*/,'').replace(/[.\s]+$/,'')+'. Fix that, then click Send again.';
  async function send(input,o){const rec={id:Date.now()+'-'+Math.random(),tab:TAB,at:Date.now(),src:X.src,input,o:Object.assign({},o)};note(rec);
-  try{if(o.gate){const g=await gate('',o.gate),nw=g.stale.filter(x=>!(o.gate.known||[]).includes(x));if(nw.length)throw stop(nw[0].replace(/: (read it|check) before sending$/,''),'Read it first, then click Send again');if(g.flags.length&&!(o.gate.known||[]).length&&!o.gate.lax)throw stop(g.flags[0],'Click Send again in a moment')}
+  try{const sc=schedOf(o.key,input.replyThreadId);if(sc)throw stop(`An email ${input.replyThreadId?'in this thread':'to them'} is already scheduled for ${whenOf(sc.send_at,sc.tz)}`,'Cancel that one first, then click Send');if(o.gate){const g=await gate('',o.gate),nw=g.stale.filter(x=>!(o.gate.known||[]).includes(x));if(nw.length)throw stop(nw[0].replace(/: (read it|check) before sending$/,''),'Read it first, then click Send again');if(g.flags.length&&!(o.gate.known||[]).length&&!o.gate.lax)throw stop(g.flags[0],'Click Send again in a moment')}
    return await go(rec)}catch(e){if(!(e&&e.queued))drop(rec.id);throw e}}
  async function go(rec,res){const {input,o}=rec,again=!!res;const r=res||await window.kitCompose.gmail('send',Object.assign({},input,{onRow:dd=>{rec.dd=dd;note(rec)}}));
   let pair={ok:false};if(!(again&&(await db("SELECT 1 x FROM draft_pairs WHERE thread_id=? AND status='sent' AND final_text=? LIMIT 1",[o.key,input.body]).catch(()=>[])).length))pair=await pairs.final(o.key,Object.assign({subject:input.subject,text:input.body},o),'sent');
-  await touch(r,input,o);const x=Object.assign({},r,{pair,resumed:again||!!rec.resumed});if(X.onSent)await X.onSent(o.meta||{},x,input);drop(rec.id);return x}
- async function resume(){for(const rec of pend().filter(x=>x.src===X.src&&(x.tab===TAB||Date.now()-x.at>6e5))){const who=(rec.o&&rec.o.recipient)||(rec.input.to||[]).join(', ');rec.tab=TAB;rec.resumed=1;note(rec);
+  await touch(r,input,o);const x=Object.assign({},r,{pair,resumed:again||!!rec.resumed});if(X.onSent)await X.onSent(o.meta||{},x,input);drop(rec.id);const hd=heldOf(o.key);if(hd){SC.delete(hd.id);db("UPDATE outbox SET state='cancelled' WHERE id=? AND state='held'",[hd.id]).catch(()=>{})}return x}
+ async function resume(){loadSC();for(const rec of pend().filter(x=>x.src===X.src&&(x.tab===TAB||Date.now()-x.at>6e5))){const who=(rec.o&&rec.o.recipient)||(rec.input.to||[]).join(', ');rec.tab=TAB;rec.resumed=1;note(rec);
    try{const B=window.kitDB&&kitDB.outbox,on=B&&await B.on(),row=on&&await B.find(rec.input,rec.dd);
     if(row){X.notice(`Finishing the email to ${who}…`);await go(rec,await B.wait(row.dd));X.notice(`Sent to ${who}. The page updated while it was going out; it went once.`)}
     else if(on&&Date.now()-rec.at<54e4){X.notice(`Sending the email to ${who}…`);await go(rec);X.notice(`Sent to ${who}.`)}
@@ -347,6 +403,9 @@ Two lists. EDITS: changes to the text itself, each quoting the exact words as th
 .kc kit-msg{min-height:160px;padding:var(--s3);border:0;background:none;font:inherit;font-size:var(--fs);line-height:1.5;outline:none}
 .kc-rv{padding:var(--s2) var(--s3);font-size:var(--min-fs);line-height:1.45;display:grid;gap:var(--s1);color:var(--mut)}.kc-rv[hidden]{display:none}.kc-rv .w{padding:var(--s1) var(--s2);border-radius:var(--radius);background:var(--warnbg);color:var(--warn)}
 .kc-rv .m{display:flex;flex-wrap:wrap;column-gap:var(--s2)}.kc-rv button{border:0;background:none;padding:0;color:var(--acc);font:inherit;font-weight:600;cursor:pointer}
+.kc-sc{display:grid;gap:var(--s2);margin:var(--s2);padding:var(--s2) var(--s3);border:1px solid var(--line);border-radius:var(--radius);background:var(--card);color:var(--mut);font-size:var(--min-fs);line-height:1.45}.kc-sc b{color:var(--fg)}
+.kc-sc .hd,.kc-sc .ok{display:flex;flex-wrap:wrap;gap:var(--s2);align-items:center}.kc-sc .hd button{margin-left:auto}.kc-sc .op{display:flex;flex-wrap:wrap;gap:var(--s2);align-items:center}.kc-sc .w{padding:var(--s1) var(--s2);border-radius:var(--radius);background:var(--warnbg);color:var(--warn)}.kc-sc .w b{color:inherit}
+.kc-sc button{border:0;background:none;padding:0;height:auto;color:var(--acc);font:inherit;font-weight:600;cursor:pointer}.kc-sc button.b,.kc-sc input{height:var(--btn-h);padding:0 var(--btn-px);border:1px solid var(--line);border-radius:var(--radius);background:var(--bg);color:var(--fg);font:inherit;font-size:var(--min-fs);width:auto}.kc-sc button:disabled{opacity:.5;cursor:default}
 .kc-sg s{color:var(--err);text-decoration:line-through}.kc-sg b{font-weight:700;color:var(--ok)}.kc-sg b[data-n]:not([data-n=""])::before{content:" " attr(data-n)}
 .kc-sg button{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;margin:0 0 0 var(--s1);padding:0;border:1px solid var(--line);border-radius:var(--radius);background:var(--card);color:var(--fg);font:700 var(--min-fs)/1 var(--font);vertical-align:middle;cursor:pointer}.kc-sg .y::before{content:"✓";color:var(--ok)}.kc-sg .n::before{content:"✕";color:var(--err)}
 .kc-g{border-top:1px solid var(--line);border-bottom:0}
@@ -362,6 +421,7 @@ Two lists. EDITS: changes to the text itself, each quoting the exact words as th
 .kc-x svg,.kc-ac svg{width:var(--ic);height:var(--ic)}`;document.head.appendChild(s)}
  const XI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg>',
   SEND='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg>',
+  CLK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
   DR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 3h10l4 4v14H5z"/><path d="M9 13h6"/></svg>';
  function open(host,o){
   const base=()=>({key:o.key,name:o.name,firm:o.firm,channel:o.channel||'email',reply:!!o.replyThreadId,emails:split(S.to).filter(okm),threadId:o.replyThreadId,seen:o.replyThreadId?(o.last&&o.last.at)||S.at:'',recent:{key:o.key,proj:o.proj,channel:o.channel||'email'}}),facts=async()=>Object.assign(base(),await o.draft('',S.subject),{context:o.context?await o.context():'',guidance:S.said,brief:'',emails:split(S.to).concat(split(S.cc)).filter(okm)});
@@ -384,13 +444,14 @@ Two lists. EDITS: changes to the text itself, each quoting the exact words as th
     <div class="kc-ac"><button class="btn${ready()?' ghost':''}" data-kc="write" ${S.busy||!X.sampler()?'disabled':''} title="${X.sampler()?'Claude writes it from the history and what you typed':'Claude isn\'t available on this page'}">${S.dr?'Revise':'Draft'}</button>
      <span class="kc-st ${S.cls}" role="status" title="${E(S.msg)}">${E(S.msg)}</span>
      <button class="btn ghost sq" data-kc="draft" title="Save to Gmail drafts" aria-label="Save to Gmail drafts" ${S.busy?'disabled':''} ${ready()?'':'hidden'}>${DR}</button>
+     <button class="btn ghost sq" data-kc="later" title="Send later" aria-label="Send later" ${S.busy?'disabled':''} ${ready()?'':'hidden'}>${CLK}</button>
      <button class="btn${S.armed?' arm':''}" data-kc="send" ${S.busy?'disabled':''} ${ready()?'':'hidden'}>${SEND}${S.armed?(o.replyThreadId?'Confirm reply':'Confirm send').replace(/^Confirm.*/,m=>S.bad?'Send anyway':m):SW}</button></div></div>`;
-   attach({key:o.key,el:host.querySelector('kit-msg'),bar:host.querySelector('[data-kcbar]'),facts,auto:!!S.dr,off:()=>S.busy||!ready()});
+   attach({key:o.key,el:host.querySelector('kit-msg'),bar:host.querySelector('[data-kcbar]'),facts,auto:!!S.dr,off:()=>S.busy||!ready(),lock:()=>[...host.querySelectorAll('.kc-ac,.kc-g')]});
   }
   const say=(m,c)=>{S.msg=m;S.cls=c||'';const s=host.querySelector('.kc-st');if(s){s.textContent=m;s.title=m;s.className='kc-st '+(c||'')}};
   let tm=0;
   host.oninput=e=>{const k=e.target.dataset.kf;if(!k)return;S[k]=e.target.value;if(k==='guide')return;S.touched=1;if(S.armed){S.armed=false;S.bad=0;const b=host.querySelector('[data-kc=send]');if(b){b.classList.remove('arm');b.innerHTML=SEND+SW}say('')}
-   if(k==='body'){const on=ready();host.querySelectorAll('[data-kc=send],[data-kc=draft]').forEach(b=>{b.hidden=!on});host.querySelector('[data-kc=write]').classList.toggle('ghost',on)}
+   if(k==='body'){const on=ready();host.querySelectorAll('[data-kc=send],[data-kc=draft],[data-kc=later]').forEach(b=>{b.hidden=!on});host.querySelector('[data-kc=write]').classList.toggle('ghost',on)}
    clearTimeout(tm);tm=setTimeout(()=>{pairs.edit(o.key,{proj:o.proj,recipient:o.name,subject:S.subject,text:S.body,channel:o.channel||'email'});if(!S.armed&&!S.busy)say('Draft saved')},800)};
   host.onkeydown=e=>{const k=e.target.dataset.kf;if(e.key==='Enter'&&!e.isComposing&&((k==='guide'&&S.guide.trim())||(k==='body'&&!e.shiftKey&&!S.dr&&S.body.trim()&&X.sampler()&&!HI.test(S.body)))){e.preventDefault();const b=host.querySelector('[data-kc=write]');if(b&&!b.disabled)b.click()}};
   host.onclick=async e=>{const b=e.target.closest('[data-kc]');if(!b)return;const a=b.dataset.kc;
@@ -404,6 +465,7 @@ Two lists. EDITS: changes to the text itself, each quoting the exact words as th
    const to=split(S.to),cc=split(S.cc);
    if(!to.length||!to.every(okm)||!cc.every(okm)){say('Add a valid To email first.','err');return}
    if(!S.body.trim()){say('Write the message first.','err');return}
+   if(a==='later'){later({key:o.key,emails:to,th:o.replyThreadId,facts,make:async()=>{const t=split(S.to),c=split(S.cc);if(!t.length||!t.every(okm)||!c.every(okm))throw new Error('add a valid To email first');return {input:{to:t,...(c.length?{cc:c}:{}),subject:S.subject,body:S.body,...(o.replyThreadId?{replyThreadId:o.replyThreadId}:{})},o:{key:o.key,proj:o.proj,recipient:o.name,channel:o.channel||'email',person:o.personId}}},done:()=>o.onLater&&o.onLater(split(S.to))});return}
    say('');
    const input={to,...(cc.length?{cc}:{}),subject:S.subject,body:S.body};if(o.replyThreadId)input.replyThreadId=o.replyThreadId;
    if(a==='draft'){S.busy=1;draw();say('Saving to Gmail drafts…');
@@ -420,6 +482,6 @@ Two lists. EDITS: changes to the text itself, each quoting the exact words as th
   };
   draw();
  }
- return {setup,pairs,draft,prep,cleanRaw,mails,mailDay,people,mech,read,gate,near,repeats,review,reviewed,overrode,attach,check,poll,bounced,gmail,send,resume,failText,card,wdist,timing,open,cal:{wall,UK,DAY,read:calRead,free:freeStarts,check:checkTimes,utcOf,clock,zoneName,dayName}};
+ return {later,scheduled:schedOf,loadLater:loadSC,setup,pairs,draft,prep,cleanRaw,mails,mailDay,people,mech,read,gate,near,repeats,review,reviewed,overrode,attach,check,poll,bounced,gmail,send,resume,failText,card,wdist,timing,open,cal:{wall,UK,DAY,read:calRead,free:freeStarts,check:checkTimes,utcOf,clock,zoneName,dayName}};
 })();
 /*COMPOSE:end*/

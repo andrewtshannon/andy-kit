@@ -1,0 +1,16 @@
+# Send later on a real Outreach card (Andy 24 Dec 2026): the clock by Send, the card approved and locked, a follow-up marked as one. Run with --data tests/outreach-followup-new.json
+wait:1500
+click:[data-kv=cards]
+wait:700
+eval:(window.__ob=window.__ob||[],window.__q2=[],window.__nt=[],kitDB.outbox.on=async()=>true,window.fakeD1=(q,p)=>{__q2.push([q,p]);p=p||[];const act=x=>['scheduled','queued'].includes(x.state);if(/^INSERT INTO outbox/.test(q)){if(!__ob.some(x=>act(x)&&JSON.parse(x.ctx).key===p[12]))__ob.push({id:__ob.length+1,src:p[1],person:p[2],card:p[3],to_email:p[4],cc:p[5],subject:p[6],body:p[7],th:p[8],attach:p[9],send_at:p[10],ctx:p[11],state:'scheduled',why:null});return Promise.resolve([])}if(/^SELECT id,src,to_email/.test(q))return Promise.resolve(__ob.filter(x=>act(x)||x.state==='held'||(x.state==='sent'&&JSON.parse(x.ctx).draft)).map(x=>({...x})));if(/^UPDATE outbox SET send_at/.test(q)){const x=__ob.find(y=>y.id===p[2]&&y.state==='scheduled');if(x)x.send_at=p[0];return Promise.resolve([])}if(/^UPDATE outbox SET state='cancelled'/.test(q)){const x=__ob.find(y=>y.id===p[0]&&/scheduled|held/.test(y.state));if(x)x.state='cancelled';return Promise.resolve([])}if(/^UPDATE outbox SET ctx=json_remove/.test(q)){const x=__ob.find(y=>y.id===p[0]),c=JSON.parse(x.ctx);delete c.draft;x.ctx=JSON.stringify(c);return Promise.resolve([])}if(/^SELECT state FROM outbox/.test(q))return Promise.resolve(__ob.filter(y=>y.id===p[0]).map(y=>({state:y.state})));if(/^SELECT p\.tz/.test(q))return Promise.resolve(window.__tz?[{tz:window.__tz}]:[]);return Promise.resolve([])},window.__tz='America/Chicago',kitCompose.setup({mcp:()=>({}),d1:fakeD1,sampler:()=>async()=>({text:window.__fl||'{"edits":[],"flags":[]}'}),notice:t=>__nt.push(t)}),kitG.call=async()=>({payload:{}}),true)
+click:article [data-act=sendlater]
+wait:700
+eval:document.querySelectorAll('article .kc-sc [data-lt^="at:"]').length===3&&/ CT \(/.test(document.querySelector('article .kc-sc').innerText)||document.querySelector('article').innerText
+click:article .kc-sc [data-lt^="at:"]
+wait:1800
+eval:(r=>r&&r.src==='outreach'&&r.card==='k1'&&JSON.parse(r.ctx).fu===1&&r.subject==='PodVC overview')(__ob[0])||JSON.stringify(__ob)+document.querySelector('article').innerText
+eval:(a=>/Goes /.test(a.innerText)&&getComputedStyle(a.querySelector('[data-act=arm]')).display==='none'&&a.querySelector('kit-msg.draft').hasAttribute('readonly'))(document.querySelector('article'))||document.querySelector('article').innerText
+# a redraw keeps it locked
+eval:(render(),true)
+wait:500
+eval:(a=>/Goes /.test(a.innerText)&&a.querySelector('kit-msg.draft').hasAttribute('readonly'))(document.querySelector('article'))||document.querySelector('article').innerText

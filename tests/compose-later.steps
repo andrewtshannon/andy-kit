@@ -1,0 +1,52 @@
+# Send later (Andy 24 Dec 2026): the shared picker and strip, on any page with COMPOSE:v2 (Inbox, Outreach, Firms). A small stand-in database plays the outbox. Run with --data tests/compose.json
+wait:1200
+eval:(window.__ob=window.__ob||[],window.__q2=[],window.__nt=[],kitDB.outbox.on=async()=>true,window.fakeD1=(q,p)=>{__q2.push([q,p]);p=p||[];const act=x=>['scheduled','queued'].includes(x.state);if(/^INSERT INTO outbox/.test(q)){if(!__ob.some(x=>act(x)&&JSON.parse(x.ctx).key===p[12]))__ob.push({id:__ob.length+1,src:p[1],person:p[2],card:p[3],to_email:p[4],cc:p[5],subject:p[6],body:p[7],th:p[8],attach:p[9],send_at:p[10],ctx:p[11],state:'scheduled',why:null});return Promise.resolve([])}if(/^SELECT id,src,to_email/.test(q))return Promise.resolve(__ob.filter(x=>act(x)||x.state==='held'||(x.state==='sent'&&JSON.parse(x.ctx).draft)).map(x=>({...x})));if(/^UPDATE outbox SET send_at/.test(q)){const x=__ob.find(y=>y.id===p[2]&&y.state==='scheduled');if(x)x.send_at=p[0];return Promise.resolve([])}if(/^UPDATE outbox SET state='cancelled'/.test(q)){const x=__ob.find(y=>y.id===p[0]&&/scheduled|held/.test(y.state));if(x)x.state='cancelled';return Promise.resolve([])}if(/^UPDATE outbox SET ctx=json_remove/.test(q)){const x=__ob.find(y=>y.id===p[0]),c=JSON.parse(x.ctx);delete c.draft;x.ctx=JSON.stringify(c);return Promise.resolve([])}if(/^SELECT state FROM outbox/.test(q))return Promise.resolve(__ob.filter(y=>y.id===p[0]).map(y=>({state:y.state})));if(/^SELECT p\.tz/.test(q))return Promise.resolve(window.__tz?[{tz:window.__tz}]:[]);return Promise.resolve([])},kitCompose.setup({mcp:()=>({}),d1:fakeD1,sampler:()=>async()=>({text:window.__fl||'{"edits":[],"flags":[]}'}),notice:t=>__nt.push(t)}),kitG.call=async()=>({payload:{}}),window.__later=[],window.__tz='America/New_York',true)
+eval:(()=>{const h=document.createElement('div');h.id='lb';h.innerHTML='<kit-msg></kit-msg><div class="bar"></div><button id="lsend">Send</button>';document.body.prepend(h);const el=h.firstChild;el.value='Hi Pat,\n\nGood to meet you last week.\n\nAndy';window.LF={key:'L1',name:'Pat Probe',emails:['pat@probe.com']};kitCompose.attach({key:'L1',el,bar:h.children[1],facts:()=>LF,lock:()=>[document.getElementById('lsend')]});window.LO1={key:'L1',emails:['pat@probe.com'],facts:()=>LF,make:async()=>({input:{to:['pat@probe.com'],subject:'Hello',body:el.value},o:{key:'L1',proj:'t',recipient:'Pat Probe',text:el.value,person:'p1'},ctx:{card:'c1',draft:'g1'}}),done:r=>__later.push(r)};kitCompose.later(LO1);return true})()
+wait:500
+# 9am and 2pm on a working day and the next week's 9am, in their zone with his own time beside it; never a weekend or 24 to 26 Dec, 31 Dec, 1 Jan
+eval:(b=>b.length===3&&b.every(x=>/ ET \(.*[ap]m yours\)$/.test(x.textContent)&&/, (9am|2pm) ET/.test(x.textContent)&&!/^(Sat|Sun)|(24|25|26|31) Dec|\b1 Jan/.test(x.textContent)))([...document.querySelectorAll('#lb .kc-sc [data-lt^="at:"]')])||document.querySelector('#lb').innerText
+eval:(b=>{const t=b.map(x=>Date.parse(x.dataset.lt.slice(3)));return t[0]>Date.now()&&t[0]<t[1]&&t[1]<t[2]&&new Date(t[2]).toLocaleDateString('en-US',{timeZone:'America/New_York',weekday:'short'}).length>0})([...document.querySelectorAll('#lb .kc-sc [data-lt^="at:"]')])
+# a past time is refused
+eval:(()=>{const d=document.querySelector('#lb [type=date]');d.value='2020-01-06';d.dispatchEvent(new Event('input',{bubbles:true}));return true})()
+click:#lb [data-lt=go]
+wait:300
+eval:/time has passed/.test(document.querySelector('#lb').innerText)&&__ob.length===0||document.querySelector('#lb').innerText
+# the check finds something: nothing is scheduled until he says so
+eval:(__fl='{"edits":[],"flags":["Trip date looks wrong"]}',true)
+click:#lb .kc-sc [data-lt^="at:"]
+wait:900
+eval:/The check found something/.test(document.querySelector('#lb').innerText)&&/Trip date looks wrong/.test(document.querySelector('#lb').innerText)&&__ob.length===0||document.querySelector('#lb').innerText
+click:#lb [data-lt=any]
+wait:900
+eval:(r=>__ob.length===1&&r.state==='scheduled'&&r.to_email==='pat@probe.com'&&r.card==='c1'&&r.person==='p1'&&/Good to meet you/.test(r.body)&&/^\d{4}-\d\d-\d\dT.*Z$/.test(r.send_at)&&JSON.parse(r.ctx).tz==='America/New_York'&&__later.length===1)(__ob[0]||{})||JSON.stringify(__ob)
+# locked, with its time, and Send hidden
+eval:(h=>/Goes (Mon|Tue|Wed|Thu|Fri) .* ET/.test(h.innerText)&&/Change time/.test(h.innerText)&&h.querySelector('kit-msg').hasAttribute('readonly')&&getComputedStyle(document.getElementById('lsend')).display==='none')(document.querySelector('#lb'))||document.querySelector('#lb').innerText
+# a second one for the same person or thread, or a plain Send, is refused
+eval:(async()=>{try{await kitCompose.send({to:['pat@probe.com'],subject:'x',body:'y'},{key:'L1',proj:'t'});return 'sent'}catch(e){return /^Not sent\. An email to them is already scheduled for/.test(e.message)||e.message}})()
+# change the time
+click:#lb [data-lt=chg]
+wait:400
+eval:(window.__was=__ob[0].send_at,document.querySelectorAll('#lb .kc-sc [data-lt^="at:"]')[2].click(),true)
+wait:500
+eval:__ob.length===1&&__ob[0].send_at>__was&&/Goes /.test(document.querySelector('#lb').innerText)||JSON.stringify(__ob)
+# cancel: unlocked, Send back, draft kept
+click:#lb [data-lt^="del:"]
+wait:400
+eval:(h=>__ob[0].state==='cancelled'&&!h.querySelector('.kc-sc')&&!h.querySelector('kit-msg').hasAttribute('readonly')&&getComputedStyle(document.getElementById('lsend')).display!=='none'&&/Good to meet/.test(h.querySelector('kit-msg').value)&&__q2.some(x=>/draft_pairs SET status='edited'/.test(x[0])))(document.querySelector('#lb'))||document.querySelector('#lb').innerHTML.slice(0,900)
+# too late to cancel: it says so
+eval:(__fl='',__ob.push({id:9,src:'x',to_email:'pat@probe.com',th:null,send_at:new Date(Date.now()+6e5).toISOString(),ctx:'{"key":"L1","name":"Pat"}',state:'scheduled'}),kitCompose.loadLater().then(()=>true))
+eval:(__ob.find(x=>x.id===9).state='queued',document.querySelector('#lb [data-lt="del:9"]').click(),true)
+wait:400
+eval:/Too late to cancel/.test(__nt.join('|'))&&/Going out now/.test(document.querySelector('#lb').innerText)||__nt.join('|')+document.querySelector('#lb').innerText
+# held by the sender: the reason shows, the text is free to edit
+eval:(Object.assign(__ob.find(x=>x.id===9),{state:'held',why:'Reply from pat@probe.com after you scheduled this'}),kitCompose.loadLater().then(()=>true))
+eval:(h=>/The scheduled email didn't go\. Reply from pat@probe\.com after you scheduled this/.test(h.innerText)&&!h.querySelector('kit-msg').hasAttribute('readonly'))(document.querySelector('#lb'))||document.querySelector('#lb').innerText
+click:#lb [data-lt="del:9"]
+wait:300
+eval:!document.querySelector('#lb .kc-sc')
+# gone while no page was open: the page clears its Gmail draft once
+eval:(window.__gone=[],kitCompose.setup({src:'inbox2',onLater:async r=>__gone.push(r.draft)}),__ob.push({id:20,src:'inbox2',to_email:'a@b.com',send_at:'2026-12-20T09:00:00Z',ctx:'{"key":"K","draft":"gd1"}',state:'sent'}),kitCompose.loadLater().then(()=>kitCompose.loadLater()).then(()=>__gone.join()==='gd1'||JSON.stringify(__gone)))
+# no time zone on file: UK times, and it says so
+eval:(window.__tz='',kitCompose.later(LO1),true)
+wait:400
+eval:/time zone isn't on file/.test(document.querySelector('#lb').innerText)&&/9am UK time/.test(document.querySelector('#lb').innerText)&&!/yours/.test(document.querySelector('#lb').innerText)||document.querySelector('#lb').innerText

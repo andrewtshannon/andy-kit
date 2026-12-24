@@ -1,0 +1,37 @@
+# Segment changed in the table, no firm opened (Andy 24 Dec 2026). Run with --data tests/firms-pipes.json
+eval:(kitDB.lists.load=async()=>{},true)
+click:[data-sgp="f_TEST1"]
+# only this pipeline's segments, plus No segment
+eval:[...document.querySelector('.stsel').options].map(o=>o.textContent).join()==='No segment,LP - General,LP - AMS'
+select:.stsel:LP - AMS
+wait:500
+sql:UPDATE firms SET segment=\?,version.*COALESCE\(segment,''\)=\? RETURNING version \["LP - AMS","f_TEST1","LP - General"\]
+sql:INSERT INTO changes.*"segment","LP - General","LP - AMS"
+eval:document.querySelector('[data-sgp="f_TEST1"]').textContent.startsWith('LP - AMS')
+# cleared: saved as empty, not as text
+wait:300
+click:[data-sgp="f_TEST1"]
+select:.stsel:
+wait:500
+sql:UPDATE firms SET segment=.*\[null,"f_TEST1","LP - AMS"\]
+eval:/Add segment/.test(document.querySelector('[data-sgp="f_TEST1"]').textContent)
+# a failed save puts the old value back
+eval:(sessionStorage.__fail='Cloudflare/execute',true)
+click:[data-sgp="f_TEST2"]
+select:.stsel:LP - AMS
+wait:800
+eval:document.querySelector('[data-sgp="f_TEST2"]').textContent.startsWith('LP - General')
+eval:(sessionStorage.__fail='',true)
+# stage still saves the same way
+click:[data-stp="f_TEST2"]
+select:.stsel:NR (B - Followup later)
+wait:500
+sql:UPDATE firms SET stage=\?,stage_src='andy'.*\["NR \(B - Followup later\)","f_TEST2","NR - \(A\)"\]
+# PMs: empty segment filled from the PM list
+click:[data-v="pm"]
+wait:200
+click:[data-sgp="f_TEST3"]
+eval:[...document.querySelector('.stsel').options].map(o=>o.textContent).join()==='No segment,Robotics'
+select:.stsel:Robotics
+wait:500
+sql:UPDATE firms SET segment=.*\["Robotics","f_TEST3",""\]

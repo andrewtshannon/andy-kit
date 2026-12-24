@@ -10,14 +10,14 @@ eval:!/librarys/.test(document.body.innerText)
 eval:[...document.querySelectorAll('#sig a[data-cn]')].map(a=>a.dataset.cn).join('|')==='Hamilton Lane|Cortes FO|Southern Ute Tribe|U of Massachusetts|Korea Investment Corporation|HighVista Strategies|Known Firm'
 # not in the CRM, or two people with that name: plain text, never a guess
 eval:[...document.querySelectorAll('#sig .sl')].filter(x=>!x.querySelector('a')).map(x=>x.querySelector('b').textContent).join('|')==='Jordan Breighner|Sam Twin'
-eval:/#firm-HamiltonLane-1$/.test(document.querySelector('#sig a').getAttribute('href'))
+eval:/artifact\/KMcDTRMx5RT8ddCNv6GpZF$/.test(document.querySelector('#sig a').getAttribute('href'))&&!!document.querySelector('#sig a').dataset.cn
 eval:(document.querySelector('#sig a').addEventListener('click',e=>e.preventDefault()),true)
 click:#sig a[data-cn]
 wait:300
 sql:INSERT INTO page_prefs .*"open_firm".*Hamilton Lane
 # Today (Andy 24 Dec 2026): who each call is with; one line per meeting, names on the right, the firm or person in the title first, then CRM people; Andy and declined guests left out, 2 shown
 eval:document.querySelector('#cal .cw').textContent==='Dana Reed · Nick Chair'
-eval:/#firm-TestFO-9$/.test(document.querySelector('#cal a').getAttribute('href'))&&document.querySelectorAll('#cal .it:first-child a').length===2
+eval:/artifact\/KMcDTRMx5RT8ddCNv6GpZF$/.test(document.querySelector('#cal a').getAttribute('href'))&&document.querySelectorAll('#cal .it:first-child a').length===2
 eval:document.querySelectorAll('#cal .cw')[1].textContent==='A One · Bea Two +3'
 eval:document.querySelectorAll('#cal .it')[2].querySelector('.cw')===null
 # Today and Warm signals sit between the inbox and Contact next

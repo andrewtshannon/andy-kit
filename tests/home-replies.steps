@@ -1,0 +1,7 @@
+# Contact next shows real replies only: every "replied" read goes through the D1 view replies_in, never raw inbound touches (24 Dec 2026: 15 of 22 "Replied" were out of office). Run with --data tests/home.json
+see:Contact next
+wait:1500
+sql:rep AS \(SELECT .*FROM replies_in t
+eval:!window.__sql.some(q=>/rep AS/.test(q)&&/t\.dir='in'/.test(q))
+# suggested contacts looks addresses up by the index (lower() on the column read every address each time)
+eval:!window.__sql.some(q=>/lower\(i\.value\)=s\.email/.test(q))

@@ -4,6 +4,7 @@
  Dates, one style on every page (Andy 21 Dec 2026: Firms said "3d ago", Home "3 days ago", Inbox "Dec 20, 10:44 AM"; Writing Guide 8.1 short dates). Each takes an ISO time, a YYYY-MM-DD day (read as that local day) or a Date; a blank or bad value gives "".
  kitDate(x) -> "20 Dec", with the year when it isn't this year ("3 Jun 2025"). kitTime(x) -> "10:44" (24-hour). kitWhen(x) -> kitTime today, else kitDate (lists of emails). kitAgo(x) -> "today", "1d ago" .. "30d ago", "2mo ago", "1y ago" (whole local days; a future date says "today").
  kitSaved.get(key,days) / kitSaved.set(key,value) -> the last good copy of a page's data, kept in this browser (Andy 22 Dec 2026: "anything else we can speed up?"). A page draws it at once, then the live data replaces it. Save only live data, never an error. get gives null when there is none or it is older than days (default 7); copies over 30 days old are cleared. The database stays the one home.
+ kitPlace(key) -> {get(),set(o)}: where Andy is on the page (open item, tab, filter), kept for this tab only, so a reload, his own or a new version of the page, brings him back to it (24 Dec 2026; Firms had it, Inbox, Intros, Sequences and Sweeps went back to the start). A new tab starts fresh. set(null) forgets.
  kitHold(el,on) -> greys and blocks the buttons and boxes inside el while a saved copy shows, so nobody acts on old data; links still work.
  kitIcon(name,size) -> one SVG icon as HTML, the one copy of each (Andy 21 Dec 2026: the LinkedIn mark was pasted on 4 pages, Archive and Trash on 2). Names: li (LinkedIn), arch (archive box), del (trash can). size (px number) sets width and height; leave it out and CSS sizes it. Colour follows the text (currentColor).*/
 (function(){
@@ -22,6 +23,7 @@
   get:function(k,days){return kdb().then(function(d){return new Promise(function(ok){var q=d.transaction("kv").objectStore("kv").get(k);q.onsuccess=function(){var x=q.result;ok(x&&Date.now()-x.at<(days||7)*864e5?x.v:null);};q.onerror=function(){ok(null);};});}).catch(function(){return null;});},
   set:function(k,v){return kdb().then(function(d){d.transaction("kv","readwrite").objectStore("kv").put({at:Date.now(),v:v},k);}).catch(function(){});}
  };
+ window.kitPlace=function(k){k="place:"+k;return {get:function(){try{return JSON.parse(sessionStorage.getItem(k)||"null")||{};}catch(e){return {};}},set:function(o){try{o?sessionStorage.setItem(k,JSON.stringify(o)):sessionStorage.removeItem(k);}catch(e){}}};};
  window.kitHold=function(el,on){if(el)el.classList.toggle("kit-hold",!!on);};
  window.kitAgo=function(x){var d=pd(x);if(!d)return "";var n=Math.round((day0(new Date())-day0(d))/864e5);return n<=0?"today":n<31?n+"d ago":n<365?Math.round(n/30)+"mo ago":Math.round(n/365)+"y ago";};
 })();

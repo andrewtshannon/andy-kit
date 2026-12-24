@@ -1,0 +1,4 @@
+# Opening the page must never stop a playbook on an automatic reply: the reply read uses D1 view replies_in; a reload keeps the tab (24 Dec 2026). Run with --data tests/sequences.json
+wait:1500
+sql:FROM enrolments e JOIN touch_people tp .*replies_in
+eval:!window.__sql.some(q=>/count\(\*\) n,max\(t\.at\) last/.test(q)&&/dir='in'/.test(q))

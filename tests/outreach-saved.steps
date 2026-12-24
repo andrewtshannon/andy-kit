@@ -1,0 +1,11 @@
+# A failed save never says Saved, and no card queues a LinkedIn send to LeadLoft (24 Dec 2026 sweep). Run with --data tests/outreach-links.json
+wait:1500
+click:[data-kv=cards]
+wait:500
+eval:LI_SENDER===false&&!document.querySelector('.lirow')&&allRows.every(r=>!liIsOn(r))
+# the write fails: save answers false and the box says so
+eval:(async()=>{const q=cdSave;cdSave=async()=>false;const r=await save(allRows[0].id,{notes:'y'});cdSave=q;return r===false})()
+eval:(async()=>{const q=cdSave;cdSave=async()=>{throw new Error('down')};const r=await save(allRows[0].id,{notes:'z'});cdSave=q;return r===false})()
+eval:(async()=>await save(allRows[0].id,{notes:'ok'})===true)()
+# typing in a draft while the write fails
+eval:(async()=>{const m=document.querySelector('kit-msg[data-k=draft]');if(!m)throw new Error('no box');const q=cdSave;cdSave=async()=>false;m.value='Hi test';m.dispatchEvent(new Event('input',{bubbles:true}));await new Promise(z=>setTimeout(z,1300));cdSave=q;const t=(document.getElementById('sd-'+m.dataset.id)||{}).textContent;if(t!=='Not saved yet')throw new Error('says '+t);return true})()

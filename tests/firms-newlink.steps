@@ -1,12 +1,15 @@
-# View in CRM right after saving (24 Dec 2026): the link names a firm, or a contact, this browser's copy doesn't have yet. The page reads just that firm, before the full load is back (each call slowed to 1.5s; the full load takes three in a row). Run with --data tests/firms-newlink.json
+# View in CRM right after saving (24 Dec 2026): the link names a firm, or a contact, this browser's copy doesn't have yet. The page asks for just that firm at once, beside the full load (also one round trip since the 24 Dec sweep). Each "old copy" line takes the new firm and contact out of the saved copy first. Run with --data tests/firms-newlink.json
 see:Test Capital
-# a brand-new firm
+eval:(async()=>{const db=await new Promise(r=>{const q=indexedDB.open("people-cache",1);q.onsuccess=()=>r(q.result)}),kv=()=>db.transaction("kv","readwrite").objectStore("kv");let a=await new Promise(r=>{const q=kv().get("all");q.onsuccess=()=>r(q.result)});a=a.filter(f=>f.id!=="f_NEW1");a.forEach(f=>f.p=f.p.filter(p=>p.id!=="p_NEW2"));kv().put(a,"all");await new Promise(r=>setTimeout(r,300));return a.length===2})()
 eval:(history.replaceState(null,'','#firm-NEW1-NEW1'),true)
 reload:1500
-wait:1500
+wait:1700
 eval:document.getElementById('bar').classList.contains('onfirm')&&/Fresh Group/.test(document.getElementById('app').innerText)&&/nina@fresh\.com/.test(document.getElementById('app').innerText)
-eval:!window.__sql.some(q=>/FROM firms WHERE archived_at IS NULL AND merged_into IS NULL ORDER BY rowid/.test(q))
+eval:window.__sql.some(q=>/FROM firms WHERE id=\? AND archived_at/.test(q))
+# the full load is one round trip, not three: every list was asked for before any answer came back, and once each
+eval:window.__sql.filter(q=>/FROM firms WHERE archived_at IS NULL AND merged_into IS NULL ORDER BY rowid/.test(q)).length===1&&window.__sql.filter(q=>/FROM people p WHERE p.archived_at IS NULL AND p.merged_into IS NULL ORDER BY p.rowid/.test(q)).length===1
 # a new contact at a firm it knows: the firm shows at once, then the contact opens
+eval:(async()=>{const db=await new Promise(r=>{const q=indexedDB.open("people-cache",1);q.onsuccess=()=>r(q.result)}),kv=()=>db.transaction("kv","readwrite").objectStore("kv");let a=await new Promise(r=>{const q=kv().get("all");q.onsuccess=()=>r(q.result)});a=a.filter(f=>f.id!=="f_NEW1");a.forEach(f=>f.p=f.p.filter(p=>p.id!=="p_NEW2"));kv().put(a,"all");await new Promise(r=>setTimeout(r,300));return a.length===2})()
 eval:(history.replaceState(null,'','#firm-TEST1-NEW2'),true)
 reload:1500
 eval:/Test Capital/.test(document.getElementById('app').innerText)&&!/Newt Newer/.test(document.getElementById('app').innerText)
@@ -17,3 +20,10 @@ eval:(history.replaceState(null,'','#firm-TEST2-TEST2'),true)
 reload:1500
 wait:1500
 eval:/sam@samplepension\.org/.test(document.getElementById('app').innerText)&&!window.__sql.some(q=>/FROM firms WHERE id=\? AND archived_at/.test(q))
+# no saved copy at all: the count comes first, then every firm
+eval:(async()=>{const db=await new Promise(r=>{const q=indexedDB.open("people-cache",1);q.onsuccess=()=>r(q.result)}),kv=()=>db.transaction("kv","readwrite").objectStore("kv");kv().put([],"all");await new Promise(r=>setTimeout(r,300));return true})()
+eval:(sessionStorage.removeItem('firms:loc'),true)
+reload:200
+wait:2500
+see:Fresh Group
+see:Sample Pension

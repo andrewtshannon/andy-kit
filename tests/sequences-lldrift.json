@@ -1,0 +1,495 @@
+{
+ "sql": [
+  [
+   "SELECT \\* FROM pipeline_drift",
+   [
+    {
+     "id": "nc2-hi",
+     "pipeline_id": "pl_cold_li_email_nc",
+     "step_no": 2,
+     "kind": "drift",
+     "what": "No first name on file",
+     "show_ll": "Hi there,",
+     "show_now": "Hi ,",
+     "find_now": null,
+     "put_ll": null,
+     "pick": "kept",
+     "why": "Nobody running lacks a first name. The sender has no fallback yet, so LL's version can't be taken here.",
+     "state": "open",
+     "decided_at": null
+    },
+    {
+     "id": "nc2-cta",
+     "pipeline_id": "pl_cold_li_email_nc",
+     "step_no": 2,
+     "kind": "tweak",
+     "what": "CTA",
+     "show_ll": "the next month or so?",
+     "show_now": "post holidays?",
+     "find_now": null,
+     "put_ll": null,
+     "pick": null,
+     "why": "20 Dec",
+     "state": "kept",
+     "decided_at": null
+    },
+    {
+     "id": "nc3-link",
+     "pipeline_id": "pl_cold_li_email_nc",
+     "step_no": 3,
+     "kind": "drift",
+     "what": "Linked words",
+     "show_ll": "a [brief 'concept summary'] to",
+     "show_now": "a brief '[concept summary]' to",
+     "find_now": "a brief '[concept summary]({{concept}})' to",
+     "put_ll": "a [brief 'concept summary']({{concept}}) to",
+     "pick": "ll",
+     "why": "Reads the same, only the underlined part differs.",
+     "state": "open",
+     "decided_at": null
+    },
+    {
+     "id": "nc3-doc",
+     "pipeline_id": "pl_cold_li_email_nc",
+     "step_no": 3,
+     "kind": "tweak",
+     "what": "Concept link",
+     "show_ll": "Google Doc",
+     "show_now": "personal podvc.com/concept link",
+     "find_now": null,
+     "put_ll": null,
+     "pick": null,
+     "why": "20 Dec",
+     "state": "kept",
+     "decided_at": null
+    },
+    {
+     "id": "nc4-link",
+     "pipeline_id": "pl_cold_li_email_nc",
+     "step_no": 4,
+     "kind": "drift",
+     "what": "Linked words",
+     "show_ll": "a [short overview] that",
+     "show_now": "a short [overview] that",
+     "find_now": "a short [overview]({{overview}}) that",
+     "put_ll": "a [short overview]({{overview}}) that",
+     "pick": "ll",
+     "why": "Reads the same, only the underlined part differs.",
+     "state": "open",
+     "decided_at": null
+    },
+    {
+     "id": "nc4-doc",
+     "pipeline_id": "pl_cold_li_email_nc",
+     "step_no": 4,
+     "kind": "tweak",
+     "what": "Overview link",
+     "show_ll": "Google Doc",
+     "show_now": "personal podvc.com/overview link",
+     "find_now": null,
+     "put_ll": null,
+     "pick": null,
+     "why": "20 Dec",
+     "state": "kept",
+     "decided_at": null
+    },
+    {
+     "id": "nc5-link",
+     "pipeline_id": "pl_cold_li_email_nc",
+     "step_no": 5,
+     "kind": "drift",
+     "what": "Linked words",
+     "show_ll": "on [the model], and",
+     "show_now": "on the [model], and",
+     "find_now": "on the [model]({{overview}}), and",
+     "put_ll": "on [the model]({{overview}}), and",
+     "pick": "ll",
+     "why": "Reads the same, only the underlined part differs.",
+     "state": "open",
+     "decided_at": null
+    },
+    {
+     "id": "nc5-doc",
+     "pipeline_id": "pl_cold_li_email_nc",
+     "step_no": 5,
+     "kind": "tweak",
+     "what": "Overview link",
+     "show_ll": "plain podvc.com/overview",
+     "show_now": "personal podvc.com/overview link",
+     "find_now": null,
+     "put_ll": null,
+     "pick": null,
+     "why": "20 Dec",
+     "state": "kept",
+     "decided_at": null
+    },
+    {
+     "id": "co4-hi",
+     "pipeline_id": "pl_li_email_conn",
+     "step_no": 4,
+     "kind": "drift",
+     "what": "No first name on file",
+     "show_ll": "Hi there,",
+     "show_now": "Hi ,",
+     "find_now": null,
+     "put_ll": null,
+     "pick": "kept",
+     "why": "Nobody running lacks a first name. The sender has no fallback yet, so LL's version can't be taken here.",
+     "state": "open",
+     "decided_at": null
+    },
+    {
+     "id": "co5-link",
+     "pipeline_id": "pl_li_email_conn",
+     "step_no": 5,
+     "kind": "drift",
+     "what": "Linked words",
+     "show_ll": "a [brief 'concept summary'] to",
+     "show_now": "a brief '[concept summary]' to",
+     "find_now": "a brief '[concept summary]({{concept}})' to",
+     "put_ll": "a [brief 'concept summary']({{concept}}) to",
+     "pick": "ll",
+     "why": "Reads the same, only the underlined part differs.",
+     "state": "open",
+     "decided_at": null
+    },
+    {
+     "id": "co5-doc",
+     "pipeline_id": "pl_li_email_conn",
+     "step_no": 5,
+     "kind": "tweak",
+     "what": "Concept link",
+     "show_ll": "Google Doc",
+     "show_now": "personal podvc.com/concept link",
+     "find_now": null,
+     "put_ll": null,
+     "pick": null,
+     "why": "20 Dec",
+     "state": "kept",
+     "decided_at": null
+    },
+    {
+     "id": "co6-link",
+     "pipeline_id": "pl_li_email_conn",
+     "step_no": 6,
+     "kind": "drift",
+     "what": "Linked words",
+     "show_ll": "a [short overview] that",
+     "show_now": "a short [overview] that",
+     "find_now": "a short [overview]({{overview}}) that",
+     "put_ll": "a [short overview]({{overview}}) that",
+     "pick": "ll",
+     "why": "Reads the same, only the underlined part differs.",
+     "state": "open",
+     "decided_at": null
+    },
+    {
+     "id": "co6-doc",
+     "pipeline_id": "pl_li_email_conn",
+     "step_no": 6,
+     "kind": "tweak",
+     "what": "Overview link",
+     "show_ll": "Google Doc",
+     "show_now": "personal podvc.com/overview link",
+     "find_now": null,
+     "put_ll": null,
+     "pick": null,
+     "why": "20 Dec",
+     "state": "kept",
+     "decided_at": null
+    },
+    {
+     "id": "co7-link",
+     "pipeline_id": "pl_li_email_conn",
+     "step_no": 7,
+     "kind": "drift",
+     "what": "Linked words",
+     "show_ll": "on [the model], and",
+     "show_now": "on the [model], and",
+     "find_now": "on the [model](",
+     "put_ll": "on [the model](",
+     "pick": "ll",
+     "why": "Reads the same, only the underlined part differs.",
+     "state": "open",
+     "decided_at": null
+    },
+    {
+     "id": "co7-doc",
+     "pipeline_id": "pl_li_email_conn",
+     "step_no": 7,
+     "kind": "drift",
+     "what": "Where the link goes",
+     "show_ll": "plain podvc.com/overview",
+     "show_now": "personal podvc.com/overview link",
+     "find_now": "model]({{overview}}), and am",
+     "put_ll": "model](https://podvc.com/overview), and am",
+     "pick": "kept",
+     "why": "Personal links show who opened it. You agreed this for the NOT connected playbook on 20 Dec, not for this one.",
+     "state": "open",
+     "decided_at": null
+    }
+   ]
+  ],
+  [
+   "SELECT \\* FROM pipelines",
+   [
+    {
+     "id": "pl_cold_li_email_nc",
+     "name": "LinkedIn > Email (NOT connected)",
+     "send_days": "Mon-Fri",
+     "skip_ranges": "[[\"12-24\",\"12-26\"]]",
+     "stop_on_reply": 1,
+     "active": 1,
+     "daily_cap": 50,
+     "ll_id": "pb260513973294967053881344"
+    },
+    {
+     "id": "pl_li_email_conn",
+     "name": "LinkedIn > Email (connected)",
+     "send_days": "Mon-Fri",
+     "skip_ranges": "[]",
+     "stop_on_reply": 1,
+     "active": 1,
+     "daily_cap": 50,
+     "ll_id": "pb260513972624953346887680"
+    }
+   ]
+  ],
+  [
+   "SELECT \\* FROM pipeline_steps",
+   [
+    {
+     "pipeline_id": "pl_cold_li_email_nc",
+     "step_no": 2,
+     "channel": "email",
+     "day_offset": 0,
+     "thread": "new",
+     "subject": "Linkedin chat > email",
+     "body": "Hi {{first}},\n\nSample text with no link the rest.\n\nTester",
+     "template_ref": "Sample",
+     "needs_go": 1
+    },
+    {
+     "pipeline_id": "pl_cold_li_email_nc",
+     "step_no": 3,
+     "channel": "email",
+     "day_offset": 10,
+     "thread": "same",
+     "subject": null,
+     "body": "Hi {{first}},\n\nSample text a brief '[concept summary]({{concept}})' to the rest.\n\nTester",
+     "template_ref": "Sample",
+     "needs_go": 1
+    },
+    {
+     "pipeline_id": "pl_cold_li_email_nc",
+     "step_no": 4,
+     "channel": "email",
+     "day_offset": 10,
+     "thread": "same",
+     "subject": null,
+     "body": "Hi {{first}},\n\nSample text a short [overview]({{overview}}) that the rest.\n\nTester",
+     "template_ref": "Sample",
+     "needs_go": 1
+    },
+    {
+     "pipeline_id": "pl_cold_li_email_nc",
+     "step_no": 5,
+     "channel": "email",
+     "day_offset": 45,
+     "thread": "same",
+     "subject": null,
+     "body": "Hi {{first}},\n\nSample text on the [model]({{overview}}), and the rest.\n\nTester",
+     "template_ref": "Sample",
+     "needs_go": 1
+    },
+    {
+     "pipeline_id": "pl_li_email_conn",
+     "step_no": 1,
+     "channel": "li_msg",
+     "day_offset": 10,
+     "thread": null,
+     "subject": null,
+     "body": "Hi {{first}},\n\nSample text with no link the rest.\n\nTester",
+     "template_ref": "Sample",
+     "needs_go": 1
+    },
+    {
+     "pipeline_id": "pl_li_email_conn",
+     "step_no": 2,
+     "channel": "li_msg",
+     "day_offset": 0,
+     "thread": null,
+     "subject": null,
+     "body": "Hi {{first}},\n\nSample text with no link the rest.\n\nTester",
+     "template_ref": "Sample",
+     "needs_go": 1
+    },
+    {
+     "pipeline_id": "pl_li_email_conn",
+     "step_no": 3,
+     "channel": "li_msg",
+     "day_offset": 5,
+     "thread": null,
+     "subject": null,
+     "body": "Hi {{first}},\n\nSample text with no link the rest.\n\nTester",
+     "template_ref": "Sample",
+     "needs_go": 1
+    },
+    {
+     "pipeline_id": "pl_li_email_conn",
+     "step_no": 4,
+     "channel": "email",
+     "day_offset": 0,
+     "thread": "new",
+     "subject": "Linkedin chat > email",
+     "body": "Hi {{first}},\n\nSample text with no link the rest.\n\nTester",
+     "template_ref": "Sample",
+     "needs_go": 1
+    },
+    {
+     "pipeline_id": "pl_li_email_conn",
+     "step_no": 5,
+     "channel": "email",
+     "day_offset": 10,
+     "thread": "same",
+     "subject": null,
+     "body": "Hi {{first}},\n\nSample text a brief '[concept summary]({{concept}})' to the rest.\n\nTester",
+     "template_ref": "Sample",
+     "needs_go": 1
+    },
+    {
+     "pipeline_id": "pl_li_email_conn",
+     "step_no": 6,
+     "channel": "email",
+     "day_offset": 7,
+     "thread": "same",
+     "subject": null,
+     "body": "Hi {{first}},\n\nSample text a short [overview]({{overview}}) that the rest.\n\nTester",
+     "template_ref": "Sample",
+     "needs_go": 1
+    },
+    {
+     "pipeline_id": "pl_li_email_conn",
+     "step_no": 7,
+     "channel": "email",
+     "day_offset": 45,
+     "thread": "same",
+     "subject": null,
+     "body": "Hi {{first}},\n\nSample text on the [model]({{overview}}), and am the rest.\n\nTester",
+     "template_ref": "Sample",
+     "needs_go": 1
+    }
+   ]
+  ],
+  [
+   "p.name pn,p.role pr",
+   [
+    {
+     "id": "en1",
+     "pipeline_id": "pl_cold_li_email_nc",
+     "person_id": "p1",
+     "firm_id": "f1",
+     "status": "active",
+     "step_no": 4,
+     "started_on": "2026-12-10",
+     "pn": "Dr. Zz Test-Person",
+     "fn": "Zz Test Capital",
+     "city": "NYC",
+     "em": "zz@example.com"
+    },
+    {
+     "id": "en2",
+     "pipeline_id": "pl_li_email_conn",
+     "person_id": "p2",
+     "firm_id": "f2",
+     "status": "active",
+     "step_no": 7,
+     "started_on": "2026-10-09",
+     "pn": "Yy Tester",
+     "fn": "Yy FO",
+     "city": "London",
+     "em": "yy@example.com"
+    }
+   ]
+  ],
+  [
+   "SELECT \\* FROM enrolment_steps",
+   [
+    {
+     "enrolment_id": "en1",
+     "step_no": 2,
+     "status": "sent",
+     "done_at": "2026-12-10",
+     "due_on": "2026-12-10"
+    },
+    {
+     "enrolment_id": "en1",
+     "step_no": 3,
+     "status": "sent",
+     "done_at": "2026-12-20",
+     "due_on": "2026-12-20"
+    },
+    {
+     "enrolment_id": "en1",
+     "step_no": 4,
+     "status": "scheduled",
+     "due_on": "2027-01-04"
+    },
+    {
+     "enrolment_id": "en1",
+     "step_no": 5,
+     "status": "scheduled",
+     "due_on": "2027-02-18"
+    },
+    {
+     "enrolment_id": "en2",
+     "step_no": 1,
+     "status": "sent",
+     "done_at": "2026-11-01",
+     "due_on": "2026-11-01"
+    },
+    {
+     "enrolment_id": "en2",
+     "step_no": 2,
+     "status": "sent",
+     "done_at": "2026-11-01",
+     "due_on": "2026-11-01"
+    },
+    {
+     "enrolment_id": "en2",
+     "step_no": 3,
+     "status": "sent",
+     "done_at": "2026-11-01",
+     "due_on": "2026-11-01"
+    },
+    {
+     "enrolment_id": "en2",
+     "step_no": 4,
+     "status": "sent",
+     "done_at": "2026-11-01",
+     "due_on": "2026-11-01"
+    },
+    {
+     "enrolment_id": "en2",
+     "step_no": 5,
+     "status": "sent",
+     "done_at": "2026-11-01",
+     "due_on": "2026-11-01"
+    },
+    {
+     "enrolment_id": "en2",
+     "step_no": 6,
+     "status": "sent",
+     "done_at": "2026-11-01",
+     "due_on": "2026-11-01"
+    },
+    {
+     "enrolment_id": "en2",
+     "step_no": 7,
+     "status": "scheduled",
+     "due_on": "2027-01-04"
+    }
+   ]
+  ]
+ ]
+}

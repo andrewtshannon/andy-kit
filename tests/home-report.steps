@@ -1,0 +1,26 @@
+# Reported problems on Home (25 Dec 2026): open reports newest first, Fix this, Done with Undo. Run with --data tests/home-report.json
+wait:800
+see:Reported problems
+see:Draft said <b>coffee</b> but we never met
+eval:document.querySelectorAll('#rp [data-rp]').length===3
+see:Show 1 more
+eval:(u=>u.origin+u.pathname==='https://claude.ai/new'&&/fix report 14\. .*table reports, id 14.*Fix a report.*claude\/report-problem-handoff\.md/.test(u.searchParams.get('q'))&&!/jumped/.test(u.href))(new URL(document.querySelector('[data-rp="14"] a').href))
+click:[data-rp="14"] [data-rpdone]
+wait:400
+sql:UPDATE reports SET state='done',done_at=.*fixed_by='andy' WHERE id=\? AND state='open' \["14"\]
+see:Done: report 14
+eval:!document.querySelector('[data-rp="14"]')&&document.querySelectorAll('#rp [data-rp]').length===3
+click:#rp .row.done button
+wait:400
+sql:UPDATE reports SET state='open',done_at=NULL
+eval:document.querySelector('#rp [data-rp]').dataset.rp==='14'
+# a failed Done keeps the row
+eval:(sessionStorage.__fail='Cloudflare',true)
+click:[data-rp="13"] [data-rpdone]
+wait:400
+see:Couldn't do that. Try again.
+eval:(sessionStorage.removeItem('__fail'),!!document.querySelector('[data-rp="13"]'))
+# the last one gone, the section goes too
+eval:(async()=>{while(document.querySelector('#rp [data-rpdone]')){document.querySelector('#rp [data-rpdone]').click();await new Promise(z=>setTimeout(z,120))}return true})()
+wait:8500
+eval:document.querySelector('#rp').hidden&&document.querySelector('#rph').hidden

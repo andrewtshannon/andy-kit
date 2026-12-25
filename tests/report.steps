@@ -1,0 +1,54 @@
+# Report a problem (KIT-REPORT, 25 Dec 2026): run on every CRM page by suite.sh, each with its own sample data
+eval:[...document.querySelectorAll('#krb')].length===1&&document.querySelector('#krb').title==='Report a problem'&&!document.querySelector('#krb').textContent.trim()
+# left of Settings, same height, on one line
+eval:(()=>{const a=document.querySelector('#krb').getBoundingClientRect(),b=document.querySelector('#setb').getBoundingClientRect();return Math.abs(a.top-b.top)<=1&&Math.abs(a.height-b.height)<=1&&b.left-a.right>=4&&b.left-a.right<=8})()
+click:#krb
+see:What went wrong?
+eval:document.activeElement.id==='krw'
+# nothing written: says so, nothing saved
+click:[data-kr=save]
+see:Write a few words first.
+eval:!window.__sql.some(s=>/INTO reports/.test(s))
+# a failed save says so and keeps his words
+eval:(sessionStorage.__fail='Cloudflare',true)
+type:#krw:The list jumped "twice" <b>
+click:[data-kr=save]
+wait:300
+see:Not saved: 
+value:#krw:The list jumped "twice" <b>
+# the second Save goes through, with the failed call in the report
+eval:(sessionStorage.__fail='',window.__fetchErr=1,delete sessionStorage.__fail)
+click:[data-kr=save]
+wait:200
+see:Saved
+eval:!document.querySelector('#krw')
+sql:INSERT INTO reports .*ON CONFLICT
+eval:(()=>{const s=window.__sql.filter(x=>/INTO reports/.test(x)).pop(),p=JSON.parse(s.slice(s.lastIndexOf('["'+JSON.parse(s.slice(s.indexOf(' [')+1))[0])));window.__rp=p;const c=JSON.parse(p[4]);return /^(Home|Firms|Inbox|Outreach|Sequences|Intros|Sweeps)$/.test(p[1])&&p[3]==='The list jumped "twice" <b>'&&c.width===innerWidth&&c.errors.some(e=>/^database /.test(e.what)&&/stubbed failure/.test(e.msg))&&!!c.open&&!c.lookFailed})()
+# Cancel forgets the words; Escape and a click outside keep them
+click:#krb
+value:#krw:
+type:#krw:half a tho
+key:Escape
+eval:!document.querySelector('#krw')
+click:#krb
+value:#krw:half a tho
+click:[data-kr=no]
+click:#krb
+value:#krw:
+key:Escape
+# it stays on screen at his panel widths, and the header keeps to one row
+size:600
+click:#krb
+eval:(()=>{const r=document.querySelector('.kr').getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&document.documentElement.scrollWidth<=innerWidth})()
+key:Escape
+eval:!!document.querySelector('#krb').offsetParent
+# Settings: the switch hides the icon and saves for every page; back on brings it back
+size:1000
+click:#setb
+see:Show help button
+click:#krs
+eval:!document.querySelector('#krb')
+sql:INTO page_prefs .*"help-button","\{\\"on\\":false\}"
+click:#krs
+eval:!!document.querySelector('#krb')
+sql:INTO page_prefs .*"help-button","\{\\"on\\":true\}"

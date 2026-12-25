@@ -1,0 +1,18 @@
+# Report a problem with a reply open (25 Dec 2026): the draft, who it was to, the check's notes and Claude's original go along; the received email is only its thread id. Run with --data tests/inbox.json
+eval:(window.__g=[],window.__pairs=[],kitDB.q=async(q,p)=>{if(/^INSERT (OR IGNORE )?INTO draft_pairs/.test(q))__pairs.push({id:p[0],c:p[7],f:p[8],proj:p[5],to:p[4]});if(/^UPDATE draft_pairs SET final_text/.test(q))__pairs.find(x=>x.id===p[3]).f=p[0];if(/^SELECT claude_text, final_text FROM draft_pairs WHERE id/.test(q))return __pairs.filter(x=>x.id===p[0]).map(x=>({claude_text:x.c,final_text:x.f}));return []},kitG.doc=async()=>'## 1. Voice\n'+'rule '.repeat(900)+'\n## 11.4 Revision protocol\nCut pass, every draft: '+'strike words '.repeat(20)+'\n',kitG.call=async(s,t,a)=>{__g.push([t,a||{}]);if(t==='get_thread')return {payload:{messages:[{id:'x1',sender:'greg@example.com',toRecipients:['andrewtshannon@gmail.com'],ccRecipients:['ann@example.com'],subject:'PodVC deck',date:'2026-12-20T07:00:00Z',plaintextBody:'Can you share more on the fund?'}]}};if(t==='create_draft')return {payload:{id:'d'+__g.length,viewUrl:'https://mail.google.com/x'}};return {payload:{}}},sample=async(m,o)=>{const q=typeof m==='string'?m:m[m.length-1].content;if(/^Last-look check/.test(q))return {text:'{"edits":[{"kind":"wordy","find":"really ","replace":"","why":"adds nothing"}],"flags":["Test flag"]}'};if(/Do Andy's notes ask/.test(q))return {text:'{"want":false}'};const x=/CURRENT DRAFT/.test(q)?'Hi Greg,\n\nShorter really [a link](https://podvc.com/deck).\n\nAndy':'Hi Greg,\n\nChecked text really with [a link](https://podvc.com/deck).\n\nAndy';o.onText&&o.onText({text:x});return {text:x}},openThread(1),true)
+wait:800
+type:#dtext:thanks, share the deck
+click:#draft
+wait:2500
+eval:kitCompose.review(threads[1].id,$('#dtext').value.trim(),{emails:[]}).then(()=>true)
+# the draft he is typing in keeps its text and the cursor's place
+eval:(()=>{const el=document.querySelector('#dtext');el.focus();const w=document.createTreeWalker(el,4),n=w.nextNode(),r=document.createRange();r.setStart(n,3);r.collapse(true);const s=getSelection();s.removeAllRanges();s.addRange(r);window.__was=el.value;return true})()
+click:#krb
+type:#krw:odd line in the draft
+click:[data-kr=save]
+wait:400
+see:Saved
+eval:document.querySelector('#dtext').value===window.__was
+eval:document.activeElement===document.querySelector('#dtext')&&(document.execCommand('insertText',false,'Q'),document.querySelector('#dtext').value===window.__was.slice(0,3)+'Q'+window.__was.slice(3))
+eval:(c=>c.open.thread===threads[1].id&&!('mail' in c.open)&&c.draft.key===c.open.thread&&c.draft.text===window.__was&&/@/.test(c.draft.to)&&c.draft.check.flags.includes('Test flag')&&c.draft.check.edits.some(x=>x.find.includes('really'))&&!JSON.stringify(c).includes('Can you share more on the fund?')||JSON.stringify(c))(JSON.parse(JSON.parse(/ (\["[a-z0-9]{12,}".*)$/.exec(window.__sql.filter(x=>/INTO reports/.test(x)).pop())[1])[4]))
+sql:UPDATE reports SET ctx=json_set\(ctx,'\$\.draft\.claude',\(SELECT claude_text FROM draft_pairs WHERE thread_id=\?

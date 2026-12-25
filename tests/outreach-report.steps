@@ -1,0 +1,17 @@
+# Report a problem on a card (25 Dec 2026): card id, list, the draft and the check's notes. Run with --data tests/outreach-links.json
+wait:1500
+click:[data-kv=cards]
+wait:500
+eval:(sampler=async()=>({text:'{"flags":["Test flag"]}'}),mailOf=async()=>({}),rows[0].liOn=false,render(),true)
+wait:300
+eval:kitCompose.review(rows[0].id,document.querySelector('article.item kit-msg.draft').value.trim(),{emails:[]}).then(()=>true)
+# the draft he is typing in keeps its text and the cursor's place
+eval:(()=>{const el=document.querySelector('article.item kit-msg.draft');el.focus();const w=document.createTreeWalker(el,4),n=w.nextNode(),r=document.createRange();r.setStart(n,3);r.collapse(true);const s=getSelection();s.removeAllRanges();s.addRange(r);window.__was=el.value;return true})()
+click:#krb
+type:#krw:odd line in the draft
+click:[data-kr=save]
+wait:400
+see:Saved
+eval:document.querySelector('article.item kit-msg.draft').value===window.__was
+eval:(c=>c.open.card===rows[0].id&&c.open.view==='cards'&&!!c.open.list&&c.draft.text===window.__was&&/@/.test(c.draft.to)&&c.draft.check.flags.includes('Test flag')||JSON.stringify(c))(JSON.parse(JSON.parse(/ (\["[a-z0-9]{12,}".*)$/.exec(window.__sql.filter(x=>/INTO reports/.test(x)).pop())[1])[4]))
+sql:UPDATE reports SET ctx=json_set\(ctx,'\$\.draft\.claude',\(SELECT claude_text FROM draft_pairs WHERE thread_id=\?

@@ -20,6 +20,7 @@ Blocks, by marker:
   RTSYNC      /*RTSYNC:v1 start ... /*RTSYNC:end*/        master: rtsync.js (pages that show replies: Firms, Outreach)
   KIT-OPEN    /*KIT-OPEN:v1 start ... /*KIT-OPEN:end*/    master: kit-open.js (pages that show email opens: Firms, Outreach)
   COL-RESIZE  /*COL-RESIZE:v1 start ... /*COL-RESIZE:end*/ master: col-resize.js (pages with plain tables: Sequences)
+  KIT-REPORT  /*KIT-REPORT:v1 start ... /*KIT-REPORT:end*/ master: kit-report.js (every page with DB:v1; a file beside the page, <script src="kit-report.js">, never pasted)
 Also:
     python3 sync.py --lint PAGE.html ...            # flags raw px sizes, hex colours and direct mcp.callTool outside the kit blocks
 New page: copy new-page.html, run sync on it, then follow README "New page checklist".
@@ -39,7 +40,8 @@ BLOCKS = [("KIT:v4", r"/\*KIT:v4 start.*?/\*KIT:end\*/", "kit.css"),
           ("KIT-STYLE", r"/\*KIT-STYLE:v1 start.*?/\*KIT-STYLE:end\*/", "kit-style.js"),
           ("RTSYNC", r"/\*RTSYNC:v1 start.*?/\*RTSYNC:end\*/", "rtsync.js"),
           ("KIT-OPEN", r"/\*KIT-OPEN:v1 start.*?/\*KIT-OPEN:end\*/", "kit-open.js"),
-          ("COL-RESIZE", r"/\*COL-RESIZE:v1 start.*?/\*COL-RESIZE:end\*/", "col-resize.js")]
+          ("COL-RESIZE", r"/\*COL-RESIZE:v1 start.*?/\*COL-RESIZE:end\*/", "col-resize.js"),
+          ("KIT-REPORT", r"/\*KIT-REPORT:v1 start.*?/\*KIT-REPORT:end\*/", "kit-report.js")]
 
 def master(fname):
     return (HERE / fname).read_text().strip()
@@ -101,6 +103,8 @@ def lint(paths):
             hits.append("  missing block: KIT-UTIL (kitEsc, kitUrl) - every page carries it")
         if ("<kit-msg" in s or "kitCompose.open(" in s) and "KIT-MSG:v1 start" not in s0 and 'src="kit-msg.js"' not in s0:
             hits.append("  missing block: KIT-MSG - the page uses <kit-msg>, which stays a dead box without it")
+        if "DB:v1 start" in s0 and ('src="kit-report.js"' not in s0 or "kitReport.page(" not in s):
+            hits.append("  missing: KIT-REPORT - a page with the database loads kit-report.js and calls kitReport.page(name, open), so it has the Report a problem button")
         if "COMPOSE:v1 start" in s0 or ("kitCompose" in s and "COMPOSE:v2 start" not in s0 and 'src="compose.js"' not in s0):
             hits.append("  missing block: COMPOSE:v2 - the page writes email without the current block")
         for name, rx in LINT:

@@ -1,0 +1,14 @@
+# LinkedIn export waiting in Drive as Google Docs (Claude's route, 25 Dec 2026)
+wait:4000
+click:#setb
+click:[data-liopen]
+wait:1000
+see:Waiting in Drive: Test export
+click:#liic
+wait:1000
+see:1 messages in the file, 1 not saved yet
+click:#liig
+wait:1500
+sql:INSERT OR IGNORE INTO li_messages .*Hello from Drive
+sql:DELETE FROM page_prefs WHERE key=.*li-import-src
+see:Saved: 1 messages

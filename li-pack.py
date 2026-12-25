@@ -3,7 +3,8 @@
   python3 -I li-pack.py EXPORT.zip OUTDIR
 Then: 1. create each partN.txt with the Drive connector (text/plain, so it becomes a Google Doc) in the private folder PodVC > CRM backups.
 2. Save page_prefs 'li-import-src' = {"name": ..., "docs": [ids in order], "sha": the printed sha}.
-3. In Andy's Chrome: Firms > Settings > LinkedIn > Import messages > Check, then Import. 4. Trash the Docs."""
+3. In Andy's Chrome: Firms > Settings > LinkedIn > Import messages > Check, then Import. 4. Trash the Docs.
+5. Compare people: li_messages.other_url's person (identities, kind li) against touch_people; any difference is a chat on the wrong person (claude/crm-sync-and-playbooks.md, LinkedIn messages)."""
 import base64, hashlib, io, pathlib, sys, zipfile
 src = zipfile.ZipFile(sys.argv[1]); out = pathlib.Path(sys.argv[2]); out.mkdir(parents=True, exist_ok=True); b = io.BytesIO()
 with zipfile.ZipFile(b, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:

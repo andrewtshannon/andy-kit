@@ -3,8 +3,8 @@ wait:800
 see:Scheduled tasks
 # waiting for him, then failed, then on hold; 3 rows
 eval:[...document.querySelectorAll('#tk [data-tk] b')].map(b=>b.textContent).join('|')==='Monthly Mac check|Weekly hygiene sweep|Playbook LinkedIn'
-eval:[...document.querySelectorAll('#tk .tag')].map(b=>b.textContent).join('|')==='Waiting for you|Failed|On hold: Mac not reached'
-eval:document.querySelector('#tk [data-tk] .ra a').href==='https://claude.ai/code/session_MAC1'
+eval:[...document.querySelectorAll('#tk .tag')].map(b=>b.textContent).join('|')==='Waiting for you ↗|Failed ↗|On hold: Mac not reached ↗'
+eval:document.querySelector('#tk a.tag').href==='https://claude.ai/code/session_MAC1'
 see:Since 1 Dec
 # 3 + 13 new on page 2 (1 repeat) + 1 on hold = 17; the reminder and the one he paused are left out
 see:4 stuck · 17 tasks · Updated
@@ -37,3 +37,7 @@ eval:(sessionStorage.__fail='',true)
 click:[data-tkretry]
 wait:1200
 see:4 stuck · 17 tasks
+# beside the Inbox, level with it (Andy 25 Dec 2026); narrow = one column, after Today and Warm signals
+eval:(b=>b('inh').top===b('tkh').top&&b('next').top===b('tk').top&&b('next').right<b('tk').left&&b('cal').top>b('tk').top)(i=>document.getElementById(i).getBoundingClientRect())
+size:600
+eval:(b=>b('sig').top<b('tk').top&&b('tk').top<b('cn').top&&b('tk').left===b('next').left)(i=>document.getElementById(i).getBoundingClientRect())

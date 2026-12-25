@@ -205,7 +205,48 @@
    ]
   },
   "Gmail/search_threads": {
-   "threads": []
+   "threads": [
+    {
+     "id": "t0",
+     "messages": [
+      {
+       "sender": "pat.lee@acme.com",
+       "subject": "Notion code for the CRM",
+       "date": "2026-12-20T10:00:00Z"
+      }
+     ]
+    },
+    {
+     "id": "t1",
+     "messages": [
+      {
+       "sender": "agata.zborowska@longcompanyname.com",
+       "subject": "Re: Following up from our call: cx end of the year review and where we go next",
+       "date": "2026-12-21T10:00:00Z"
+      }
+     ]
+    },
+    {
+     "id": "t2",
+     "messages": [
+      {
+       "sender": "mike@x.com",
+       "subject": "Presentation shared",
+       "date": "2026-12-22T10:00:00Z"
+      }
+     ]
+    },
+    {
+     "id": "t3",
+     "messages": [
+      {
+       "sender": "d@x.com",
+       "subject": "Hi",
+       "date": "2026-12-23T10:00:00Z"
+      }
+     ]
+    }
+   ]
   },
   "Google Calendar/list_events": {
    "events": []

@@ -3,8 +3,8 @@ wait:1500
 see:Dashboard ↗
 eval:document.querySelector('.hl a').href==='https://podvc.com/admin#people'
 sql:vid NOT IN \(SELECT vid FROM events
-see:Jessica Weiss Hamilton Lane · doc + library 3x + team + 2 bios
-see:Ryan Erickson Southern Ute Tribe · deck + 2 docs
+eval:[...document.querySelectorAll('#sig .sl')].some(x=>x.textContent.replace(/\s+/g,' ').includes('Jessica Weiss Hamilton Lane · doc + library 3x + team + 2 bios'))
+eval:[...document.querySelectorAll('#sig .sl')].some(x=>x.textContent.replace(/\s+/g,' ').includes('Ryan Erickson Southern Ute Tribe · deck + 2 docs'))
 eval:!/librarys/.test(document.body.innerText)
 # exact name, short forms (Jess, Pete), "Jonathan G", firm only
 eval:[...document.querySelectorAll('#sig a[data-cn]')].map(a=>a.dataset.cn).join('|')==='Hamilton Lane|Cortes FO|Southern Ute Tribe|U of Massachusetts|Korea Investment Corporation|HighVista Strategies|Known Firm'
@@ -28,5 +28,7 @@ eval:(()=>{const g=(t,b)=>Math.round(document.getElementById(b).getBoundingClien
 see:Library opens
 eval:!/ opened /.test(document.getElementById('sig').textContent)
 # firm after the name (Andy 25 Dec 2026): the CRM's name for it, not the link's; none known = just what they opened
-see:Mike Davis Cortes FO · library 3x
-see:Jordan Breighner library
+eval:[...document.querySelectorAll('#sig .sl')].some(x=>x.textContent.replace(/\s+/g,' ').includes('Mike Davis Cortes FO · library 3x'))
+eval:[...document.querySelectorAll('#sig .sl')].some(x=>x.textContent.replace(/\s+/g,' ').includes('Jordan Breighner library'))
+# a long firm name is cut, never the pages (Andy 25 Dec 2026: "I can't see anything about what they viewed")
+eval:(()=>{const s=document.getElementById('sig');s.style.width='326px';const ok=[...s.querySelectorAll('.sl')].filter(x=>/Massachusetts|Korea|HighVista/.test(x.textContent)).every(x=>{const p=x.querySelector('.pg');const g=document.createRange();g.selectNodeContents(p);return g.getBoundingClientRect().width<=p.getBoundingClientRect().width+.02&&p.getBoundingClientRect().right<=x.getBoundingClientRect().right+1});s.style.width='';return ok})()

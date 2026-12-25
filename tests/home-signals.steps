@@ -3,8 +3,8 @@ wait:1500
 see:Dashboard ↗
 eval:document.querySelector('.hl a').href==='https://podvc.com/admin#people'
 sql:vid NOT IN \(SELECT vid FROM events
-see:Jessica Weiss doc + library 3x + team + 2 bios
-see:Ryan Erickson deck + 2 docs
+see:Jessica Weiss Hamilton Lane · doc + library 3x + team + 2 bios
+see:Ryan Erickson Southern Ute Tribe · deck + 2 docs
 eval:!/librarys/.test(document.body.innerText)
 # exact name, short forms (Jess, Pete), "Jonathan G", firm only
 eval:[...document.querySelectorAll('#sig a[data-cn]')].map(a=>a.dataset.cn).join('|')==='Hamilton Lane|Cortes FO|Southern Ute Tribe|U of Massachusetts|Korea Investment Corporation|HighVista Strategies|Known Firm'
@@ -27,3 +27,6 @@ eval:[...document.querySelectorAll('#cal .it')].every(x=>x.getBoundingClientRect
 eval:(()=>{const g=(t,b)=>Math.round(document.getElementById(b).getBoundingClientRect().top-document.getElementById(t).getBoundingClientRect().bottom);return document.getElementById('inh').textContent==='Inbox'&&g('inh','next')===g('cnh','cn')})()
 see:Library opens
 eval:!/ opened /.test(document.getElementById('sig').textContent)
+# firm after the name (Andy 25 Dec 2026): the CRM's name for it, not the link's; none known = just what they opened
+see:Mike Davis Cortes FO · library 3x
+see:Jordan Breighner library

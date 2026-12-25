@@ -1,6 +1,119 @@
 {
  "sql": [
   [
+   "late,f.name fn,p.name pn FROM open_tasks",
+   [
+    {
+     "id": "r0",
+     "fid": "f0",
+     "pid": "p0",
+     "why": "Another call + share memo",
+     "late": 85,
+     "fn": "Pennsylvania Public School Employees' Retirement System",
+     "pn": "Ryan Rathman"
+    },
+    {
+     "id": "r1",
+     "fid": "f1",
+     "pid": "p1",
+     "why": "Ask Clark for intro",
+     "late": 123,
+     "fn": "Lacera",
+     "pn": "Didier A"
+    },
+    {
+     "id": "r2",
+     "fid": "f2",
+     "pid": "p2",
+     "why": "Set <b>up</b> call",
+     "late": 0,
+     "fn": "<img src=x>",
+     "pn": "Eve"
+    },
+    {
+     "id": "r3",
+     "fid": "f3",
+     "pid": "p3",
+     "why": "Followup if no call set and a much longer note that has to be cut short somewhere",
+     "late": 200,
+     "fn": "Firm 0",
+     "pn": "Person 0"
+    },
+    {
+     "id": "r4",
+     "fid": "f4",
+     "pid": "p4",
+     "why": "Followup if no call set and a much longer note that has to be cut short somewhere",
+     "late": 201,
+     "fn": "Firm 1",
+     "pn": "Person 1"
+    },
+    {
+     "id": "r5",
+     "fid": "f5",
+     "pid": "p5",
+     "why": "Followup if no call set and a much longer note that has to be cut short somewhere",
+     "late": 202,
+     "fn": "Firm 2",
+     "pn": "Person 2"
+    },
+    {
+     "id": "r6",
+     "fid": "f6",
+     "pid": "p6",
+     "why": "Followup if no call set and a much longer note that has to be cut short somewhere",
+     "late": 203,
+     "fn": "Firm 3",
+     "pn": "Person 3"
+    },
+    {
+     "id": "r7",
+     "fid": "f7",
+     "pid": "p7",
+     "why": "Followup if no call set and a much longer note that has to be cut short somewhere",
+     "late": 204,
+     "fn": "Firm 4",
+     "pn": "Person 4"
+    },
+    {
+     "id": "r8",
+     "fid": "f8",
+     "pid": "p8",
+     "why": "Followup if no call set and a much longer note that has to be cut short somewhere",
+     "late": 205,
+     "fn": "Firm 5",
+     "pn": "Person 5"
+    },
+    {
+     "id": "r9",
+     "fid": "f9",
+     "pid": "p9",
+     "why": "Followup if no call set and a much longer note that has to be cut short somewhere",
+     "late": 206,
+     "fn": "Firm 6",
+     "pn": "Person 6"
+    },
+    {
+     "id": "r10",
+     "fid": "f10",
+     "pid": "p10",
+     "why": "Followup if no call set and a much longer note that has to be cut short somewhere",
+     "late": 207,
+     "fn": "Firm 7",
+     "pn": "Person 7"
+    },
+    {
+     "id": "r11",
+     "fid": "f11",
+     "pid": "p11",
+     "why": "Followup if no call set and a much longer note that has to be cut short somewhere",
+     "late": 208,
+     "fn": "Firm 8",
+     "pn": "Person 8"
+    }
+   ]
+  ],
+  [
    "FROM crm_lists WHERE archived_at IS NULL ORDER",
    [
     {
@@ -250,420 +363,6 @@
   },
   "Google Calendar/list_events": {
    "events": []
-  },
-  "Claude Code Remote/list_triggers": {
-   "__when": [
-    [
-     "\"cursor\":\"c2\"",
-     {
-      "data": [
-       {
-        "id": "trig_ok1",
-        "name": "Email server check",
-        "cron_expression": "CRON_TZ=Europe/London 28 7 * * *",
-        "enabled": true,
-        "next_run_at": "2099-01-02T07:28:00Z",
-        "suspension_reason": "",
-        "ended_reason": "",
-        "derived_state": {
-         "prompt": "SECRET PROMPT Email server check"
-        },
-        "last_run": {
-         "status": "ROUTINE_RUN_STATUS_SUCCEEDED",
-         "fired_at": "2026-12-20T07:28:00Z",
-         "finished_at": "2026-12-20T07:28:00Z",
-         "session_id": "cse_OK1",
-         "failure_reason": "ROUTINE_RUN_FAILURE_REASON_UNSPECIFIED"
-        },
-        "last_fired_at": "2026-12-20T07:28:00Z"
-       },
-       {
-        "id": "trig_fail",
-        "name": "Weekly hygiene sweep",
-        "cron_expression": "CRON_TZ=Europe/London 28 7 * * *",
-        "enabled": true,
-        "next_run_at": "2099-01-02T07:28:00Z",
-        "suspension_reason": "",
-        "ended_reason": "",
-        "derived_state": {
-         "prompt": "SECRET PROMPT Weekly hygiene sweep"
-        },
-        "last_run": {
-         "status": "ROUTINE_RUN_STATUS_FAILED",
-         "fired_at": "2026-12-20T07:28:00Z",
-         "finished_at": "2026-12-20T07:28:00Z",
-         "session_id": "cse_F1",
-         "failure_reason": "ROUTINE_RUN_FAILURE_REASON_UNSPECIFIED"
-        },
-        "last_fired_at": "2026-12-20T07:28:00Z"
-       },
-       {
-        "id": "trig_trg",
-        "name": "Draft edit analysis",
-        "cron_expression": "",
-        "enabled": true,
-        "next_run_at": "",
-        "suspension_reason": "",
-        "ended_reason": "",
-        "derived_state": {
-         "prompt": "SECRET PROMPT Draft edit analysis"
-        },
-        "last_run": {
-         "status": "ROUTINE_RUN_STATUS_SUCCEEDED",
-         "fired_at": "2026-12-20T07:28:00Z",
-         "finished_at": "2026-12-20T07:28:00Z",
-         "session_id": "cse_T1",
-         "failure_reason": "ROUTINE_RUN_FAILURE_REASON_UNSPECIFIED"
-        },
-        "last_fired_at": "2026-12-20T07:28:00Z"
-       },
-       {
-        "id": "trig_miss",
-        "name": "Missed one",
-        "cron_expression": "CRON_TZ=Europe/London 28 7 * * *",
-        "enabled": true,
-        "next_run_at": "2020-01-01T10:00:00Z",
-        "suspension_reason": "",
-        "ended_reason": "",
-        "derived_state": {
-         "prompt": "SECRET PROMPT Missed one"
-        },
-        "last_run": {
-         "status": "ROUTINE_RUN_STATUS_SUCCEEDED",
-         "fired_at": "2026-12-20T07:28:00Z",
-         "finished_at": "2026-12-20T07:28:00Z",
-         "session_id": "cse_M1",
-         "failure_reason": "ROUTINE_RUN_FAILURE_REASON_UNSPECIFIED"
-        },
-        "last_fired_at": "2026-12-20T07:28:00Z"
-       },
-       {
-        "id": "trig_rem",
-        "name": "One-time reminder",
-        "cron_expression": "",
-        "enabled": true,
-        "next_run_at": "2099-01-02T07:28:00Z",
-        "suspension_reason": "",
-        "ended_reason": "",
-        "derived_state": {
-         "prompt": "SECRET PROMPT One-time reminder"
-        },
-        "run_once_at": "2099-01-01T00:00:00Z"
-       },
-       {
-        "id": "trig_evil",
-        "name": "<img src=x onerror=boom()> & co",
-        "cron_expression": "CRON_TZ=Europe/London 28 7 * * *",
-        "enabled": true,
-        "next_run_at": "2099-01-05T10:35:00Z",
-        "suspension_reason": "",
-        "ended_reason": "",
-        "derived_state": {
-         "prompt": "SECRET PROMPT <img src=x onerror=boom()> & co"
-        },
-        "last_run": {
-         "status": "ROUTINE_RUN_STATUS_SUCCEEDED",
-         "fired_at": "2026-12-20T07:28:00Z",
-         "finished_at": "2026-12-20T07:28:00Z",
-         "session_id": "cse_\"><b>",
-         "failure_reason": "ROUTINE_RUN_FAILURE_REASON_UNSPECIFIED"
-        },
-        "last_fired_at": "2026-12-20T07:28:00Z"
-       },
-       {
-        "id": "trig_w0",
-        "name": "RR - Weekly job number 0",
-        "cron_expression": "CRON_TZ=Europe/London 28 7 * * *",
-        "enabled": true,
-        "next_run_at": "2099-02-01T09:00:00Z",
-        "suspension_reason": "",
-        "ended_reason": "",
-        "derived_state": {
-         "prompt": "SECRET PROMPT RR - Weekly job number 0"
-        },
-        "last_run": {
-         "status": "ROUTINE_RUN_STATUS_SUCCEEDED",
-         "fired_at": "2026-12-20T07:28:00Z",
-         "finished_at": "2026-12-20T07:28:00Z",
-         "session_id": "cse_W0",
-         "failure_reason": "ROUTINE_RUN_FAILURE_REASON_UNSPECIFIED"
-        },
-        "last_fired_at": "2026-12-20T07:28:00Z"
-       },
-       {
-        "id": "trig_w1",
-        "name": "RR - Weekly job number 1",
-        "cron_expression": "CRON_TZ=Europe/London 28 7 * * *",
-        "enabled": true,
-        "next_run_at": "2099-02-02T09:00:00Z",
-        "suspension_reason": "",
-        "ended_reason": "",
-        "derived_state": {
-         "prompt": "SECRET PROMPT RR - Weekly job number 1"
-        },
-        "last_run": {
-         "status": "ROUTINE_RUN_STATUS_SUCCEEDED",
-         "fired_at": "2026-12-20T07:28:00Z",
-         "finished_at": "2026-12-20T07:28:00Z",
-         "session_id": "cse_W1",
-         "failure_reason": "ROUTINE_RUN_FAILURE_REASON_UNSPECIFIED"
-        },
-        "last_fired_at": "2026-12-20T07:28:00Z"
-       },
-       {
-        "id": "trig_w2",
-        "name": "RR - Weekly job number 2",
-        "cron_expression": "CRON_TZ=Europe/London 28 7 * * *",
-        "enabled": true,
-        "next_run_at": "2099-02-03T09:00:00Z",
-        "suspension_reason": "",
-        "ended_reason": "",
-        "derived_state": {
-         "prompt": "SECRET PROMPT RR - Weekly job number 2"
-        },
-        "last_run": {
-         "status": "ROUTINE_RUN_STATUS_SUCCEEDED",
-         "fired_at": "2026-12-20T07:28:00Z",
-         "finished_at": "2026-12-20T07:28:00Z",
-         "session_id": "cse_W2",
-         "failure_reason": "ROUTINE_RUN_FAILURE_REASON_UNSPECIFIED"
-        },
-        "last_fired_at": "2026-12-20T07:28:00Z"
-       },
-       {
-        "id": "trig_w3",
-        "name": "RR - Weekly job number 3",
-        "cron_expression": "CRON_TZ=Europe/London 28 7 * * *",
-        "enabled": true,
-        "next_run_at": "2099-02-04T09:00:00Z",
-        "suspension_reason": "",
-        "ended_reason": "",
-        "derived_state": {
-         "prompt": "SECRET PROMPT RR - Weekly job number 3"
-        },
-        "last_run": {
-         "status": "ROUTINE_RUN_STATUS_SUCCEEDED",
-         "fired_at": "2026-12-20T07:28:00Z",
-         "finished_at": "2026-12-20T07:28:00Z",
-         "session_id": "cse_W3",
-         "failure_reason": "ROUTINE_RUN_FAILURE_REASON_UNSPECIFIED"
-        },
-        "last_fired_at": "2026-12-20T07:28:00Z"
-       },
-       {
-        "id": "trig_w4",
-        "name": "RR - Weekly job number 4",
-        "cron_expression": "CRON_TZ=Europe/London 28 7 * * *",
-        "enabled": true,
-        "next_run_at": "2099-02-05T09:00:00Z",
-        "suspension_reason": "",
-        "ended_reason": "",
-        "derived_state": {
-         "prompt": "SECRET PROMPT RR - Weekly job number 4"
-        },
-        "last_run": {
-         "status": "ROUTINE_RUN_STATUS_SUCCEEDED",
-         "fired_at": "2026-12-20T07:28:00Z",
-         "finished_at": "2026-12-20T07:28:00Z",
-         "session_id": "cse_W4",
-         "failure_reason": "ROUTINE_RUN_FAILURE_REASON_UNSPECIFIED"
-        },
-        "last_fired_at": "2026-12-20T07:28:00Z"
-       },
-       {
-        "id": "trig_w5",
-        "name": "RR - Weekly job number 5",
-        "cron_expression": "CRON_TZ=Europe/London 28 7 * * *",
-        "enabled": true,
-        "next_run_at": "2099-02-06T09:00:00Z",
-        "suspension_reason": "",
-        "ended_reason": "",
-        "derived_state": {
-         "prompt": "SECRET PROMPT RR - Weekly job number 5"
-        },
-        "last_run": {
-         "status": "ROUTINE_RUN_STATUS_SUCCEEDED",
-         "fired_at": "2026-12-20T07:28:00Z",
-         "finished_at": "2026-12-20T07:28:00Z",
-         "session_id": "cse_W5",
-         "failure_reason": "ROUTINE_RUN_FAILURE_REASON_UNSPECIFIED"
-        },
-        "last_fired_at": "2026-12-20T07:28:00Z"
-       },
-       {
-        "id": "trig_w6",
-        "name": "RR - Weekly job number 6",
-        "cron_expression": "CRON_TZ=Europe/London 28 7 * * *",
-        "enabled": true,
-        "next_run_at": "2099-02-07T09:00:00Z",
-        "suspension_reason": "",
-        "ended_reason": "",
-        "derived_state": {
-         "prompt": "SECRET PROMPT RR - Weekly job number 6"
-        },
-        "last_run": {
-         "status": "ROUTINE_RUN_STATUS_SUCCEEDED",
-         "fired_at": "2026-12-20T07:28:00Z",
-         "finished_at": "2026-12-20T07:28:00Z",
-         "session_id": "cse_W6",
-         "failure_reason": "ROUTINE_RUN_FAILURE_REASON_UNSPECIFIED"
-        },
-        "last_fired_at": "2026-12-20T07:28:00Z"
-       },
-       {
-        "id": "trig_w7",
-        "name": "RR - Weekly job number 7",
-        "cron_expression": "CRON_TZ=Europe/London 28 7 * * *",
-        "enabled": true,
-        "next_run_at": "2099-02-08T09:00:00Z",
-        "suspension_reason": "",
-        "ended_reason": "",
-        "derived_state": {
-         "prompt": "SECRET PROMPT RR - Weekly job number 7"
-        },
-        "last_run": {
-         "status": "ROUTINE_RUN_STATUS_SUCCEEDED",
-         "fired_at": "2026-12-20T07:28:00Z",
-         "finished_at": "2026-12-20T07:28:00Z",
-         "session_id": "cse_W7",
-         "failure_reason": "ROUTINE_RUN_FAILURE_REASON_UNSPECIFIED"
-        },
-        "last_fired_at": "2026-12-20T07:28:00Z"
-       },
-       {
-        "id": "trig_w8",
-        "name": "RR - Weekly job number 8",
-        "cron_expression": "CRON_TZ=Europe/London 28 7 * * *",
-        "enabled": true,
-        "next_run_at": "2099-02-09T09:00:00Z",
-        "suspension_reason": "",
-        "ended_reason": "",
-        "derived_state": {
-         "prompt": "SECRET PROMPT RR - Weekly job number 8"
-        },
-        "last_run": {
-         "status": "ROUTINE_RUN_STATUS_SUCCEEDED",
-         "fired_at": "2026-12-20T07:28:00Z",
-         "finished_at": "2026-12-20T07:28:00Z",
-         "session_id": "cse_W8",
-         "failure_reason": "ROUTINE_RUN_FAILURE_REASON_UNSPECIFIED"
-        },
-        "last_fired_at": "2026-12-20T07:28:00Z"
-       }
-      ],
-      "has_more": false,
-      "next_cursor": ""
-     }
-    ],
-    [
-     "\"enabled\":false",
-     {
-      "data": [
-       {
-        "id": "trig_held",
-        "name": "Playbook LinkedIn",
-        "cron_expression": "CRON_TZ=Europe/London 28 7 * * *",
-        "enabled": false,
-        "next_run_at": "2099-01-02T07:28:00Z",
-        "suspension_reason": "device_absent",
-        "ended_reason": "",
-        "derived_state": {
-         "prompt": "SECRET PROMPT Playbook LinkedIn"
-        },
-        "last_run": {
-         "status": "ROUTINE_RUN_STATUS_SUCCEEDED",
-         "fired_at": "2026-12-20T07:28:00Z",
-         "finished_at": "2026-12-20T07:28:00Z",
-         "session_id": "cse_H1",
-         "failure_reason": "ROUTINE_RUN_FAILURE_REASON_UNSPECIFIED"
-        },
-        "last_fired_at": "2026-12-20T07:28:00Z"
-       },
-       {
-        "id": "trig_paused",
-        "name": "Paused by Andy",
-        "cron_expression": "CRON_TZ=Europe/London 28 7 * * *",
-        "enabled": false,
-        "next_run_at": "2099-01-02T07:28:00Z",
-        "suspension_reason": "",
-        "ended_reason": "",
-        "derived_state": {
-         "prompt": "SECRET PROMPT Paused by Andy"
-        },
-        "last_run": {
-         "status": "ROUTINE_RUN_STATUS_SUCCEEDED",
-         "fired_at": "2026-12-20T07:28:00Z",
-         "finished_at": "2026-12-20T07:28:00Z",
-         "session_id": "cse_P1",
-         "failure_reason": "ROUTINE_RUN_FAILURE_REASON_UNSPECIFIED"
-        },
-        "last_fired_at": "2026-12-20T07:28:00Z"
-       }
-      ],
-      "has_more": false
-     }
-    ],
-    [
-     "\"enabled\":true",
-     {
-      "data": [
-       {
-        "id": "trig_ok1",
-        "name": "Email server check",
-        "cron_expression": "CRON_TZ=Europe/London 28 7 * * *",
-        "enabled": true,
-        "next_run_at": "2099-01-02T07:28:00Z",
-        "suspension_reason": "",
-        "ended_reason": "",
-        "derived_state": {
-         "prompt": "SECRET PROMPT Email server check"
-        },
-        "last_run": {
-         "status": "ROUTINE_RUN_STATUS_SUCCEEDED",
-         "fired_at": "2026-12-20T07:28:00Z",
-         "finished_at": "2026-12-20T07:28:00Z",
-         "session_id": "cse_OK1",
-         "failure_reason": "ROUTINE_RUN_FAILURE_REASON_UNSPECIFIED"
-        },
-        "last_fired_at": "2026-12-20T07:28:00Z"
-       },
-       {
-        "id": "trig_mac",
-        "name": "Monthly Mac check",
-        "cron_expression": "CRON_TZ=Europe/London 28 7 * * *",
-        "enabled": true,
-        "next_run_at": "2099-01-01T10:00:00Z",
-        "suspension_reason": "",
-        "ended_reason": "",
-        "derived_state": {
-         "prompt": "SECRET PROMPT Monthly Mac check"
-        },
-        "last_run": {
-         "status": "ROUTINE_RUN_STATUS_PENDING",
-         "status_bucket": "ROUTINE_RUN_STATUS_BUCKET_BLOCKED",
-         "fired_at": "2026-12-01T10:00:00Z",
-         "session_id": "cse_MAC1"
-        },
-        "last_fired_at": "2026-12-01T10:00:00Z"
-       },
-       {
-        "id": "trig_never",
-        "name": "Design alignment check with a much longer name than most of the other tasks carry",
-        "cron_expression": "CRON_TZ=Europe/London 28 7 * * *",
-        "enabled": true,
-        "next_run_at": "2099-01-03T10:35:00Z",
-        "suspension_reason": "",
-        "ended_reason": "",
-        "derived_state": {
-         "prompt": "SECRET PROMPT Design alignment check with a much longer name than most of the other tasks carry"
-        }
-       }
-      ],
-      "has_more": true,
-      "next_cursor": "c2"
-     }
-    ]
-   ]
   }
  }
 }

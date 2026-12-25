@@ -1,43 +1,41 @@
-# Home Scheduled tasks (Andy 25 Dec 2026): live from claude.ai's list, page by page; stuck ones first, then the next due; Show more lists the rest. Run with --data tests/home-tasks.json
+# Home Tasks due (Andy 25 Dec 2026): the CRM tasks behind the tile, beside the Inbox; Done with Undo. Run with --data tests/home-tasks.json
 wait:800
-see:Scheduled tasks
-# waiting for him, then failed, then on hold; 3 rows
-eval:[...document.querySelectorAll('#tk [data-tk] b')].map(b=>b.textContent).join('|')==='Monthly Mac check|Weekly hygiene sweep|Playbook LinkedIn'
-eval:[...document.querySelectorAll('#tk .tag')].map(b=>b.textContent).join('|')==='Waiting for you ↗|Failed ↗|On hold: Mac not reached ↗'
-eval:document.querySelector('#tk a.tag').href==='https://claude.ai/code/session_MAC1'
-see:Since 1 Dec
-# 3 + 13 new on page 2 (1 repeat) + 1 on hold = 17; the reminder and the one he paused are left out
-see:4 stuck · 17 tasks · Updated
-see:Show 14 more
-click:[data-tkmore]
-eval:document.querySelectorAll('#tk [data-tk]').length===17
-eval:[...document.querySelectorAll('#tk [data-tk] b')][3].textContent==='Missed one'
-see:Was due 1 Jan 2020
-see:Not run yet
-see:Starts from a trigger
-eval:!/One-time reminder|Paused by Andy/.test(document.getElementById('tk').textContent)
-# a name is never markup, an odd run id is never a link
-eval:!document.querySelector('#tk img')&&[...document.querySelectorAll('#tk a')].every(a=>/^https:\/\/claude\.ai\/code\/session_[A-Za-z0-9]+$/.test(a.href))
-# the instructions are never shown or kept in the browser
-wait:1700
-eval:!document.body.innerHTML.includes('SECRET')&&!JSON.stringify(localStorage).includes('SECRET')
-see:Show less
-click:[data-tkmore]
-eval:document.querySelectorAll('#tk [data-tk]').length===3
-# a second visit shows the last copy greyed until the live list arrives, and a failure says so with a way to retry
-reload:1500
-eval:document.getElementById('tk').classList.contains('snap')&&/Monthly Mac check/.test(document.getElementById('tk').textContent)
-wait:7000
-eval:!document.getElementById('tk').classList.contains('snap')
-reload:50:list_triggers
-wait:800
-see:Couldn't read the scheduled tasks.
-eval:document.getElementById('tkf').textContent===''
-eval:(sessionStorage.__fail='',true)
-click:[data-tkretry]
-wait:1200
-see:4 stuck · 17 tasks
-# beside the Inbox, level with it (Andy 25 Dec 2026); narrow = one column, after Today and Warm signals
-eval:(b=>b('inh').top===b('tkh').top&&b('next').top===b('tk').top&&b('next').right<b('tk').left&&b('cal').top>b('tk').top)(i=>document.getElementById(i).getBoundingClientRect())
+eval:document.getElementById('tdh').textContent==='Tasks due'&&document.querySelectorAll('#td [data-td]').length===3
+sql:FROM open_tasks t LEFT JOIN .* t.due_on<=date\('now'\) ORDER BY t.due_on DESC
+eval:[...document.querySelectorAll('#td .tag')].map(x=>x.textContent).join('|')==='85d late|123d late|Today'
+see:Another call + share memo
+see:Show 9 more
+# a name or task is never markup
+eval:!document.querySelector('#td img')&&!document.querySelector('#td .sub2 b')
+# Done: guarded save, a changes row, off the list, the tile follows, Contact next read again
+click:[data-td="r0"] [data-tddone]
+wait:600
+sql:UPDATE reminders SET done_at=datetime\('now'\),done_why='done' WHERE id=\? AND done_at IS NULL \["r0"\]
+sql:INSERT INTO changes .*VALUES .*'reminder'.*\["r0",null,"done","Ticked in Tasks due on Home"\]
+eval:!document.querySelector('[data-td="r0"]')&&document.getElementById('nFu').textContent==='11'
+see:Done: Pennsylvania Public School
+eval:(b=>b('#td .row.done button').right<=b('#td').right-15)(s=>document.querySelector(s).getBoundingClientRect())
+wait:1800
+eval:window.__sql.filter(s=>/^WITH due AS/.test(s)).length===2
+click:#td .row.done button
+wait:600
+sql:UPDATE reminders SET done_at=NULL,done_why=NULL WHERE id=\?
+eval:document.querySelector('#td [data-td]').dataset.td==='r0'&&document.getElementById('nFu').textContent==='12'&&!document.querySelector('#td .row.done')
+# the tile lists every task (Andy 25 Dec 2026: it opened the plain Firms list)
+click:#tdGo
+eval:document.querySelectorAll('#td [data-td]').length===12&&!document.querySelector('[data-tdmore]')
+# the firm opens in Firms on that person
+eval:(document.addEventListener('click',e=>{if(e.target.closest('a'))e.preventDefault()}),true)
+click:#td [data-td="r1"] a[data-cn]
+wait:300
+sql:INSERT INTO page_prefs .*"open_firm".*Lacera
+# the claude.ai scheduled tasks list is gone
+eval:!/Scheduled tasks/.test(document.body.innerText)&&!window.__calls.some(c=>/list_triggers/.test(c))
+# level with the Inbox; one column when narrow
+eval:(b=>b('inh').top===b('tdh').top&&b('next').top===b('td').top&&b('next').right<b('td').left&&b('cal').top>b('td').top)(i=>document.getElementById(i).getBoundingClientRect())
 size:600
-eval:(b=>b('sig').top<b('tk').top&&b('tk').top<b('cn').top&&b('tk').left===b('next').left)(i=>document.getElementById(i).getBoundingClientRect())
+eval:(b=>b('next').top<b('td').top&&b('td').top<b('cal').top&&b('td').left===b('next').left)(i=>document.getElementById(i).getBoundingClientRect())
+# a failed save keeps the task and says so
+reload:50:Cloudflare
+wait:800
+see:Couldn't reach the database

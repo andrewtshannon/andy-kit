@@ -1,0 +1,129 @@
+{
+ "db": {},
+ "sql": [
+  [
+   "FROM cards_live WHERE rev>\\? OR frev>\\?",
+   [
+    {
+     "id": "c1",
+     "data": "{\"name\": \"Alex Example\", \"firm\": \"Renamed Capital\", \"title\": \"CIO\", \"email\": \"alex@testcap.com\", \"list\": \"nyc\", \"rank\": 1, \"method\": \"Personal email\", \"draft\": \"Hi Alex,\\n\\nTest draft.\\n\\nAndy\", \"status\": \"sent\", \"outreached\": true, \"sentAt\": \"2026-12-10T10:00:00.000Z\", \"sentVia\": \"Email\", \"threadId\": \"tA\", \"pid\": \"p1\", \"fid\": \"f1\", \"aum\": 12}",
+     "rev": 1,
+     "frev": 5
+    }
+   ]
+  ],
+  [
+   "page_prefs WHERE key=\\? \\[\"outreach-src\"\\]",
+   [
+    {
+     "json": "{\"src\": \"d1\"}"
+    }
+   ]
+  ],
+  [
+   "SELECT id,data,rev,frev FROM cards_live$",
+   [
+    {
+     "id": "c1",
+     "data": "{\"name\": \"Alex Example\", \"firm\": \"Test Capital Partners\", \"title\": \"CIO\", \"email\": \"alex@testcap.com\", \"list\": \"nyc\", \"rank\": 1, \"method\": \"Personal email\", \"draft\": \"Hi Alex,\\n\\nTest draft.\\n\\nAndy\", \"status\": \"sent\", \"outreached\": true, \"sentAt\": \"2026-12-10T10:00:00.000Z\", \"sentVia\": \"Email\", \"threadId\": \"tA\", \"pid\": \"p1\", \"fid\": \"f1\", \"aum\": 12}",
+     "rev": 1,
+     "frev": 4
+    },
+    {
+     "id": "c2",
+     "data": "{\"name\": \"Sam Sample\", \"firm\": \"Sample Pension\", \"title\": \"PE Head\", \"email\": \"sam@samplepension.org\", \"list\": \"nyc\", \"rank\": 2, \"method\": \"Personal email\", \"draft\": \"Hi Sam,\\n\\nAnother draft.\\n\\nAndy\", \"status\": \"sent\", \"outreached\": true, \"sentAt\": \"2026-12-10T10:00:00.000Z\", \"sentVia\": \"Email\"}",
+     "rev": 2
+    },
+    {
+     "id": "c3",
+     "data": "{\"name\": \"Pat Probe\", \"firm\": \"Probe Partners\", \"title\": \"CIO\", \"email\": \"pat@probe.com\", \"list\": \"nyc\", \"rank\": 3, \"method\": \"Personal email\", \"draft\": \"Hi Pat\", \"status\": \"approved\"}",
+     "rev": 3
+    }
+   ]
+  ],
+  [
+   "SELECT id,data,rev FROM outreach_lists$",
+   [
+    {
+     "id": "nyc",
+     "data": "{\"name\": \"NYC\", \"order\": 1, \"proj\": \"NYC trip\", \"tripDate\": \"2026-12-07\"}",
+     "rev": 1
+    }
+   ]
+  ],
+  [
+   "SELECT id,data,rev,frev FROM cards_live WHERE id=\\?",
+   [
+    {
+     "id": "c1",
+     "data": "{\"name\": \"Alex Example\", \"firm\": \"Test Capital ($12b AUM)\", \"title\": \"CIO\", \"email\": \"alex@testcap.com\", \"list\": \"nyc\", \"rank\": 1, \"method\": \"Personal email\", \"draft\": \"Hi Alex,\\n\\nTest draft.\\n\\nAndy\", \"status\": \"sent\", \"outreached\": true, \"sentAt\": \"2026-12-10T10:00:00.000Z\", \"sentVia\": \"Email\", \"threadId\": \"tA\"}",
+     "rev": 1
+    }
+   ]
+  ],
+  [
+   "FROM identities WHERE kind='email' AND lower\\(value\\)=\\? AND bounced_at",
+   [
+    {
+     "bounced_at": "2026-12-19 10:00:00"
+    }
+   ]
+  ],
+  [
+   "FROM person_checks",
+   []
+  ],
+  [
+   "FROM firms WHERE archived_at IS NULL",
+   [
+    {
+     "name": "Test Capital",
+     "aliases": "",
+     "aum_b": 12,
+     "pm_activity": "Invests in PM funds"
+    }
+   ]
+  ],
+  [
+   "FROM rt_events WHERE applied_at IS NULL",
+   [
+    {
+     "id": "gm_test1",
+     "at": "2026-12-19T09:00:00Z",
+     "kind": "replied",
+     "email": "sam@samplepension.org",
+     "thread_id": "t1"
+    },
+    {
+     "id": "gm_test2:alex@testcap.com",
+     "at": "2026-12-18T09:00:00Z",
+     "kind": "sent",
+     "email": "alex@testcap.com",
+     "thread_id": "tA"
+    },
+    {
+     "id": "gm_test3:pat@probe.com",
+     "at": "2026-12-19T10:00:00Z",
+     "kind": "sent",
+     "email": "pat@probe.com",
+     "thread_id": "tP"
+    },
+    {
+     "id": "gm_test4:sam@samplepension.org",
+     "at": "2026-12-19T11:00:00Z",
+     "kind": "booked",
+     "email": "sam@samplepension.org",
+     "thread_id": "tS"
+    }
+   ]
+  ],
+  [
+   "FROM page_prefs WHERE key=\\? \\[\"gmail-rt\"\\]",
+   [
+    {
+     "json": "{\"at\":\"2026-12-20T09:00:00Z\"}"
+    }
+   ]
+  ]
+ ]
+}

@@ -3,7 +3,7 @@ wait:1500
 see:Alex Example
 see:Sam Sample
 eval:CD.mode==='d1'&&allRows.length===3
-sql:SELECT id,data,rev FROM outreach_cards
+sql:SELECT id,data,rev,frev FROM cards_live
 eval:!(window.__dbw||[]).some(w=>w.n==='people'||w.n==='lists')
 # F box writes the open_firm handoff
 eval:/#name-[a-z0-9-]+$/.test(document.querySelector('a[data-fk]').getAttribute('href'))
@@ -16,7 +16,7 @@ sql:SELECT abs\(CASE WHEN changes\(\)=0
 # Poll: rows with rev above the last seen
 wait:4000
 see:Gmail sync stale
-eval:(async()=>{await cdPoll();return window.__sql.some(s=>/FROM outreach_cards WHERE rev>\?/.test(s))})()
+eval:(async()=>{await cdPoll();return window.__sql.some(s=>/FROM cards_live WHERE rev>\?/.test(s))})()
 # Stale-card send guard: the send gate flags a bounced address
 eval:(async()=>{const f=await staleGate(allRows.find(x=>x.id==='c3'));return f.some(x=>/bounced/.test(x))})()
 sql:FROM identities WHERE kind='email' AND lower\(value\)

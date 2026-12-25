@@ -1,7 +1,7 @@
 {
  "sql": [
   [
-   "FROM intro_map_targets",
+   "FROM intro_map_live",
    [
     {
      "id": "test-person",

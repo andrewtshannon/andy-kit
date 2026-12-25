@@ -67,7 +67,10 @@ def run(paths, check):
         print(f"{p}: {', '.join(notes) or 'no kit blocks'}")
     return bad
 
-LINT = [("raw px size or space", r"(?:font-size|gap|padding(?:-[a-z]+)?|margin(?:-[a-z]+)?|border-radius)\s*:\s*[^;\"}]*?\b[1-9]\d*px"),
+LINT = [("copy of Firms facts: read cards_live, never outreach_cards, for card data (one source, 25 Dec 2026)", r"(?i)SELECT(?:(?!SELECT|UPDATE|INSERT|FROM)[^`])*\b(?:data|email|crm_email)\b(?!,'\$\.(?!name|firm|role|city|aum|lltier|email|crmEmail|li\b|liconn|waPhone))(?:(?!SELECT|UPDATE|INSERT|FROM)[^`])*FROM\s+outreach_cards"),
+        ("writes a Firms fact onto a trip card: change it on Firms (one source)", r"(?i)UPDATE outreach_cards SET data\s*=\s*json_set\([^`\"]*'\$\.(?:name|firm|role|city|aum|lltier|email|crmEmail|li|liconn|waPhone)'"),
+        ("copy of Firms facts: read sweep_people_live or intro_map_live (one source)", r"(?i)FROM\s+(?:sweep_people|intro_map_targets)\b|\bcrm_people\b"),
+        ("raw px size or space", r"(?:font-size|gap|padding(?:-[a-z]+)?|margin(?:-[a-z]+)?|border-radius)\s*:\s*[^;\"}]*?\b[1-9]\d*px"),
         ("raw px in font shorthand", r"\bfont\s*:\s*(?:\d{3}\s+)?\d+px"),
         ("own view switch: use KIT-VIEW kitView(key) (Code Guide s2)", r"\b(?:let|var)\s+view\s*=|querySelectorAll\(\"\.vt\"\)\.forEach|\bfunction\s+setView\b"),
         ("raw hex colour", r"[:(,]\s*#[0-9a-fA-F]{3,8}\b"),

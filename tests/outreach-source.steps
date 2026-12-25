@@ -1,0 +1,17 @@
+# One source (Andy 25 Dec 2026): a linked card shows what Firms says, follows a change there, and never saves its own copy
+wait:1500
+click:[data-kv=cards]
+wait:500
+sql:SELECT id,data,rev,frev FROM cards_live
+see:Test Capital Partners
+# a fact can't be saved from here, a trip field can
+eval:(async()=>{const n=__sql.length;const r=await save('c1',{firm:'Old name'});return r===false&&!__sql.slice(n).some(s=>/UPDATE outreach_cards/.test(s)&&/Old name/.test(s))})()
+see:Change it on Firms
+eval:(async()=>{await save('c1',{notes:'x'});return __sql.some(s=>/UPDATE outreach_cards SET data=json_set/.test(s)&&/notes/.test(s))})()
+# a rename on Firms arrives through the 15s look
+eval:(async()=>{await cdPoll();return __sql.some(s=>/FROM cards_live WHERE rev>\? OR frev>\?/.test(s))})()
+wait:600
+see:Renamed Capital
+eval:!document.body.innerText.includes('Test Capital Partners')
+# the browser copy from before this change is never read
+eval:!/kitSaved\.get\("cards"/.test([...document.scripts].map(s=>s.textContent).join())

@@ -10,7 +10,7 @@
    ]
   ],
   [
-   "SELECT id,data,rev FROM outreach_cards$",
+   "SELECT id,data,rev,frev FROM cards_live$",
    [
     {
      "id": "c1",
@@ -40,7 +40,7 @@
    ]
   ],
   [
-   "SELECT id,data,rev FROM outreach_cards WHERE id=\\?",
+   "SELECT id,data,rev,frev FROM cards_live WHERE id=\\?",
    [
     {
      "id": "c1",

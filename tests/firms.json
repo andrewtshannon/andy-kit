@@ -141,7 +141,8 @@
      "rank": 1,
      "li": "https://www.linkedin.com/in/alex-example/",
      "em": "alex@testcap.com",
-     "ph": null
+     "ph": null,
+     "li_status": "connected"
     },
     {
      "id": "p_TEST2",

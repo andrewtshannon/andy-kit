@@ -56,7 +56,8 @@ type:#fein:Alexa Example
 key:Enter
 wait:600
 sql:UPDATE people SET name=\?.*AND name=\?.*"Alexa Example","p_TEST1","Alex Example"
-sql:UPDATE outreach_cards SET data=json_set.*name.*"Alexa Example","p_TEST1"
+# cards read the name from here, so a rename writes no copy to them (one source, 25 Dec 2026)
+eval:!__sql.some(s=>/UPDATE outreach_cards/.test(s)&&s.includes('Alexa'))
 eval:document.querySelector('[data-pid="p_TEST1"] .nm').textContent==='Alexa Example'
 # AUM and website
 click:[data-ffe="aum"]

@@ -18,7 +18,7 @@ click:[data-back]
 wait:300
 eval:/sweeps/.test(document.getElementById('khn').textContent)&&getComputedStyle(document.getElementById('khn')).display!=='none'
 # Rows come from D1 (23 Dec 2026); a sweep with nobody flagged opens on All; no page number is not "pnull"; an empty sweep opens
-sql:FROM sweep_people WHERE archived_at IS NULL
+sql:FROM sweep_people_live WHERE archived_at IS NULL
 click:text=Firm research
 wait:400
 eval:document.querySelector('.chip[data-f=all]').getAttribute('aria-pressed')==='true'&&/No contact found/.test(document.getElementById('tb').innerText)&&!/null/.test(document.getElementById('tb').innerText)

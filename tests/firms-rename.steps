@@ -24,7 +24,8 @@ key:Enter
 wait:600
 sql:UPDATE firms SET name=.*aliases=.*NOT EXISTS.*"Test Capital Partners","f_TEST1"
 sql:INSERT INTO changes.*"name","Test Capital","Test Capital Partners"
-sql:UPDATE outreach_cards SET data=json_set.*"Test Capital Partners","f_TEST1","Test Capital"
+# trip cards read the firm name from here: no copy to rewrite (one source, 25 Dec 2026)
+eval:!__sql.some(s=>/UPDATE outreach_cards/.test(s))
 eval:document.querySelector('.fhd h1').textContent==='Test Capital Partners'
 # a link with the old name still opens it
 click:[data-v="pipe"]

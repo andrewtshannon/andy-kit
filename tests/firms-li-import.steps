@@ -1,0 +1,19 @@
+# LinkedIn export import (li-import.js; Andy 25 Dec 2026). The matching itself: node tests/li-import.mjs
+wait:4000
+click:#setb
+click:[data-liopen]
+wait:800
+see:LinkedIn messages
+eval:document.getElementById('liic').disabled
+eval:(()=>{const H='CONVERSATION ID,CONVERSATION TITLE,FROM,SENDER PROFILE URL,TO,RECIPIENT PROFILE URLS,DATE,SUBJECT,CONTENT,FOLDER,ATTACHMENTS,IS MESSAGE DRAFT\n',r='2-a==,,Andy Shannon,https://www.linkedin.com/in/atshannon1,Test One,https://www.linkedin.com/in/test-one,2026-11-01 10:00:00 UTC,,"Hello, ""you""",INBOX,,No\n';const t=new DataTransfer();t.items.add(new File([H+r],'messages.csv'));const f=document.getElementById('liif');f.files=t.files;f.dispatchEvent(new Event('change'));return true})()
+click:#liic
+wait:800
+see:1 messages in the file, 1 not saved yet
+eval:!window.__sql.some(s=>/INSERT OR IGNORE INTO li_messages/.test(s))
+click:#liig
+wait:1500
+sql:INSERT OR IGNORE INTO li_messages .*Hello, .*you
+sql:INSERT INTO page_prefs .*li-import
+see:Saved: 1 messages
+click:#liix
+eval:!document.getElementById('lii')

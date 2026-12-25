@@ -1,0 +1,350 @@
+{
+ "sql": [
+  [
+   "FROM crm_lists WHERE archived_at IS NULL ORDER",
+   [
+    {
+     "kind": "stage",
+     "key": "LI - Invited",
+     "label": "LI - Invited"
+    },
+    {
+     "kind": "stage",
+     "key": "Met - (A) Close Contact",
+     "label": "Met \u00b7 close contact"
+    },
+    {
+     "kind": "stage",
+     "key": "Met - (B) Interest",
+     "label": "Met \u00b7 interest"
+    },
+    {
+     "kind": "stage",
+     "key": "Met - (C) Keep Updated",
+     "label": "Met \u00b7 keep updated"
+    },
+    {
+     "kind": "stage",
+     "key": "NR (A - Get intro)",
+     "label": "NR \u00b7 A"
+    },
+    {
+     "kind": "stage",
+     "key": "NR (B - Followup later)",
+     "label": "NR \u00b7 B"
+    },
+    {
+     "kind": "stage",
+     "key": "Not a fit - NOT met",
+     "label": "Not a fit"
+    },
+    {
+     "kind": "segment",
+     "key": "LP - General",
+     "label": "LP - General"
+    },
+    {
+     "kind": "segment",
+     "key": "LP - AMS",
+     "label": "LP - AMS"
+    }
+   ]
+  ],
+  [
+   "WITH m AS \\(SELECT t.firm_id",
+   [
+    {
+     "fid": "f9",
+     "fn": "Granite Test FO",
+     "stage": "NR (B - Followup later)",
+     "at": "2026-12-09T10:00:00Z",
+     "pn": "Erik Test",
+     "title": "Erik coffee"
+    },
+    {
+     "fid": "f8",
+     "fn": "Second Test FO",
+     "stage": "LI - Invited",
+     "at": "2026-12-05",
+     "pn": null,
+     "title": "Call"
+    }
+   ]
+  ],
+  [
+   "WITH due AS",
+   [
+    {
+     "fid": "f1",
+     "fn": "Franklin Park",
+     "stage": "Met - (B) Interest",
+     "pid": "p1",
+     "pn": "Narayan Rao",
+     "k": "rep",
+     "why": "Replied 2d ago",
+     "note": "Re: PodVC follow-up",
+     "sc": 100
+    },
+    {
+     "fid": "f1",
+     "fn": "Franklin Park",
+     "stage": "Met - (B) Interest",
+     "pid": "p1",
+     "pn": "Narayan Rao",
+     "k": "opn",
+     "why": "Opened podvc.com 3x",
+     "note": "deck,read",
+     "sc": 93
+    },
+    {
+     "fid": "f2",
+     "fn": "USS",
+     "stage": "Met - (A) Strong interest",
+     "pid": "p2",
+     "pn": "Rob Ross",
+     "k": "opn",
+     "why": "Opened podvc.com 1x",
+     "note": "library",
+     "sc": 91
+    },
+    {
+     "fid": "f3",
+     "fn": "Test Pension",
+     "stage": "Met - (A) Strong",
+     "pid": "p3",
+     "pn": "Alex Example",
+     "k": "qt",
+     "why": "Quiet 45d",
+     "note": null,
+     "sc": 60
+    },
+    {
+     "fid": "f4",
+     "fn": "Old Task FO",
+     "stage": "NR - (C)",
+     "pid": "p4",
+     "pn": "Pat Old",
+     "k": "due",
+     "why": "Task 300d late",
+     "note": "Check in",
+     "sc": 40
+    }
+   ]
+  ],
+  [
+   "SELECT \\(SELECT count",
+   [
+    {
+     "fu": 3,
+     "seq": 1,
+     "quiet": 45
+    }
+   ]
+  ],
+  [
+   "FROM events WHERE ts",
+   []
+  ],
+  [
+   "FROM contact_sugg s JOIN contact_sugg_msgs",
+   [
+    {
+     "email": "jt@harvard.edu",
+     "name": "John Tilak",
+     "domain": "harvard.edu",
+     "firm_id": "f1",
+     "fname": "Harvard",
+     "nin": 1,
+     "nout": 0,
+     "nmeet": 0,
+     "known": 0,
+     "last": "2025-11-18",
+     "subj": "Re: PodVC intro",
+     "th": null,
+     "subs": "Invoice"
+    },
+    {
+     "email": "kking@optrust.com",
+     "name": "",
+     "domain": "optrust.com",
+     "firm_id": "f2",
+     "fname": "OPTrust",
+     "nin": 1,
+     "nout": 3,
+     "nmeet": 0,
+     "known": 0,
+     "last": "2025-11-18",
+     "subj": "Re: PodVC intro",
+     "th": null,
+     "subs": "Invoice"
+    },
+    {
+     "email": "matthew.webster@ucop.edu",
+     "name": "Matthew Webster",
+     "domain": "ucop.edu",
+     "firm_id": "f3",
+     "fname": "U of California",
+     "nin": 1,
+     "nout": 0,
+     "nmeet": 0,
+     "known": 0,
+     "last": "2025-11-18",
+     "subj": "Re: PodVC intro",
+     "th": null,
+     "subs": "Invoice"
+    },
+    {
+     "email": "bradley@kf.org",
+     "name": "Charlene Bradley",
+     "domain": "kf.org",
+     "firm_id": "f4",
+     "fname": "Knight Foundation",
+     "nin": 1,
+     "nout": 0,
+     "nmeet": 0,
+     "known": 0,
+     "last": "2025-11-18",
+     "subj": "Re: PodVC intro",
+     "th": null,
+     "subs": "Invoice"
+    },
+    {
+     "email": "a.very.long.name@longfirmname.com",
+     "name": "Bartholomew Featherstonehaugh",
+     "domain": "longfirmname.com",
+     "firm_id": "f5",
+     "fname": "Pennsylvania Public School Employees Retirement System",
+     "nin": 1,
+     "nout": 0,
+     "nmeet": 0,
+     "known": 0,
+     "last": "2025-11-18",
+     "subj": "Re: PodVC intro",
+     "th": null,
+     "subs": "Invoice"
+    },
+    {
+     "email": "low@else.com",
+     "name": "Low Score",
+     "domain": "else.com",
+     "firm_id": null,
+     "fname": null,
+     "nin": 1,
+     "nout": 0,
+     "nmeet": 0,
+     "known": 0,
+     "last": "2025-11-18",
+     "subj": "Re: PodVC intro",
+     "th": null,
+     "subs": "Invoice"
+    },
+    {
+     "email": "https://www.linkedin.com/in/jane-investor/",
+     "name": "Jane Investor",
+     "domain": null,
+     "firm_id": null,
+     "fname": null,
+     "nin": 1,
+     "nout": 1,
+     "nmeet": 0,
+     "known": 0,
+     "last": "2026-03-01T10:00:00Z",
+     "subj": "CIO, Example Family Office",
+     "th": null,
+     "subs": null,
+     "firm_guess": "Example Family Office"
+    },
+    {
+     "email": "https://www.linkedin.com/in/old-plumber/",
+     "name": "Old Plumber",
+     "domain": null,
+     "firm_id": null,
+     "fname": null,
+     "nin": 1,
+     "nout": 1,
+     "nmeet": 0,
+     "known": 0,
+     "last": "2026-02-01T10:00:00Z",
+     "subj": "Plumber, Pipes Ltd",
+     "th": null,
+     "subs": null,
+     "firm_guess": "Pipes Ltd"
+    },
+    {
+     "email": "https://www.linkedin.com/in/kenzo-king-2/",
+     "name": "Kenzo King",
+     "domain": null,
+     "firm_id": null,
+     "fname": null,
+     "nin": 1,
+     "nout": 1,
+     "nmeet": 0,
+     "known": 0,
+     "last": "2026-02-01T10:00:00Z",
+     "subj": "Capital",
+     "th": null,
+     "subs": null,
+     "firm_guess": "Optrust Capital"
+    }
+   ]
+  ],
+  [
+   "FROM contact_sugg s JOIN people",
+   [
+    {
+     "email": "kking@optrust.com",
+     "id": "p2",
+     "name": "Kenzo King",
+     "firm_id": "f2",
+     "fn": "OPTrust"
+    },
+    {
+     "email": "kking@optrust.com",
+     "id": "p2b",
+     "name": "Ann Other",
+     "firm_id": "f2",
+     "fn": "OPTrust"
+    },
+    {
+     "email": "matthew.webster@ucop.edu",
+     "id": "p3",
+     "name": "Matthew Webster",
+     "firm_id": "f9",
+     "fn": "Cercano"
+    },
+    {
+     "email": "bradley@kf.org",
+     "id": "p4",
+     "name": "Bradley Stelzer",
+     "firm_id": "f4",
+     "fn": "Knight Foundation"
+    },
+    {
+     "email": "https://www.linkedin.com/in/kenzo-king-2/",
+     "id": "p2",
+     "name": "Kenzo King",
+     "firm_id": "f2",
+     "fn": "OPTrust"
+    }
+   ]
+  ]
+ ],
+ "calls": {
+  "Gmail/get_thread": {
+   "messages": [
+    {
+     "sender": "Pat.Lee@acmecapital.com",
+     "toRecipients": [
+      "andrewtshannon@gmail.com"
+     ]
+    }
+   ]
+  },
+  "Gmail/search_threads": {
+   "threads": []
+  },
+  "Google Calendar/list_events": {
+   "events": []
+  }
+ }
+}

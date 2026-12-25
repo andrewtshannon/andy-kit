@@ -1,8 +1,8 @@
-/*KIT-REPORT:v1 start. The Report a problem (help) button on every CRM page (Andy 25 Dec 2026: "lets build it ... and see if I use it - if not we can always make a setting to hide the help button"). A file beside each page, <script src="kit-report.js"></script> just before the page's own script (after DB, GAPI and KIT-UTIL). Change it once in andy-kit, run the tests, then publish_files with that one file on every page. Spec: PodVC doc claude/report-problem-handoff.md.
+/*KIT-REPORT:v1 start. The Report a problem button on every CRM page (Andy 25 Dec 2026: "lets build it ... and see if I use it - if not we can always make a setting to hide the help button"). A file beside each page, <script src="kit-report.js"></script> just before the page's own script (after DB, GAPI and KIT-UTIL). Change it once in andy-kit, run the tests, then publish_files with that one file on every page. Spec: PodVC doc claude/report-problem-handoff.md.
  kitReport.page(name,open,o) once, right after kitHead(...). open() -> what is on screen now, ids only, eg {thread:"18f.."} or {firm:"f_..",person:"p_.."}, plus mail:{key,text,to,subject} when an email is being written (key = its draft_pairs / kitCompose key). On a page with no KIT-HEAD (Home) o.host = the row that gets the icon and a small Settings menu.
  A click opens one box. Save writes one row to D1 reports in one call: page, version (the page's own address when it carries one), time, his words, and ctx {open, draft {key, subject, to, text, claude = Claude's original from draft_pairs, check = the kitCompose.reviewed notes for that exact text}, errors, width, height}. A second Save after "no answer" updates the same row (tok), so nothing doubles. His words stay in the box until they are saved, also through a reload (this tab only).
  Errors: the last 20 in memory only, from script errors and failed kitDB and kitG calls, addresses, keys and link details taken out. A received email is only ever its thread id.
- Settings > Show help button: page_prefs 'help-button' {on}, one switch for every page (other open pages follow on their next load); the browser keeps a copy so the icon doesn't flash. kitReport.open() reads and done(id,on) closes or reopens rows, for the list on Home. fixUrl(id) starts a chat with the number only; that chat is outside the PodVC project (claude.ai has no link that starts one inside it, tried 25 Dec 2026), so it names the database and the README, which any chat can reach.*/
+ Settings > Show report button: page_prefs 'help-button' {on}, one switch for every page (other open pages follow on their next load); the browser keeps a copy so the icon doesn't flash. kitReport.open() reads and done(id,on) closes or reopens rows, for the list on Home. fixUrl(id) starts a chat with the number only; that chat is outside the PodVC project (claude.ai has no link that starts one inside it, tried 25 Dec 2026), so it names the database and the README, which any chat can reach.*/
 (function(){
  if(window.kitReport)return;
  var d=document,PK="help-button",LK="kit:help",MAX=20,errs=[],seen=new WeakSet(),pg={name:"",open:null},btn=null,box=null,back=null,ctx=null,P=kitPlace("report"),busy=false;
@@ -40,7 +40,8 @@
  +".kr-set{display:flex;align-items:center;gap:var(--s2);padding:var(--s1) var(--s2) 0;font-size:var(--min-fs);color:var(--fg);cursor:pointer}.kr-set input{margin:0;width:var(--ic);height:var(--ic);accent-color:var(--acc)}.kr-set .err{color:var(--err)}"
  +".kr-h{position:relative;display:inline-flex;gap:var(--s2);margin-left:auto}";
  d.head.appendChild(css);
- var ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.3a2.6 2.6 0 0 1 5 .9c0 1.7-2.5 2.1-2.5 3.8"/><path d="M12 17.2v.01"/></svg>';
+ /* a bug, not a ? (Andy 25 Dec 2026: the ? "seems like somewhere to ask a question"); not a flag either, which reads as flagging the email or contact on screen */
+ var ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 2 1.9 1.9M14.1 3.9 16 2M9 7.1V6a3 3 0 0 1 6 0v1.1"/><path d="M12 20a6 6 0 0 1-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3a6 6 0 0 1-6 6zM12 20v-9"/><path d="M6.5 9A4 4 0 0 1 3 5M6 13H2M3 21a4 4 0 0 1 3.8-4M21 5a4 4 0 0 1-3.5 4M22 13h-4M17.2 17a4 4 0 0 1 3.8 4"/></svg>';
  /* where he was: the box he typed in and the place in its text. A page may redraw that box when it loses focus (Outreach cards), so it is found again by its name and the place is counted in characters */
  var sel=function(a){if(a.id)return "#"+CSS.escape(a.id);var s=a.tagName.toLowerCase();["data-id","data-k","data-kf","data-f","data-ef","name","aria-label"].forEach(function(k){var v=a.getAttribute(k);if(v!=null)s+="["+k+'="'+CSS.escape(v)+'"]';});return s;};
  var mark=function(){var a=d.activeElement;if(!a||a===d.body||a===btn)return null;var o={a:a,s:sel(a)},g=getSelection();
@@ -88,9 +89,9 @@
    var sh=function(v){sm.hidden=!v;spot.setAttribute("aria-expanded",v);};spot.addEventListener("click",function(){sh(sm.hidden);});d.addEventListener("click",function(e){if(!h.contains(e.target)||(btn.contains(e.target)))sh(false);});}
   else{spot=d.getElementById("setw");btn.className="kh-b kr-i";}
   if(!spot||!sm)return;
-  var row=d.createElement("label");row.className="kr-set";row.innerHTML='<input type="checkbox" id="krs"> <span>Show help button</span>';
+  var row=d.createElement("label");row.className="kr-set";row.innerHTML='<input type="checkbox" id="krs"> <span>Show report button</span>';
   var cols=[].filter.call(sm.children,function(x){return x.className==="kh-sh"&&x.nextElementSibling&&x.nextElementSibling.id==="setcols";})[0];sm.insertBefore(row,cols||null);
-  row.firstChild.addEventListener("change",async function(e){var v=e.target.checked,s=row.lastChild;s.className="";s.textContent="Show help button";flip(v);try{await kitDB.pref.set(PK,{on:v});}catch(x){flip(!v);s.className="err";s.textContent="Not saved, try again";}});
+  row.firstChild.addEventListener("change",async function(e){var v=e.target.checked,s=row.lastChild;s.className="";s.textContent="Show report button";flip(v);try{await kitDB.pref.set(PK,{on:v});}catch(x){flip(!v);s.className="err";s.textContent="Not saved, try again";}});
   draw();
   kitDB.pref.get(PK).then(function(v){flip(!v||v.on!==false);}).catch(function(){});};
  window.kitReport={

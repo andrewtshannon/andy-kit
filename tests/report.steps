@@ -45,7 +45,7 @@ eval:!!document.querySelector('#krb').offsetParent
 # Settings: the switch hides the icon and saves for every page; back on brings it back
 size:1000
 click:#setb
-see:Show help button
+see:Show report button
 click:#krs
 eval:!document.querySelector('#krb')
 sql:INTO page_prefs .*"help-button","\{\\"on\\":false\}"

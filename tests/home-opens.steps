@@ -3,3 +3,5 @@ wait:1500
 see:Opened Test FO
 see:Opened email 3x, no reply
 sql:eml AS \(SELECT.*FROM email_track e
+# a calendar answer is not a reply to answer; pages read as words (25 Dec 2026)
+sql:NOT LIKE 'Tentatively accepted:%'

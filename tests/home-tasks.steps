@@ -1,0 +1,39 @@
+# Home Scheduled tasks (Andy 25 Dec 2026): live from claude.ai's list, page by page; stuck ones first, then the next due; Show more lists the rest. Run with --data tests/home-tasks.json
+wait:800
+see:Scheduled tasks
+# waiting for him, then failed, then on hold; 3 rows
+eval:[...document.querySelectorAll('#tk [data-tk] b')].map(b=>b.textContent).join('|')==='Monthly Mac check|Weekly hygiene sweep|Playbook LinkedIn'
+eval:[...document.querySelectorAll('#tk .tag')].map(b=>b.textContent).join('|')==='Waiting for you|Failed|On hold: Mac not reached'
+eval:document.querySelector('#tk [data-tk] .ra a').href==='https://claude.ai/code/session_MAC1'
+see:Since 1 Dec
+# 3 + 13 new on page 2 (1 repeat) + 1 on hold = 17; the reminder and the one he paused are left out
+see:4 stuck · 17 tasks · Updated
+see:Show 14 more
+click:[data-tkmore]
+eval:document.querySelectorAll('#tk [data-tk]').length===17
+eval:[...document.querySelectorAll('#tk [data-tk] b')][3].textContent==='Missed one'
+see:Was due 1 Jan 2020
+see:Not run yet
+see:Starts from a trigger
+eval:!/One-time reminder|Paused by Andy/.test(document.getElementById('tk').textContent)
+# a name is never markup, an odd run id is never a link
+eval:!document.querySelector('#tk img')&&[...document.querySelectorAll('#tk a')].every(a=>/^https:\/\/claude\.ai\/code\/session_[A-Za-z0-9]+$/.test(a.href))
+# the instructions are never shown or kept in the browser
+wait:1700
+eval:!document.body.innerHTML.includes('SECRET')&&!JSON.stringify(localStorage).includes('SECRET')
+see:Show less
+click:[data-tkmore]
+eval:document.querySelectorAll('#tk [data-tk]').length===3
+# a second visit shows the last copy greyed until the live list arrives, and a failure says so with a way to retry
+reload:1500
+eval:document.getElementById('tk').classList.contains('snap')&&/Monthly Mac check/.test(document.getElementById('tk').textContent)
+wait:7000
+eval:!document.getElementById('tk').classList.contains('snap')
+reload:50:list_triggers
+wait:800
+see:Couldn't read the scheduled tasks.
+eval:document.getElementById('tkf').textContent===''
+eval:(sessionStorage.__fail='',true)
+click:[data-tkretry]
+wait:1200
+see:4 stuck · 17 tasks

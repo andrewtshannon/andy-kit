@@ -10,7 +10,7 @@ the page's folder, so download them beside the page first.
     python3 smoke.py PAGE.html [--data tests/firms.json] [--steps tests/firms.steps] [--step "click:#sel"] [--step "type:#sel:text"]
                      [--step "select:#sel:value"] [--step "key:Enter"] [--step "wait:500"] [--step "see:text"] [--step "value:#sel:text"] [--step "eval:JS that returns true"] [--step "still:.fv|#box"] [--step "size:700"] [--step "reload:3000[:Gmail/]"] [--shot out.png]
 
---data: JSON {"sql": [[regex, rows], ...], "calls": {"Server/tool": payload}, "db": {"collection": {"docId": {...}}}, "hot": {...state a reload hands back...}}; the first regex that
+--data: JSON {"sql": [[regex, rows], ...], "calls": {"Server/tool": payload, or {"__when": [[regex on the input JSON, payload], ...]} to answer by input, eg page by page}, "db": {"collection": {"docId": {...}}}, "hot": {...state a reload hands back...}}; the first regex that
 matches a statement gives its rows (default: no rows). Every database call is logged, so a step
 "sql:regex" checks that a matching statement was sent (eg a save); each logged statement is its SQL, a space, then its params as JSON, so a step can check a value too (eg sql:page_prefs.*\["open_firm"). Exit code 0 = pass.
 """
@@ -27,7 +27,7 @@ STUB = r"""
   async callTool(server,tool,input){window.__calls.push(server+'/'+tool);const SL=+sessionStorage.__slow||0,FL=sessionStorage.__fail;if(SL)await new Promise(z=>setTimeout(z,SL));if(FL&&new RegExp(FL).test(server+'/'+tool))throw new Error('stubbed failure');
    if(server==='Cloudflare'&&tool==='execute'&&/\/queues\//.test(String(input.code))){(window.__queue=window.__queue||[]).push(String(input.code));return {payload:7}}
    if(server==='Cloudflare'&&tool==='execute'){const m=String(input.code).match(/body:\s*(\{[\s\S]*\})\s*\}\);\s*return/);if(!m)return {payload:[]};let b;try{b=JSON.parse(m[1])}catch(e){return {payload:[]}}return {payload:run(b)}}
-   const k=server+'/'+tool;return {payload:(DATA.calls||{})[k]||{}}}};
+   const k=server+'/'+tool,v=(DATA.calls||{})[k]||{};if(v.__when){const j=JSON.stringify(input||{}),h=v.__when.find(([rx])=>new RegExp(rx).test(j));return {payload:h?h[1]:{}}}return {payload:v}}};
  const docs=n=>Object.entries((DATA.db||{})[n]||{}).map(([id,o])=>({id,data:()=>o,exists:true}));
  const col=n=>({onSnapshot(f){setTimeout(()=>f({docs:docs(n)}),0);return ()=>{}},doc(id){const d=((DATA.db||{})[n]||{})[id]||null;return {get:async()=>({data:()=>d,exists:!!d}),set:async(p)=>{(window.__dbw=window.__dbw||[]).push({n,id,p})},update:async(p)=>{(window.__dbw=window.__dbw||[]).push({n,id,p})},onSnapshot(f){setTimeout(()=>f({data:()=>d}),0);return ()=>{}}}},add:async()=>({id:'x'})});
  const caps={mcp,db:{collection:col},user:{id:async()=>'u1',can:async()=>true,me:async()=>({name:'Test'})}};

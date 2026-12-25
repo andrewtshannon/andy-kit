@@ -1,0 +1,36 @@
+# LinkedIn to answer (Andy 25 Dec 2026): messages where they wrote last
+wait:2000
+see:LinkedIn to answer
+eval:document.querySelectorAll('#lir [data-li]').length===3
+eval:document.querySelector('#lir [data-li] b').textContent==='Newton Fresh'
+eval:/New/.test(document.querySelector('#lir [data-li]').innerText)
+eval:/^5 waiting . 3 left out \(sign-offs, Not a fit\) . LinkedIn checked/.test(document.getElementById('lirf').textContent)
+click:[data-limore]
+eval:document.querySelectorAll('#lir [data-li]').length===5
+eval:!/Zoe Thumb|Sam Thanks|Nora Notfit|null|undefined|duplicate row/.test(document.getElementById('lir').innerText)
+eval:!document.querySelector('#lir .lit b')
+eval:document.querySelector('[data-li="2-Conv8=="] a.sgl').href==='https://www.linkedin.com/in/olive/'
+eval:document.querySelector('[data-li="2-Conv1=="] a.btn').href==='https://www.linkedin.com/messaging/thread/2-Conv1==/'
+click:[data-li="2-Conv1=="] [data-lio]
+wait:500
+eval:/You[\s\S]*Free for a coffee <next> week\?[\s\S]*Mark[\s\S]*end of August/.test(document.querySelector('[data-li="2-Conv1=="] .lic').innerText)
+see:Hide chat
+click:[data-li="2-Conv1=="] [data-lio]
+eval:!document.querySelector('#lir .lic')&&/end of August/.test(document.querySelector('[data-li="2-Conv1=="] .lit').textContent)
+click:[data-li="2-Conv1=="] [data-lid]
+wait:500
+sql:INSERT OR REPLACE INTO review_items .*li_reply.*rv_li_2-Conv1==.*2025-07-31T10:00:00Z
+see:Done: Mark Example
+eval:/^4 waiting/.test(document.getElementById('lirf').textContent)
+eval:!document.querySelector('[data-li="2-Conv1=="]')
+click:#lir .row.done button
+wait:500
+sql:DELETE FROM review_items WHERE id=\? AND kind='li_reply' \["rv_li_2-Conv1=="
+eval:!!document.querySelector('[data-li="2-Conv1=="]')
+# an old "Done, Undo" line doesn't come back after a reload
+click:[data-li="2-Conv1=="] [data-lid]
+see:Done: Mark Example
+wait:1800
+reload:2500
+see:LinkedIn to answer
+eval:!document.querySelector('#lir .row.done')

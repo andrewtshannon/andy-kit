@@ -4,6 +4,16 @@ eval:document.getElementById('tdh').textContent==='Tasks due'&&document.querySel
 sql:FROM open_tasks t LEFT JOIN .* t.due_on<=date\('now'\) ORDER BY t.due_on DESC
 eval:[...document.querySelectorAll('#td .tag')].map(x=>x.textContent).join('|')==='85d late|123d late|Today'
 see:Another call + share memo
+# the person leads, then late, then the firm, like Inbox (Andy 25 Dec 2026)
+eval:[...document.querySelector('#td [data-td="r0"] .who').children].map(x=>x.textContent).join('|')==="Ryan Rathman|85d late|Pennsylvania Public School Employees' Retirement System"
+# rows and boxes in Inbox and Tasks due are the same height at his widths
+size:1000
+eval:(h=>new Set(h).size===1)([...document.querySelectorAll('#next .row[data-t],#td [data-td]')].map(x=>Math.round(x.getBoundingClientRect().height)))
+eval:(b=>Math.abs(b('next').bottom-b('td').bottom)<1)(i=>document.getElementById(i).getBoundingClientRect())
+size:700
+eval:(h=>new Set(h).size===1)([...document.querySelectorAll('#next .row[data-t],#td [data-td]')].map(x=>Math.round(x.getBoundingClientRect().height)))
+eval:(b=>Math.abs(b('next').bottom-b('td').bottom)<1)(i=>document.getElementById(i).getBoundingClientRect())
+size:1280
 see:Show 9 more
 # a name or task is never markup
 eval:!document.querySelector('#td img')&&!document.querySelector('#td .sub2 b')
@@ -13,7 +23,10 @@ wait:600
 sql:UPDATE reminders SET done_at=datetime\('now'\),done_why='done' WHERE id=\? AND done_at IS NULL \["r0"\]
 sql:INSERT INTO changes .*VALUES .*'reminder'.*\["r0",null,"done","Ticked in Tasks due on Home"\]
 eval:!document.querySelector('[data-td="r0"]')&&document.getElementById('nFu').textContent==='11'
-see:Done: Pennsylvania Public School
+see:Done: Ryan Rathman
+# the Undo row stands in for a task, so the box doesn't jump; the name is never cut while the firm can give way
+eval:document.querySelectorAll('#td [data-td]').length===2&&Math.abs(document.getElementById('next').offsetHeight-document.getElementById('td').offsetHeight)<2
+eval:[...document.querySelectorAll('#td .who b')].every(b=>b.scrollWidth<=b.clientWidth)
 eval:(b=>b('#td .row.done button').right<=b('#td').right-15)(s=>document.querySelector(s).getBoundingClientRect())
 wait:1800
 eval:window.__sql.filter(s=>/^WITH due AS/.test(s)).length===2
@@ -23,6 +36,8 @@ sql:UPDATE reminders SET done_at=NULL,done_why=NULL WHERE id=\?
 eval:document.querySelector('#td [data-td]').dataset.td==='r0'&&document.getElementById('nFu').textContent==='12'&&!document.querySelector('#td .row.done')
 # the tile lists every task (Andy 25 Dec 2026: it opened the plain Firms list)
 click:#tdGo
+# opened up: the Inbox box keeps its own height
+eval:document.getElementById('next').getBoundingClientRect().height<400
 eval:document.querySelectorAll('#td [data-td]').length===12&&!document.querySelector('[data-tdmore]')
 # the firm opens in Firms on that person
 eval:(document.addEventListener('click',e=>{if(e.target.closest('a'))e.preventDefault()}),true)
@@ -39,3 +54,4 @@ eval:(b=>b('next').top<b('td').top&&b('td').top<b('cal').top&&b('td').left===b('
 reload:50:Cloudflare
 wait:800
 see:Couldn't reach the database
+# sections sit 20px apart (Andy 25 Dec 2026), one variable

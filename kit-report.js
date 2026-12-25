@@ -41,9 +41,16 @@
  +".kr-h{position:relative;display:inline-flex;gap:var(--s2);margin-left:auto}";
  d.head.appendChild(css);
  var ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.3a2.6 2.6 0 0 1 5 .9c0 1.7-2.5 2.1-2.5 3.8"/><path d="M12 17.2v.01"/></svg>';
- /* where he was: the box he typed in and the place in its text */
- var mark=function(){var a=d.activeElement;if(!a||a===d.body||a===btn)return null;var s=getSelection(),r=a.isContentEditable&&s.rangeCount?s.getRangeAt(0).cloneRange():null;return {a:a,r:r};};
- var goBack=function(){var b=back;back=null;if(!b||!b.a.isConnected){if(btn&&btn.isConnected)btn.focus({preventScroll:true});return;}b.a.focus({preventScroll:true});if(b.r)try{var s=getSelection();s.removeAllRanges();s.addRange(b.r);}catch(e){}};
+ /* where he was: the box he typed in and the place in its text. A page may redraw that box when it loses focus (Outreach cards), so it is found again by its name and the place is counted in characters */
+ var sel=function(a){if(a.id)return "#"+CSS.escape(a.id);var s=a.tagName.toLowerCase();["data-id","data-k","data-kf","data-f","data-ef","name","aria-label"].forEach(function(k){var v=a.getAttribute(k);if(v!=null)s+="["+k+'="'+CSS.escape(v)+'"]';});return s;};
+ var mark=function(){var a=d.activeElement;if(!a||a===d.body||a===btn)return null;var o={a:a,s:sel(a)},g=getSelection();
+  if(a.isContentEditable&&g.rangeCount&&a.contains(g.anchorNode)){var r=g.getRangeAt(0),q=d.createRange();q.selectNodeContents(a);q.setEnd(r.startContainer,r.startOffset);o.from=q.toString().length;o.to=o.from+r.toString().length;}
+  else if("selectionStart" in a)try{o.from=a.selectionStart;o.to=a.selectionEnd;}catch(e){}
+  return o;};
+ var spotIn=function(el,n){var w=d.createTreeWalker(el,NodeFilter.SHOW_TEXT),t,last=null;while((t=w.nextNode())){last=t;if(n<=t.length)return [t,n];n-=t.length;}return last?[last,last.length]:[el,0];};
+ var goBack=function(){var b=back,a;back=null;if(b){a=b.a.isConnected?b.a:null;if(!a)try{var L=d.querySelectorAll(b.s);if(L.length===1)a=L[0];}catch(e){}}
+  if(!a){if(btn&&btn.isConnected)btn.focus({preventScroll:true});return;}
+  a.focus({preventScroll:true});if(b.from!=null)try{if(a.isContentEditable){var r=d.createRange(),x=spotIn(a,b.from),y=spotIn(a,b.to),g=getSelection();r.setStart(x[0],x[1]);r.setEnd(y[0],y[1]);g.removeAllRanges();g.addRange(r);}else a.setSelectionRange(b.from,b.to);}catch(e){}};
  var put=function(el){if(!el.isConnected)d.body.appendChild(el);var b=btn&&btn.isConnected?btn.getBoundingClientRect():{bottom:0,right:innerWidth};el.style.top=Math.max(0,b.bottom)+"px";el.style.marginTop="var(--s2)";el.style.right=Math.max(0,Math.min(innerWidth-b.right,innerWidth-el.offsetWidth-8))+"px";el.style.maxWidth="calc(100vw - 2*var(--s2))";};
  var close=function(focus){if(!box)return;box.remove();box=null;if(btn)btn.setAttribute("aria-expanded","false");if(focus)goBack();else back=null;};
  var said=function(t){var n=d.createElement("div");n.className="kr kr-ok";n.setAttribute("role","status");n.textContent=t;put(n);setTimeout(function(){n.remove();},2500);};

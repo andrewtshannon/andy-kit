@@ -9,9 +9,12 @@ eval:kitCompose.review(rows[0].id,document.querySelector('article.item kit-msg.d
 eval:(()=>{const el=document.querySelector('article.item kit-msg.draft');el.focus();const w=document.createTreeWalker(el,4),n=w.nextNode(),r=document.createRange();r.setStart(n,3);r.collapse(true);const s=getSelection();s.removeAllRanges();s.addRange(r);window.__was=el.value;return true})()
 click:#krb
 type:#krw:odd line in the draft
+eval:(window.__old=document.querySelector('article.item kit-msg.draft'),render(),!window.__old.isConnected)
 click:[data-kr=save]
 wait:400
 see:Saved
 eval:document.querySelector('article.item kit-msg.draft').value===window.__was
+# a card redrawn while the report is open (the page's 15s refresh): the cursor still comes back to the same place
+eval:document.activeElement===document.querySelector('article.item kit-msg.draft')&&(document.execCommand('insertText',false,'Q'),document.querySelector('article.item kit-msg.draft').value===window.__was.slice(0,3)+'Q'+window.__was.slice(3))
 eval:(c=>c.open.card===rows[0].id&&c.open.view==='cards'&&!!c.open.list&&c.draft.text===window.__was&&/@/.test(c.draft.to)&&c.draft.check.flags.includes('Test flag')||JSON.stringify(c))(JSON.parse(JSON.parse(/ (\["[a-z0-9]{12,}".*)$/.exec(window.__sql.filter(x=>/INTO reports/.test(x)).pop())[1])[4]))
 sql:UPDATE reports SET ctx=json_set\(ctx,'\$\.draft\.claude',\(SELECT claude_text FROM draft_pairs WHERE thread_id=\?

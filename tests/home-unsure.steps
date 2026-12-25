@@ -1,6 +1,6 @@
 # Unknown address at a CRM firm = a question, never filed by its domain (Andy 24 Dec 2026)
 wait:2000
-click:[data-sgmore]
+click:#sg [data-more]
 # always asked, even with a low score; no firm and a low score stays hidden
 see:Is John Tilak at
 see:Harvard ↗
@@ -21,7 +21,7 @@ click:[data-sg="jt@harvard.edu"] [data-sga=no]
 wait:800
 sql:INSERT OR IGNORE INTO contact_blocks .*"jt@harvard.edu"
 see:Not at Harvard: John Tilak
-click:[data-sgundo]
+click:#sg .row.done button
 wait:500
 sql:UPDATE contact_sugg SET status='open'
 # Add: a new contact at the firm

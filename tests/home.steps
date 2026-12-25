@@ -41,5 +41,7 @@ sql:INSERT INTO page_prefs .*"open_firm"
 # plain Firms address: opens in the same panel, the click's hand-off picks the firm (Andy 24 Dec 2026)
 eval:/artifact\/KMcDTRMx5RT8ddCNv6GpZF$/.test(document.querySelector('#cn a[data-cn]').getAttribute('href'))
 # Tasks due and Contact next leave out automatic playbook steps (Andy 22 Dec 2026)
-sql:FROM open_tasks WHERE due_on
+sql:FROM open_tasks t LEFT JOIN
 sql:FROM open_tasks r WHERE
+# tiles: steps due read on its own (25 Dec 2026)
+eval:document.getElementById("nSeq").textContent==="1"

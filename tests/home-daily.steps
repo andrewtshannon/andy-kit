@@ -1,0 +1,44 @@
+# Home as Andy's daily page (refactor, 25 Dec 2026): what broke or could go stale. Run with --data tests/home-tasks.json
+wait:1500
+# an archived email stays gone when the list is redrawn, and the next one takes its place
+click:#next [data-t="t0"] [data-act=arch]
+wait:500
+eval:!document.querySelector('[data-t="t0"]')&&document.getElementById('nRep').textContent==='3'
+eval:(window.dispatchEvent(new Event('kit-names')),!document.querySelector('[data-t="t0"]'))
+click:#next .row.done button
+wait:500
+eval:!!document.querySelector('[data-t="t0"]')&&document.getElementById('nRep').textContent==='4'&&window.__calls.includes('Gmail/label_thread')
+# the Going quiet tile opens its own firms, and its number is that list
+eval:document.getElementById('nQuiet').textContent==='1'
+click:#qtGo
+wait:300
+eval:document.querySelectorAll('#cn .row').length===1&&/Quiet 45d/.test(document.getElementById('cn').innerText)&&/going quiet/.test(document.getElementById('cnh').innerText)
+click:[data-cnall]
+eval:document.querySelectorAll('#cn a[data-cn]').length===3&&document.querySelector('[data-cnall]').hidden
+# every button has the page's font; the top row is one line at his widths
+eval:new Set([...document.querySelectorAll('button')].filter(b=>b.offsetParent).map(b=>getComputedStyle(b).fontFamily)).size===1
+size:700
+eval:document.querySelector('nav').getBoundingClientRect().height<56
+size:600
+eval:document.querySelector('nav').getBoundingClientRect().height<56&&document.documentElement.scrollWidth<=600
+size:1280
+# coming back after 10 minutes reads everything again; not before, and never over an open form
+eval:(window.__n=()=>window.__sql.filter(s=>/FROM open_tasks t LEFT JOIN/.test(s)).length,window.__a=__n(),document.dispatchEvent(new Event('visibilitychange')),true)
+wait:300
+eval:__n()===__a
+eval:(d=>(Date.now=()=>d()+11*6e4,true))(Date.now.bind(Date))
+eval:(document.dispatchEvent(new Event('visibilitychange')),true)
+wait:500
+eval:__n()===__a+1&&window.__calls.filter(c=>c==='Google Calendar/list_events').length===2
+# a saved copy survives text that reads like an error, and an outage keeps it, says so, and offers a retry
+eval:(document.querySelector('#td .sub2').textContent="Couldn't meet, Loading dock call",true)
+wait:1900
+eval:/Loading dock/.test(JSON.parse(localStorage.home_snap_v2).td.h)&&!/SECRET|data-wait|data-err/.test(localStorage.home_snap_v2)
+reload:50:Cloudflare
+wait:1200
+eval:document.getElementById('td').classList.contains('snap')&&/Loading dock/.test(document.getElementById('td').innerText)&&!document.getElementById('lost').hidden
+see:Couldn't reach the database. Greyed parts are the last copy.
+eval:(sessionStorage.__fail='',true)
+click:[data-retry]
+wait:1200
+eval:document.getElementById('lost').hidden&&!document.getElementById('td').classList.contains('snap')&&/Ryan Rathman/.test(document.getElementById('td').innerText)

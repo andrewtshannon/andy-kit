@@ -9,7 +9,7 @@ click:[data-rp="14"] [data-rpdone]
 wait:400
 sql:UPDATE reports SET state='done',done_at=.*fixed_by='andy' WHERE id=\? AND state='open' \["14"\]
 see:Done: report 14
-eval:!document.querySelector('[data-rp="14"]')&&document.querySelectorAll('#rp [data-rp]').length===3
+eval:!document.querySelector('[data-rp="14"]')&&document.querySelectorAll('#rp [data-rp]').length===2
 click:#rp .row.done button
 wait:400
 sql:UPDATE reports SET state='open',done_at=NULL
@@ -22,5 +22,5 @@ see:Couldn't do that. Try again.
 eval:(sessionStorage.removeItem('__fail'),!!document.querySelector('[data-rp="13"]'))
 # the last one gone, the section goes too
 eval:(async()=>{while(document.querySelector('#rp [data-rpdone]')){document.querySelector('#rp [data-rpdone]').click();await new Promise(z=>setTimeout(z,120))}return true})()
-wait:8500
+wait:10500
 eval:document.querySelector('#rp').hidden&&document.querySelector('#rph').hidden

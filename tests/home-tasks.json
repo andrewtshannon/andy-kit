@@ -292,7 +292,7 @@
    ]
   ],
   [
-   "SELECT \\(SELECT count",
+   "SELECT count\\(\\*\\) seq",
    [
     {
      "fu": 3,

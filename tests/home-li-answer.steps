@@ -5,7 +5,7 @@ eval:document.querySelectorAll('#lir [data-li]').length===3
 eval:document.querySelector('#lir [data-li] b').textContent==='Newton Fresh'
 eval:/New/.test(document.querySelector('#lir [data-li]').innerText)
 eval:/^5 waiting . 3 left out \(sign-offs, Not a fit\) . LinkedIn checked/.test(document.getElementById('lirf').textContent)
-click:[data-limore]
+click:#lir [data-more]
 eval:document.querySelectorAll('#lir [data-li]').length===5
 eval:!/Zoe Thumb|Sam Thanks|Nora Notfit|null|undefined|duplicate row/.test(document.getElementById('lir').innerText)
 eval:!document.querySelector('#lir .lit b')

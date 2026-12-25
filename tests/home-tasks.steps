@@ -38,7 +38,7 @@ eval:document.querySelector('#td [data-td]').dataset.td==='r0'&&document.getElem
 click:#tdGo
 # opened up: the Inbox box keeps its own height
 eval:document.getElementById('next').getBoundingClientRect().height<400
-eval:document.querySelectorAll('#td [data-td]').length===12&&!document.querySelector('[data-tdmore]')
+eval:document.querySelectorAll('#td [data-td]').length===12&&!document.querySelector('#td [data-more]')
 # the firm opens in Firms on that person
 eval:(document.addEventListener('click',e=>{if(e.target.closest('a'))e.preventDefault()}),true)
 click:#td [data-td="r1"] a[data-cn]

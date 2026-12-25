@@ -8,6 +8,6 @@ click:[data-t="th1"] [data-act=arch]
 wait:600
 eval:window.__calls.includes('Gmail/unlabel_thread')
 see:Archived: Sian Orr
-click:[data-t="th1"] [data-undo]
+click:#next .row.done button
 wait:600
 eval:window.__calls.includes('Gmail/label_thread')

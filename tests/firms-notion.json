@@ -179,44 +179,9 @@
      "ps": "p_TEST1"
     }
    ]
-  ],
-  [
-   "FROM notion_notes WHERE firm_id IS NULL",
-   [
-    {
-     "id": "425c2b956f4480d4a893ca269f495604",
-     "at": "2026-11-01",
-     "title": "1 Nov \u201826 - Alex (ex Test Capital)",
-     "who": "Alex",
-     "org": "ex Test Capital",
-     "url": "https://app.notion.com/p/425c2b956f4480d4a893ca269f495604",
-     "created": "2026-11-01"
-    }
-   ]
   ]
  ],
  "calls": {
-  "Notion/notion-query-data-sources": {
-   "results": [
-    {
-     "Name": "4 Dec \u201826 - Alex Example (Test Capital)",
-     "Created": "2026-12-04T13:39:55.000Z",
-     "url": "https://app.notion.com/p/42cc2b956f44803fabbbe542deedeab9"
-    },
-    {
-     "Name": "Someone Unknown",
-     "Created": "2026-11-01T10:00:00.000Z",
-     "url": "https://app.notion.com/p/425c2b956f4480d4a893ca269f495604"
-    },
-    {
-     "Name": "3 Dec \u201826 - Alex (Test Capital FO)",
-     "Created": "2026-12-03T10:00:00.000Z",
-     "url": "https://app.notion.com/p/42cc2b956f44803fabbbe542deedeab8"
-    }
-   ],
-   "has_more": false,
-   "next_cursor": null
-  },
   "Notion/notion-fetch": {
    "title": "4 Dec",
    "text": "<page>\nDiscussed pod model.\nNext: send deck.\n</page>"

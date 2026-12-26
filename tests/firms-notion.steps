@@ -1,11 +1,8 @@
-# Firms: Notion meeting notes sync into touches, show in the stream, Show notes reads the note (20 Dec 2026)
+# Firms: Notion meeting notes show in the stream and Show notes reads the note. The page never reads the Meetings database or files a note itself: the podvc.com Worker does (podvc-site src/notion.js, 26 Dec 2026)
 see:Test Capital
 wait:5000
-sql:INSERT OR IGNORE INTO touches .*'note','none'.*'notion'
-sql:INSERT INTO notion_notes .*'Someone Unknown'.*NULL,NULL,NULL,NULL
-sql:INSERT INTO notion_notes .*'Test Capital FO'.*'firm\+person'
-sql:FROM notion_notes WHERE firm_id IS NULL
-sql:INSERT INTO page_prefs .*"notion-sync"
+eval:!window.__sql.some(s=>/INTO notion_notes|FROM notion_notes WHERE firm_id IS NULL|notion-sync/i.test(s))
+eval:!JSON.stringify(window.__calls).includes('notion-query-data-sources')
 click:text=Test Capital
 wait:800
 see:Show notes

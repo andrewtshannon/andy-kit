@@ -8,3 +8,6 @@ sql:FROM outreach_cards c JOIN touch_people tp
 # one line per message or meeting, newest first (24 Dec 2026)
 eval:(b=>b.querySelectorAll('.hist>div').length===5&&/Pat: RE: Chat/.test(b.innerText)&&/Notion note/.test(b.innerText)&&!b.querySelector('img'))(document.querySelector('[data-hist]'))||document.querySelector('[data-hist]').innerText
 eval:/✓ Email/.test(document.querySelector('.chs').innerText)&&!!document.querySelector('.chs a[href*="app.notion.com"]')
+# date at the right in brackets, year only when over a year old; their name in the link color, yours not (26 Dec 2026)
+eval:[...document.querySelectorAll('.hist .hr')].every(r=>/^\(\d{1,2} [A-Z][a-z]{2}( \d\d)?\)$/.test(r.children[2].innerText))&&histDay(new Date(Date.now()-400*864e5).toISOString()).length>histDay(new Date().toISOString()).length
+eval:(n=>!!n&&n.innerText==='Pat:'&&getComputedStyle(n).color!==getComputedStyle(n.closest('.hr').children[2]).color)(document.querySelector('.hist .hn'))

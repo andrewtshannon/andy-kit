@@ -73,6 +73,8 @@ async def main(a):
         base = f"http://127.0.0.1:{srv.server_address[1]}/"
         await pg.route("**/*", lambda r: r.continue_() if r.request.url.startswith(base) else r.abort())   # the page and its own files only: no network
         await pg.add_init_script(STUB.replace("__DATA__", json.dumps(data)))
+        # sends are held outside playbook hours (25 Dec 2026): tests run as on a Tuesday 15:00 UTC whatever day it is; a test of the hold sets its own
+        await pg.add_init_script("window.__sendClock=Date.parse('2027-01-12T15:00:00Z')")
         await pg.goto(base + pathlib.Path(a.page).name)
         await pg.wait_for_timeout(1500)
         for st in a.step or []:

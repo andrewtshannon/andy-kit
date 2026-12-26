@@ -61,12 +61,14 @@ window.kitCompose=(function(){
   [/(^|\n)[ \t>]*On [^\n]{4,200}(\n[^\n]{0,160}){0,2}?\bwrote:/,/(^|\n)[ \t]*_{8,}/,/(^|\n)-{3,} ?(Original|Forwarded) /i,/(^|\n)\*?From:\*? [^\n]+\n[\s\S]{0,200}?(Sent|Date|To):/,/(^|\n)>/,/(^|\n)(Sent from my |Get Outlook for )/].forEach(re=>{const m=t.match(re);if(m)t=t.slice(0,m.index)});
   return t.replace(/[ \t]+\n/g,"\n").replace(/\n{3,}/g,"\n\n").trim()}
  async function gm(tool,input){const r=await kitG.call("Gmail",tool,input,{ms:12000,noQueue:1});let p=r&&r.payload;if(!p&&r&&r.content)p=(r.content.find(x=>x.type==="text")||{}).text;if(typeof p==="string")p=JSON.parse(p);return p||{}}
+ /* An out-of-office is not a reply (Andy 25 Dec 2026), unless it says they have left the firm */
+ const isAuto=(subject,text)=>/^\s*(?:re:\s*)?(?:automatic reply|auto[- ]?reply|autoreply|automatische antwort|autosvar|réponse automatique|out of (?:the )?office|ooo\b)/i.test(subject||'')&&!/no longer|has left|have left|left the|retired/i.test(text||'');
  function mails(o,fresh){const em=(o.emails||[]).map(x=>String(x||'').trim()).filter(okm).slice(0,4),k=(o.threadId||"")+"|"+em.join(),c=MC.get(k);if(c&&!(fresh&&Date.now()-c.t>(+fresh>1?+fresh:60000)))return c.p;if(!X.mcp())return Promise.reject(new Error("Gmail isn't connected"));
   const p=(async()=>{const ids=new Set();if(o.threadId)ids.add(o.threadId);
-   if(em.length)(await Promise.all([`from:(${em.join(" OR ")})`,`in:sent to:(${em.join(" OR ")})`].map((query,i)=>gm("search_threads",{query,pageSize:i+1,view:"THREAD_VIEW_IDS_ONLY"})))).forEach(x=>(x.threads||[]).forEach(t=>t.id&&ids.add(t.id)));
+   if(em.length)(await Promise.all([`from:(${em.join(" OR ")})`,`in:sent to:(${em.join(" OR ")})`].map((query,i)=>gm("search_threads",{query,pageSize:i?2:3,view:"THREAD_VIEW_IDS_ONLY"})))).forEach(x=>(x.threads||[]).forEach(t=>t.id&&ids.add(t.id)));
    const L=[...ids],T=await Promise.all(L.map(id=>gm("get_thread",{threadId:id}))),all=[];
-   T.forEach((t,i)=>(t.messages||[]).forEach(m=>{const from=String(m.sender||"");if(/mailer-daemon|postmaster/i.test(from)||m.id&&all.some(x=>x.id===m.id))return;all.push({id:m.id,th:L[i],me:isMe(from),sender:from,toRecipients:m.toRecipients||[],ccRecipients:m.ccRecipients||[],from,name:kitG.who(m,from,{guess:false})||from,date:m.date,subject:m.subject||"",text:mailBody(m.plaintextBody||m.snippet)})}));
-   all.sort((a,b)=>Date.parse(b.date)-Date.parse(a.date));return {them:all.find(m=>!m.me)||null,mine:all.find(m=>m.me)||null,mineAll:all.filter(m=>m.me).slice(0,2),last:o.threadId&&all.find(m=>m.th===o.threadId)||null,threadThem:o.threadId&&all.find(m=>!m.me&&m.th===o.threadId)||null}})();
+   T.forEach((t,i)=>(t.messages||[]).forEach(m=>{const from=String(m.sender||"");if(/mailer-daemon|postmaster/i.test(from)||m.id&&all.some(x=>x.id===m.id))return;all.push({id:m.id,th:L[i],me:isMe(from),sender:from,toRecipients:m.toRecipients||[],ccRecipients:m.ccRecipients||[],from,name:kitG.who(m,from,{guess:false})||from,date:m.date,subject:m.subject||"",text:mailBody(m.plaintextBody||m.snippet)});const x=all[all.length-1];x.auto=!x.me&&isAuto(x.subject,x.text)}));
+   all.sort((a,b)=>Date.parse(b.date)-Date.parse(a.date));return {them:all.find(m=>!m.me&&!m.auto)||null,mine:all.find(m=>m.me)||null,mineAll:all.filter(m=>m.me).slice(0,2),last:o.threadId&&all.find(m=>m.th===o.threadId)||null,threadThem:o.threadId&&all.find(m=>!m.me&&!m.auto&&m.th===o.threadId)||null}})();
   MC.set(k,{t:Date.now(),p});p.catch(()=>{const x=MC.get(k);if(x&&x.p===p)MC.delete(k)});return p}
  /* a reply keeps the thread's people: To = who wrote last (or the people Andy last wrote to), Cc = everyone else on that message, less Andy (24 Dec 2026: Danish's reply dropped Nick and Ather) */
  function people(m){m=m||{};const bare=x=>{const a=String(x||'').match(/<([^>]+)>/);return (a?a[1]:String(x||'')).trim()},seen=new Set(),u=l=>(l||[]).map(bare).filter(x=>{const k=x.toLowerCase();if(!okm(x)||isMe(x)||seen.has(k))return false;seen.add(k);return true});
@@ -307,11 +309,21 @@ Two lists. EDITS: changes to the text itself, each quoting the exact words as th
  async function outboxOn(){return !!(window.kitDB&&kitDB.outbox&&await kitDB.outbox.on())}
  function outbox(input){return kitDB.outbox.send(Object.assign({src:X.src||'page'},input))}
  /* ---- Send later (Andy, 24 Dec 2026: "yes build send later"). The clock beside Send opens times under the message, in the reader's own time zone. A picked time writes one outbox row, state 'scheduled'; the podvc.com Worker looks once more when its minute comes (a reply, a booking, an email Andy sent since) and sends it, or holds it and says why, with no page open. Until then the message is locked here and shows its time, with Change time and Cancel. Same checks as Send. ---- */
- const SC=new Map(),LO=new Map(),LP=new Map(),HOL=/-(12-2[456]|12-31|01-01)$/;let scT=0;
+ const SC=new Map(),LO=new Map(),LP=new Map();let scT=0;
+ /* Send hold (Andy 25 Dec 2026, after a follow-up left on Christmas Day): every page but Inbox sends an email only when a playbook would: its weekdays, its hours in the reader's time zone, not on its holidays. Read from the active playbooks (pipelines), the one home. Send later is the way through; no override. */
+ const WIN={days:[1,2,3,4,5],from:'08:00',to:'18:00',ranges:[['12-24','12-26'],['12-31','01-01']],dates:[]};let WN=WIN,WP=null;
+ const sendNow=()=>+window.__sendClock||Date.now();
+ const daysOf=s=>{const D=['sun','mon','tue','wed','thu','fri','sat'],ix=x=>D.indexOf(String(x).trim().slice(0,3).toLowerCase()),out=[];String(s||'').split(',').forEach(p=>{const [a,b]=p.split('-').map(ix);if(a<0)return;for(let i=a;;i=(i+1)%7){out.push(i);if(i===(b>=0?b:a))break}});return out.length?out:WIN.days};
+ function win(){if(!X.d1||!X.mcp())return Promise.resolve(WN);return WP||(WP=db("SELECT send_days,skip_ranges,skip_dates,win_start,win_end FROM pipelines WHERE active=1 ORDER BY id LIMIT 1",[]).then(r=>{const x=r&&r[0],J=(v,d)=>{try{const a=JSON.parse(v);return Array.isArray(a)?a:d}catch(e){return d}};if(x&&x.send_days)WN={days:daysOf(x.send_days),from:x.win_start||WIN.from,to:x.win_end||WIN.to,ranges:J(x.skip_ranges,WIN.ranges),dates:J(x.skip_dates,[])};return WN}).catch(()=>{WP=null;return WN}))}
+ const dayOff=(d,w)=>{const md=d.slice(5),g=new Date(d+'T12:00:00Z').getUTCDay();return w.ranges.some(([a,b])=>a<=b?md>=a&&md<=b:md>=a||md<=b)||w.dates.includes(d)?'a holiday':!w.days.includes(g)?'the weekend':''};
+ const quietAt=(t,tz,w)=>{const a=wall(t,tz),off=dayOff(a.d,w);return off?`it's ${off} for them`:a.hm<w.from||a.hm>=w.to?`it's ${clock(t,tz)} for them, outside ${w.from} to ${w.to}`:''};
+ async function tzOf(em){const r=em?await cap(db("SELECT p.tz FROM identities i JOIN people p0 ON p0.id=i.person_id JOIN people p ON p.id=COALESCE(p0.merged_into,p0.id) WHERE i.kind='email' AND i.value=? AND COALESCE(p.tz,'')<>'' LIMIT 1",[String(em).toLowerCase()]),4000,[]):[];const z=r&&r[0]&&r[0].tz;return okTz(z)?z:''}
+ /* '' = fine to send now; otherwise why not */
+ async function held(to){if(X.src==='inbox')return '';const w=await win(),tz=await tzOf((to||[])[0])||UK;return quietAt(sendNow(),tz,w)}
  const schedOf=(key,th)=>[...SC.values()].find(r=>r.state!=='held'&&(r.key===key||(th&&r.th===th))),heldOf=key=>[...SC.values()].find(r=>r.state==='held'&&r.key===key);
  const whenOf=(at,tz)=>{const t=Date.parse(at),z=okTz(tz)?tz:UK,a=wall(t,z),b=wall(t,UK);return `${dayName(a.d)}, ${clock(t,z)} ${zoneName(z)}`+(a.d===b.d&&a.hm===b.hm?'':` (${a.d===b.d?'':dayName(b.d)+' '}${clock(t,UK)} yours)`)};
  /* 9am and 2pm on the next working day, then 9am on the next week's first; no weekends or the playbooks' holiday days */
- function slots(tz){const out=[],from=wall(Date.now(),tz).d,day=i=>new Date(Date.parse(from+'T12:00:00Z')+i*DAY).toISOString().slice(0,10),wk=d=>{const g=new Date(d+'T12:00:00Z').getUTCDay();return g&&g<6&&!HOL.test(d)};
+ function slots(tz){const out=[],from=wall(Date.now(),tz).d,day=i=>new Date(Date.parse(from+'T12:00:00Z')+i*DAY).toISOString().slice(0,10),wk=d=>!dayOff(d,WN);
   for(let i=0;i<21&&out.length<2;i++)if(wk(day(i)))for(const h of ['09:00','14:00']){const t=utcOf(day(i),h,tz);if(out.length<2&&t>Date.now()+6e5)out.push(t)}
   const l=wall(out[out.length-1],tz).d,g=(new Date(l+'T12:00:00Z').getUTCDay()+6)%7;for(let i=0;i<30;i++){const d=day(i);if(Date.parse(d)>=Date.parse(l)+(7-g)*DAY&&wk(d)){out.push(utcOf(d,'09:00',tz));break}}return out}
  async function loadSC(){if(!X.d1||!X.mcp())return;let rs;try{rs=await db("SELECT id,src,to_email,reply_thread_id th,send_at,state,why,ctx FROM outbox WHERE send_at IS NOT NULL AND (state IN ('scheduled','queued','claimed') OR (state IN ('held','failed') AND send_at>=?) OR (state='sent' AND json_extract(ctx,'$.draft') IS NOT NULL)) ORDER BY send_at",[new Date(Date.now()-7*DAY).toISOString()])}catch(e){return}
@@ -337,10 +349,9 @@ Two lists. EDITS: changes to the text itself, each quoting the exact words as th
   h.innerHTML=H}
  const yours=x=>{const z=x.tz||UK;if(!x.d||!x.t)return '';const t=utcOf(x.d,x.t,z);return z===UK||wall(t,UK).hm===x.t?zoneName(z):`${zoneName(z)}, ${wall(t,UK).d===x.d?'':dayName(wall(t,UK).d)+' '}${clock(t,UK)} yours`};
  /* o = {key,emails,th,facts,make:async()=>({input,o,ctx}) or throws with what's missing,done:row=>{}} */
- async function later(o){LO.set(o.key,o);if(LP.has(o.key)){LP.delete(o.key);later1(o.key);return}
-  const L={tz:undefined,d:'',t:'09:00',msg:''};LP.set(o.key,L);later1(o.key);const el=(AT.get(o.key)||{}).el;if(el&&el._sc)el._sc.scrollIntoView({block:'nearest'});
-  const em=(o.emails||[]).map(x=>String(x).toLowerCase()),r=em.length?await cap(db("SELECT p.tz FROM identities i JOIN people p0 ON p0.id=i.person_id JOIN people p ON p.id=COALESCE(p0.merged_into,p0.id) WHERE i.kind='email' AND i.value=? AND COALESCE(p.tz,'')<>'' LIMIT 1",[em[0]]),4000,[]):[];
-  const z=r&&r[0]&&r[0].tz;L.tz=okTz(z)?z:'';L.d=wall(slots(L.tz||UK)[0],L.tz||UK).d;later1(o.key)}
+ async function later(o){LO.set(o.key,o);if(LP.has(o.key)){if(o.note){LP.get(o.key).msg=o.note;later1(o.key);return}LP.delete(o.key);later1(o.key);return}
+  const L={tz:undefined,d:'',t:'09:00',msg:o.note||''};LP.set(o.key,L);later1(o.key);const el=(AT.get(o.key)||{}).el;if(el&&el._sc)el._sc.scrollIntoView({block:'nearest'});
+  await win();L.tz=await tzOf((o.emails||[])[0]);L.d=wall(slots(L.tz||UK)[0],L.tz||UK).d;later1(o.key)}
  async function laterAct(key,a){const L=LP.get(key),o=LO.get(key);
   if(a==='x'){LP.delete(key);later1(key);return}
   if(a==='chg'){if(L){LP.delete(key);later1(key)}else{const on=schedOf(key);later(o||{key,emails:[on.to_email.split(',')[0].trim()],th:on.th})}return}
@@ -349,6 +360,7 @@ Two lists. EDITS: changes to the text itself, each quoting the exact words as th
   if(!L||L.busy)return;
   const at=a==='go'?(L.d&&L.t?new Date(utcOf(L.d,L.t,L.tz||UK)).toISOString():''):a==='any'?L.any:a.slice(3),say=(m,err,any)=>{Object.assign(L,{msg:m,err:err?1:0,any:any||'',busy:0});later1(key)};
   if(!at)return say('Pick a day and a time.',1);if(Date.parse(at)<Date.now()+12e4)return say('That time has passed. Pick a later one.',1);if(Date.parse(at)>Date.now()+180*DAY)return say('That is more than 6 months away. Pick an earlier day.',1);
+  if(X.src!=='inbox'){const q=quietAt(Date.parse(at),L.tz||UK,await win());if(q)return say(`Pick another time: ${q.replace("it's",'then is')}.`,1)}
   L.busy=1;L.msg='';L.any='';const on=schedOf(key);
   try{if(on){L.msg='Changing the time…';later1(key);await db("UPDATE outbox SET send_at=?, ctx=json_set(ctx,'$.tz',?) WHERE id=? AND state='scheduled'",[at,L.tz||'',on.id]);LP.delete(key);await loadSC();const n=SC.get(on.id);if(!n||n.send_at!==at)throw new Error('it is already going out');X.notice(`Moved to ${whenOf(at,L.tz)}.`);return}
    L.msg='Checking message…';later1(key);const m=await o.make(),bx=(AT.get(key)||{}).el,text=(bx?bx.value:String(m.input.body||'')).trim();if(!text)return say('Write the message first.',1);if(/\[link\]|\{\{/i.test(text)||/\[(?![^\]]+\]\(https?:\/\/)/.test(text))return say('There is still a blank in [brackets] to fill in. Fill or cut it, then pick a time.',1);
@@ -372,7 +384,7 @@ Two lists. EDITS: changes to the text itself, each quoting the exact words as th
  const stop=(why,next)=>Object.assign(new Error(`Not sent. ${why.replace(/[.\s]+$/,'')}. ${next}`),{blocked:1});
  const failText=e=>e&&e.blocked?e.message:e&&/^Send failed/.test(e.message||'')?`Unclear if it went. ${e.message}. Check Gmail Sent before you send it again.`:e&&e.queued?e.message+'.':'Not sent. '+String((e&&(e.message||e.code))||'No answer').replace(/^Not sent[:.]\s*/,'').replace(/[.\s]+$/,'')+'. Fix that, then click Send again.';
  async function send(input,o){const rec={id:Date.now()+'-'+Math.random(),tab:TAB,at:Date.now(),src:X.src,input,o:Object.assign({},o)};note(rec);
-  try{const sc=schedOf(o.key,input.replyThreadId);if(sc)throw stop(`An email ${input.replyThreadId?'in this thread':'to them'} is already scheduled for ${whenOf(sc.send_at,sc.tz)}`,'Cancel that one first, then click Send');if(o.gate){const g=await gate('',o.gate),nw=g.stale.filter(x=>!(o.gate.known||[]).includes(x));if(nw.length)throw stop(nw[0].replace(/: (read it|check) before sending$/,''),'Read it first, then click Send again');if(g.flags.length&&!(o.gate.known||[]).length&&!o.gate.lax)throw stop(g.flags[0],'Click Send again in a moment')}
+  try{const q=await held(input.to);if(q)throw stop(`Sending is on hold: ${q}`,'Use Send later (the clock)');const sc=schedOf(o.key,input.replyThreadId);if(sc)throw stop(`An email ${input.replyThreadId?'in this thread':'to them'} is already scheduled for ${whenOf(sc.send_at,sc.tz)}`,'Cancel that one first, then click Send');if(o.gate){const g=await gate('',o.gate),nw=g.stale.filter(x=>!(o.gate.known||[]).includes(x));if(nw.length)throw stop(nw[0].replace(/: (read it|check) before sending$/,''),'Read it first, then click Send again');if(g.flags.length&&!(o.gate.known||[]).length&&!o.gate.lax)throw stop(g.flags[0],'Click Send again in a moment')}
    return await go(rec)}catch(e){if(!(e&&e.queued))drop(rec.id);throw e}}
  async function go(rec,res){const {input,o}=rec,again=!!res;const r=res||await window.kitCompose.gmail('send',Object.assign({},input,{onRow:dd=>{rec.dd=dd;note(rec)}}));
   let pair={ok:false};if(!(again&&(await db("SELECT 1 x FROM draft_pairs WHERE thread_id=? AND status='sent' AND final_text=? LIMIT 1",[o.key,input.body]).catch(()=>[])).length))pair=await pairs.final(o.key,Object.assign({subject:input.subject,text:input.body},o),'sent');
@@ -465,7 +477,8 @@ Two lists. EDITS: changes to the text itself, each quoting the exact words as th
    const to=split(S.to),cc=split(S.cc);
    if(!to.length||!to.every(okm)||!cc.every(okm)){say('Add a valid To email first.','err');return}
    if(!S.body.trim()){say('Write the message first.','err');return}
-   if(a==='later'){later({key:o.key,emails:to,th:o.replyThreadId,facts,make:async()=>{const t=split(S.to),c=split(S.cc);if(!t.length||!t.every(okm)||!c.every(okm))throw new Error('add a valid To email first');return {input:{to:t,...(c.length?{cc:c}:{}),subject:S.subject,body:S.body,...(o.replyThreadId?{replyThreadId:o.replyThreadId}:{})},o:{key:o.key,proj:o.proj,recipient:o.name,channel:o.channel||'email',person:o.personId}}},done:()=>o.onLater&&o.onLater(split(S.to))});return}
+   let note='';if(a==='send'){const q=await held(to);if(q)note=`Not sent: ${q}. Pick a time.`}
+   if(a==='later'||note){S.armed=false;say(note,note?'err':'');later({note,key:o.key,emails:to,th:o.replyThreadId,facts,make:async()=>{const t=split(S.to),c=split(S.cc);if(!t.length||!t.every(okm)||!c.every(okm))throw new Error('add a valid To email first');return {input:{to:t,...(c.length?{cc:c}:{}),subject:S.subject,body:S.body,...(o.replyThreadId?{replyThreadId:o.replyThreadId}:{})},o:{key:o.key,proj:o.proj,recipient:o.name,channel:o.channel||'email',person:o.personId}}},done:()=>o.onLater&&o.onLater(split(S.to))});return}
    say('');
    const input={to,...(cc.length?{cc}:{}),subject:S.subject,body:S.body};if(o.replyThreadId)input.replyThreadId=o.replyThreadId;
    if(a==='draft'){S.busy=1;draw();say('Saving to Gmail drafts…');
@@ -482,6 +495,6 @@ Two lists. EDITS: changes to the text itself, each quoting the exact words as th
   };
   draw();
  }
- return {later,scheduled:schedOf,loadLater:loadSC,setup,pairs,draft,prep,cleanRaw,mails,mailDay,people,mech,read,gate,near,repeats,review,reviewed,overrode,attach,check,poll,bounced,gmail,send,resume,failText,card,wdist,timing,open,cal:{wall,UK,DAY,read:calRead,free:freeStarts,check:checkTimes,utcOf,clock,zoneName,dayName}};
+ return {later,held,isAuto,scheduled:schedOf,loadLater:loadSC,setup,pairs,draft,prep,cleanRaw,mails,mailDay,people,mech,read,gate,near,repeats,review,reviewed,overrode,attach,check,poll,bounced,gmail,send,resume,failText,card,wdist,timing,open,cal:{wall,UK,DAY,read:calRead,free:freeStarts,check:checkTimes,utcOf,clock,zoneName,dayName}};
 })();
 /*COMPOSE:end*/

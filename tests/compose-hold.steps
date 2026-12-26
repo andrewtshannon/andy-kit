@@ -1,0 +1,20 @@
+# Send hold (Andy 25 Dec 2026): every page but Inbox sends only when a playbook would. Christmas night: the first Send click opens Send later and nothing leaves. Run with --data tests/compose.json
+wait:1200
+eval:(window.__sent=[],window.__sendClock=Date.parse('2026-12-25T23:32:00Z'),kitCompose.setup({mcp:()=>({}),d1:async()=>[],src:'outreach',sampler:()=>async()=>({text:'{"edits":[],"flags":[]}'}),notice:()=>{}}),kitG.call=async(s,t)=>{__sent.push(t);return {payload:{}}},true)
+eval:(async()=>/a holiday/.test(await kitCompose.held(['pat@probe.com'])))()
+# a working Tuesday in UK hours is fine; the same day at night and a Saturday are not
+eval:(async()=>(window.__sendClock=Date.parse('2027-01-12T15:00:00Z'),await kitCompose.held(['a@b.co'])===''))()
+eval:(async()=>(window.__sendClock=Date.parse('2027-01-12T23:00:00Z'),/outside 08:00 to 18:00/.test(await kitCompose.held(['a@b.co']))))()
+eval:(async()=>(window.__sendClock=Date.parse('2027-01-16T12:00:00Z'),/the weekend/.test(await kitCompose.held(['a@b.co']))))()
+# the send() backstop refuses too
+eval:(async()=>{window.__sendClock=Date.parse('2026-12-25T12:00:00Z');try{await kitCompose.send({to:['pat@probe.com'],subject:'x',body:'Hi'},{key:'h1'});return 'sent'}catch(e){return /Not sent\. Sending is on hold/.test(e.message)&&!__sent.some(t=>/send/i.test(t))||e.message}})()
+# the compose panel: Send does not send, Send later opens with the reason
+eval:(()=>{const h=document.createElement('div');h.id='hp';document.body.prepend(h);kitCompose.open(h,{key:'h2',name:'Pat Probe',firm:'',proj:'t',channel:'email',state:{},to:['pat@probe.com'],subject:'Hello',draft:async()=>({}),onSent:()=>{}});const m=h.querySelector('kit-msg');m.value='Hi Pat,\n\nGood to meet you last week, hope the new year starts well.\n\nAndy';m.dispatchEvent(new Event('input',{bubbles:true}));return true})()
+wait:400
+click:#hp [data-kc=send]
+wait:900
+eval:(h=>/Not sent: it's a holiday/.test(h.innerText)&&/Send later/.test(h.innerText)&&!__sent.some(t=>/send/i.test(t)))(document.getElementById('hp'))||document.getElementById('hp').innerText
+# Inbox is exempt
+eval:(async()=>(kitCompose.setup({src:'inbox'}),await kitCompose.held(['a@b.co'])===''))()
+# out-of-office replies are not replies, unless they have left the firm
+eval:kitCompose.isAuto('Automatic reply: [EXT] Coffee','I am away until Monday')&&kitCompose.isAuto('Autosvar: Hi','')&&!kitCompose.isAuto('Re: Coffee','Sounds good')&&!kitCompose.isAuto('Automatic reply: Hi','Sam has left the firm')

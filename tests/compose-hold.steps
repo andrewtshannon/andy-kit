@@ -16,5 +16,5 @@ wait:900
 eval:(h=>/Not sent: it's a holiday/.test(h.innerText)&&/Send later/.test(h.innerText)&&!__sent.some(t=>/send/i.test(t)))(document.getElementById('hp'))||document.getElementById('hp').innerText
 # Inbox is exempt
 eval:(async()=>(kitCompose.setup({src:'inbox'}),await kitCompose.held(['a@b.co'])===''))()
-# out-of-office replies are not replies, unless they have left the firm
-eval:kitCompose.isAuto('Automatic reply: [EXT] Coffee','I am away until Monday')&&kitCompose.isAuto('Autosvar: Hi','')&&!kitCompose.isAuto('Re: Coffee','Sounds good')&&!kitCompose.isAuto('Automatic reply: Hi','Sam has left the firm')
+# out-of-office replies are the CRM's call (view replies_in), in any language; one saying they left the firm still counts
+eval:(async()=>{const T={messages:[{id:'m1',sender:'Pat <pat@probe.com>',date:'2026-12-05T10:00:00Z',subject:'Afwezig: Chat',plaintextBody:'Back Monday'},{id:'m2',sender:'Pat <pat@probe.com>',date:'2026-12-01T10:00:00Z',subject:'Re: Chat',plaintextBody:'Sounds good'}]};const go=async(t,txt)=>{T.messages[0].plaintextBody=txt;kitCompose.setup({mcp:()=>({}),d1:async(q,p)=>/replies_in/.test(q)?p.filter(x=>x==='gm_m1').map(id=>({id})):[]});kitG.call=async()=>({payload:T});const m=await kitCompose.mails({threadId:t});return m.them.id};const a=await go('t1','Back Monday'),b=await go('t2','Pat has left the firm');return a==='m2'&&b==='m1'||a+' '+b})()

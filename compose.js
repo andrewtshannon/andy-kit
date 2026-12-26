@@ -61,14 +61,15 @@ window.kitCompose=(function(){
   [/(^|\n)[ \t>]*On [^\n]{4,200}(\n[^\n]{0,160}){0,2}?\bwrote:/,/(^|\n)[ \t]*_{8,}/,/(^|\n)-{3,} ?(Original|Forwarded) /i,/(^|\n)\*?From:\*? [^\n]+\n[\s\S]{0,200}?(Sent|Date|To):/,/(^|\n)>/,/(^|\n)(Sent from my |Get Outlook for )/].forEach(re=>{const m=t.match(re);if(m)t=t.slice(0,m.index)});
   return t.replace(/[ \t]+\n/g,"\n").replace(/\n{3,}/g,"\n\n").trim()}
  async function gm(tool,input){const r=await kitG.call("Gmail",tool,input,{ms:12000,noQueue:1});let p=r&&r.payload;if(!p&&r&&r.content)p=(r.content.find(x=>x.type==="text")||{}).text;if(typeof p==="string")p=JSON.parse(p);return p||{}}
- /* An out-of-office is not a reply (Andy 25 Dec 2026), unless it says they have left the firm */
- const isAuto=(subject,text)=>/^\s*(?:re:\s*)?(?:automatic reply|auto[- ]?reply|autoreply|automatische antwort|autosvar|réponse automatique|out of (?:the )?office|ooo\b)/i.test(subject||'')&&!/no longer|has left|have left|left the|retired/i.test(text||'');
+ /* An out-of-office is not a reply (Andy 25 Dec 2026). Which emails are automatic is the CRM's answer (D1 view replies_in and the server's marks), never a list of words here; one saying they have left the firm still counts, as it changes what to do */
+ const leftFirm=t=>/no longer|has left|have left|left the|retired/i.test(t||'');
+ async function autos(L){const ids=L.filter(m=>!m.me).map(m=>'gm_'+m.id);if(!ids.length||!X.d1)return;try{const S=new Set((await cap(db(`SELECT t.id FROM touches t WHERE t.id IN (${ids.map(()=>'?').join(',')}) AND t.dir='in' AND t.status='ok' AND NOT EXISTS (SELECT 1 FROM replies_in r WHERE r.id=t.id)`,ids),3000,[])||[]).map(r=>r.id));L.forEach(m=>{m.auto=S.has('gm_'+m.id)&&!leftFirm(m.text)})}catch(e){}}
  function mails(o,fresh){const em=(o.emails||[]).map(x=>String(x||'').trim()).filter(okm).slice(0,4),k=(o.threadId||"")+"|"+em.join(),c=MC.get(k);if(c&&!(fresh&&Date.now()-c.t>(+fresh>1?+fresh:60000)))return c.p;if(!X.mcp())return Promise.reject(new Error("Gmail isn't connected"));
   const p=(async()=>{const ids=new Set();if(o.threadId)ids.add(o.threadId);
    if(em.length)(await Promise.all([`from:(${em.join(" OR ")})`,`in:sent to:(${em.join(" OR ")})`].map((query,i)=>gm("search_threads",{query,pageSize:i?2:3,view:"THREAD_VIEW_IDS_ONLY"})))).forEach(x=>(x.threads||[]).forEach(t=>t.id&&ids.add(t.id)));
    const L=[...ids],T=await Promise.all(L.map(id=>gm("get_thread",{threadId:id}))),all=[];
-   T.forEach((t,i)=>(t.messages||[]).forEach(m=>{const from=String(m.sender||"");if(/mailer-daemon|postmaster/i.test(from)||m.id&&all.some(x=>x.id===m.id))return;all.push({id:m.id,th:L[i],me:isMe(from),sender:from,toRecipients:m.toRecipients||[],ccRecipients:m.ccRecipients||[],from,name:kitG.who(m,from,{guess:false})||from,date:m.date,subject:m.subject||"",text:mailBody(m.plaintextBody||m.snippet)});const x=all[all.length-1];x.auto=!x.me&&isAuto(x.subject,x.text)}));
-   all.sort((a,b)=>Date.parse(b.date)-Date.parse(a.date));return {them:all.find(m=>!m.me&&!m.auto)||null,mine:all.find(m=>m.me)||null,mineAll:all.filter(m=>m.me).slice(0,2),last:o.threadId&&all.find(m=>m.th===o.threadId)||null,threadThem:o.threadId&&all.find(m=>!m.me&&!m.auto&&m.th===o.threadId)||null}})();
+   T.forEach((t,i)=>(t.messages||[]).forEach(m=>{const from=String(m.sender||"");if(/mailer-daemon|postmaster/i.test(from)||m.id&&all.some(x=>x.id===m.id))return;all.push({id:m.id,th:L[i],me:isMe(from),sender:from,toRecipients:m.toRecipients||[],ccRecipients:m.ccRecipients||[],from,name:kitG.who(m,from,{guess:false})||from,date:m.date,subject:m.subject||"",text:mailBody(m.plaintextBody||m.snippet)});}));
+   all.sort((a,b)=>Date.parse(b.date)-Date.parse(a.date));await autos(all.slice(0,60));return {them:all.find(m=>!m.me&&!m.auto)||null,mine:all.find(m=>m.me)||null,mineAll:all.filter(m=>m.me).slice(0,2),last:o.threadId&&all.find(m=>m.th===o.threadId)||null,threadThem:o.threadId&&all.find(m=>!m.me&&!m.auto&&m.th===o.threadId)||null}})();
   MC.set(k,{t:Date.now(),p});p.catch(()=>{const x=MC.get(k);if(x&&x.p===p)MC.delete(k)});return p}
  /* a reply keeps the thread's people: To = who wrote last (or the people Andy last wrote to), Cc = everyone else on that message, less Andy (24 Dec 2026: Danish's reply dropped Nick and Ather) */
  function people(m){m=m||{};const bare=x=>{const a=String(x||'').match(/<([^>]+)>/);return (a?a[1]:String(x||'')).trim()},seen=new Set(),u=l=>(l||[]).map(bare).filter(x=>{const k=x.toLowerCase();if(!okm(x)||isMe(x)||seen.has(k))return false;seen.add(k);return true});
@@ -495,6 +496,6 @@ Two lists. EDITS: changes to the text itself, each quoting the exact words as th
   };
   draw();
  }
- return {later,held,isAuto,scheduled:schedOf,loadLater:loadSC,setup,pairs,draft,prep,cleanRaw,mails,mailDay,people,mech,read,gate,near,repeats,review,reviewed,overrode,attach,check,poll,bounced,gmail,send,resume,failText,card,wdist,timing,open,cal:{wall,UK,DAY,read:calRead,free:freeStarts,check:checkTimes,utcOf,clock,zoneName,dayName}};
+ return {later,held,leftFirm,scheduled:schedOf,loadLater:loadSC,setup,pairs,draft,prep,cleanRaw,mails,mailDay,people,mech,read,gate,near,repeats,review,reviewed,overrode,attach,check,poll,bounced,gmail,send,resume,failText,card,wdist,timing,open,cal:{wall,UK,DAY,read:calRead,free:freeStarts,check:checkTimes,utcOf,clock,zoneName,dayName}};
 })();
 /*COMPOSE:end*/

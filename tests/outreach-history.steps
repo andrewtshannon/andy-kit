@@ -6,8 +6,10 @@ click:[data-act=more]
 wait:600
 sql:FROM outreach_cards c JOIN touch_people tp
 # one line per message or meeting, newest first (24 Dec 2026)
-eval:(b=>b.querySelectorAll('.hist>div').length===5&&/Pat: RE: Chat/.test(b.innerText)&&/Notion note/.test(b.innerText)&&!b.querySelector('img'))(document.querySelector('[data-hist]'))||document.querySelector('[data-hist]').innerText
+eval:(b=>b.querySelectorAll('.hist>div').length===5&&/Pat: RE: Chat/.test(b.innerText)&&!!b.querySelector('[aria-label="Notion note"] svg')&&!b.querySelector('img'))(document.querySelector('[data-hist]'))||document.querySelector('[data-hist]').innerText
 eval:/✓ Email/.test(document.querySelector('.chs').innerText)&&!!document.querySelector('.chs a[href*="app.notion.com"]')
 # date at the right in brackets, year only when over a year old; their name in the link color, yours not (26 Dec 2026)
 eval:[...document.querySelectorAll('.hist .hr')].every(r=>/^\(\d{1,2} [A-Z][a-z]{2}( \d\d)?\)$/.test(r.children[2].innerText))&&histDay(new Date(Date.now()-400*864e5).toISOString()).length>histDay(new Date().toISOString()).length
 eval:(n=>!!n&&n.innerText==='Pat:'&&getComputedStyle(n).color!==getComputedStyle(n.closest('.hr').children[2]).color)(document.querySelector('.hist .hn'))
+# Next on a due follow-up: action, then what happened with its date last (26 Dec 2026)
+eval:(f=>[f('Follow-up due: post-trip email (first email 6 Dec, no reply)'),f('Follow-up due: overview email (first email 1 Dec, OOO only)'),f('Follow-up due: post-meeting email (met 4 Dec)')].join('|')==='Send post-trip followup, Trip email no reply (6 Dec)|Send overview followup, Trip email OOO reply (1 Dec)|Send post-meeting followup, Met (4 Dec)')(n=>nextOf({outreached:true,fuStatus:'due',next:n}))||nextOf({outreached:true,fuStatus:'due',next:'Follow-up due: post-trip email (first email 6 Dec, no reply)'})
